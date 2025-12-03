@@ -1,0 +1,75 @@
+{
+  "name": "nmp-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/icons-material": "^7.3.5",
+    "@mui/lab": "^7.0.1-beta.19",
+    "@mui/material": "^7.3.5",
+    "@mui/x-data-grid": "^8.14.1",
+    "@mui/x-date-pickers": "^8.12.0",
+    "@react-oauth/google": "^0.12.2",
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^13.5.0",
+    "@types/react-facebook-login": "^4.1.11",
+    "axios": "^1.12.2",
+    "crypto-js": "^4.2.0",
+    "date-fns": "^4.1.0",
+    "dayjs": "^1.11.18",
+    "jspdf": "^3.0.3",
+    "jspdf-autotable": "^5.0.2",
+    "jwt-decode": "^4.0.0",
+    "laravel-echo": "^2.2.6",
+    "lottie-react": "^2.4.1",
+    "mdb-react-ui-kit": "^9.0.0",
+    "mui-tel-input": "^9.0.1",
+    "paymaya-js-sdk": "^2.0.1",
+    "pusher-js": "^8.4.0",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.2.0",
+    "react-apply-darkmode": "^1.0.2",
+    "react-colorful": "^5.6.1",
+    "react-data-table-component": "^7.7.0",
+    "react-dom": "^19.2.0",
+    "react-download-link": "^2.3.0",
+    "react-draft-wysiwyg": "^1.15.0",
+    "react-easy-crop": "^5.5.3",
+    "react-facebook-login": "^4.1.1",
+    "react-google-login": "^5.2.2",
+    "react-google-recaptcha": "^3.1.0",
+    "react-password-checklist": "^1.8.1",
+    "react-router-dom": "^7.9.3",
+    "react-scripts": "5.0.1",
+    "uuid": "^13.0.0",
+    "web-vitals": "^2.1.4",
+    "xlsx": "^0.18.5"
+  },
+  "scripts": {
+    "start": "react-scripts start --host 127.0.0.1",
+    "build": "react-scripts build",
+    "test": "react-scripts test",
+    "eject": "react-scripts eject"
+  },
+  "eslintConfig": {
+    "extends": [
+      "react-app",
+      "react-app/jest"
+    ]
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  }
+}

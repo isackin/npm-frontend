@@ -1,0 +1,42 @@
+#carousel .carousel-item, 
+.dormImage {
+    height: 300px;
+    width: 100%;
+    object-fit: contain;
+    overflow: hidden;
+}
+
+.dormImage {
+    position: relative;
+}
+
+.middle {
+    position: absolute;
+    top: 8%;
+    right: 1%;
+    transform: translate(-50%, -50%);
+    text-align: right;
+}
+
+.carousel-item img,
+.dormImage img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; 
+    display: block;
+}
+
+.dormImage img:hover {
+    transition: transform 0.3s ease-in-out;
+    transform: scale(1.2);
+}
+
+.carousel-control-next,
+.carousel-control-prev {
+    filter: invert(40%);
+}
+
+.carousel-control-next:hover,
+.carousel-control-prev:hover {
+    filter: invert(100%);
+}

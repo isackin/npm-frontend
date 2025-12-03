@@ -1,0 +1,29 @@
+.segment {
+    position: relative;
+}
+
+.ribbon {
+    object-fit: contain;
+    position: absolute;
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+    top: 3%;
+    left: -10px;
+    text-align: center;
+    min-width: 80px;
+    z-index: 10;
+}
+
+.ribbon::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -10px;
+    z-index: -1; 
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 5px;
+    border-color: #838383 #838383 transparent transparent;
+    transform-origin: 0 100%;
+    transform: rotate(0deg); 
+}

@@ -1,0 +1,8 @@
+# Dependency directory
+node_modules/
+
+# Production/Build directory (often very large and generated)
+dist/
+build/
+out/
+.parcel-cache
