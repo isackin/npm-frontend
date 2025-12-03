@@ -2,7 +2,7 @@ import React from 'react'
 
 const useHelloWorld = () => {
   return (
-    <div>useHelloWorld</div>
+    <div>useHelloWorld2</div>
   )
 }
 
