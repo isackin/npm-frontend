@@ -12,6 +12,7 @@ import DropdownMenu from '../../../../components/DropdowMenu';
 import { Chip } from '@mui/material';
 import AModalViewBook from './components/AModalViewBook';
 import useEchoBroadcast from '../../../../../../hooks/useEchoBroadCast';
+import AModalUpdateBookRequest from './components/AModalUpdateBooKRequest';
 
 const ARequestInfo = ({ traceNumber, callbackFunction }) => {
     const [reservation, setReservation] = useState([]);
@@ -122,7 +123,14 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
                         'icon' : 'create',
                         'textColor' : '',
                         'label' : 'Update Request',
-                        'onClick' : () => {},
+                        'data-toggle' : 'modal',
+                        'data-target' : `#update_book_request_${row.id}`,
+                        'onClick' : () => {
+                            setModalOpenId(row.id);
+                            setModalData(row.books);
+                            setIsModalOpen('YES');
+                            setModalIndex(1);
+                        },
                     });
                 }
 
@@ -176,6 +184,21 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
                                 id={modalOpenId}
                                 data={modalData}
                                 modalTitle="Book Details"
+                                callbackFunction={() => {
+                                    setIsModalOpen('NO');
+                                    GetRequestInfo(false);
+                                    setModalData(null);
+                                    setModalIndex(null);
+                                }}
+                            />
+                        }
+
+                        {
+                            modalIndex === 1 &&
+                            <AModalUpdateBookRequest 
+                                id={modalOpenId}
+                                data={modalData}
+                                modalTitle="Update Book Request"
                                 callbackFunction={() => {
                                     setIsModalOpen('NO');
                                     GetRequestInfo(false);
