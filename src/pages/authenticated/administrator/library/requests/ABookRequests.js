@@ -46,6 +46,9 @@ const ABookRequests = () => {
             const processedData = response.data.reservations.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
             setBookReservation(processedData);
         } catch (error) {
+            return console.log(error);
+            
+
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');
@@ -91,7 +94,7 @@ const ABookRequests = () => {
             selector: row => row.status,
             cell: (row) => (
                <div className='text-center'>
-                    <Chip size="small" className="px-2 elevation-1" label={row.status} color={['ACTIVE'].includes(row.status) ? 'primary' : ['COMPLETED'].includes(row.status) ? 'success' : 'error'} />
+                    <Chip size="small" className="px-2 elevation-1" label={row.status} color={['ACTIVE'].includes(row.status) ? 'primary' : ['COMPLETED'].includes(row.status) ? 'success' : ['FOR CSM'].includes(row.status) ? 'warning' : 'error'} />
                </div> 
             ),
             sortable: true,

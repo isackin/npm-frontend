@@ -9,7 +9,7 @@ import useDateFormat from '../../../../../../hooks/useDateFormat';
 import dayjs from 'dayjs';
 import NMPDataTable from '../../../../components/NMPDataTable/NMPDataTable';
 import DropdownMenu from '../../../../components/DropdowMenu';
-import { Chip } from '@mui/material';
+import { Chip, Tooltip } from '@mui/material';
 import AModalViewBook from './components/AModalViewBook';
 import useEchoBroadcast from '../../../../../../hooks/useEchoBroadCast';
 import AModalUpdateBookRequest from './components/AModalUpdateBooKRequest';
@@ -50,6 +50,8 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
             setReservation(processedReservationData);
             callbackFunction(response.data.reservations.trainee.id);
         } catch (error) {
+            return console.log(error);
+            
             removeToken('csrf-token');
             navigate('/access-denied');
         } finally {
@@ -95,7 +97,7 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
             selector: row => row.status,
             cell: (row) => (
                <div className='text-center'>
-                    <Chip size="small" className="px-2 elevation-1" label={row.status} color={['CANCELLED', 'LOST'].includes(row.status) ? 'error' : 'primary'} />
+                    <Chip size="small" className="px-2 elevation-1" label={row.status} color={['CANCELLED', 'LOST', 'REJECTED'].includes(row.status) ? 'error' : ['APPROVED'].includes(row.status) ? 'warning' : 'primary'} />
                </div> 
             ),
             sortable: true,
@@ -155,8 +157,13 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
                                     {reservation.trace_number} 
                                 </div>
                                 
-                                <div className='py-1 col-xl-2 text-bold bg-light border-right border-bottom'>Status</div>
-                                <div className='py-1 col-xl-4 pl-3 border-bottom'>
+                                <div className='py-1 col-xl-1 text-bold bg-light border-right border-bottom'>Type</div>
+                                <div className='py-1 col-xl-2 pl-3 border-right border-bottom'>
+                                    {reservation.type} 
+                                </div>
+
+                                <div className='py-1 col-xl-1 text-bold bg-light border-right border-bottom'>Status</div>
+                                <div className='py-1 col-xl-2 pl-3 border-bottom'>
                                     {reservation.status ?? '--'} 
                                 </div>
                             </div>
@@ -166,9 +173,21 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
                                     {formatDateToReadable(reservation.from_date)} - {formatDateToReadable(reservation.to_date)} ({dayjs(reservation.to_date).diff(reservation.from_date, 'day')} days)
                                 </div>
                                 
-                                <div className='py-1 col-xl-2 text-bold bg-light border-right border-bottom'>Requested on</div>
-                                <div className='py-1 col-xl-4 pl-3 border-bottom'>
+                                <div className='py-1 col-xl-1 text-bold bg-light border-right border-bottom'>Requested on</div>
+                                <div className='py-1 col-xl-2 pl-3 border-right border-bottom'>
                                     { formatDateToReadable(reservation.created_at, true) }
+                                </div>
+
+                                <div className='py-1 col-xl-1 text-bold bg-light border-right border-bottom'>CSM</div>
+                                <div className={`py-1 col-xl-2 pl-3 border-bottom`}>
+                                    {
+                                        reservation.csm 
+                                        ? <Tooltip title="View Client Satisfactory Measurement">
+                                            <Link to="#" className='text-underline'>
+                                                <i className='fas fa-eye mr-2'></i>View Now
+                                            </Link>
+                                        </Tooltip> : <i className='text-muted'>-- Not yet answered --</i>
+                                    } 
                                 </div>
                             </div>
                             

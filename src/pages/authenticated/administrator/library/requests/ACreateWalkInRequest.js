@@ -96,7 +96,7 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
             formData.append('purpose', purpose !== 'reason13' ? purpose.filter((p) => p.id === purpose)?.text : otherPurpose);
             selectedRow.forEach((id) => formData.append('bookId[]', id));
 
-            const response = await axios.post(`${url}/admin/library/create_walkin_request`, formData, {
+            const response = await axios.post(`${url}/admin/books/create_walkin_request`, formData, {
                 onUploadProgress: (progressEvent) => {
                     if (progressEvent.total) {
                         const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
@@ -115,8 +115,13 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');
+            } else {
+                setOpenToast(true);
+                setToastStatus('danger');
+                setToastMessage(error.response.data.message);
             }
         } finally {
+            setShowLoader(false);
             setIsFetching(false);
         }
     }
@@ -237,7 +242,7 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                         getOptionLabel={(option) => option.fname + ' ' + (option.mname ?? '') + ' ' + (option.lname ?? '') + ' ' + (option.suffix ?? '')}
                                         onChange={(e, value) => {
                                             setBorrower(value ? value.id : '');
-                                            value && GetUserAvailableBook();
+                                            if(value.id) GetUserAvailableBook();
                                         }}
                                         fullWidth
                                         renderInput={(params) => <TextField {...params} label={<>Borrower <span className="text-danger">*</span></>} />}
