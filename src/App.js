@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Route, BrowserRouter as Router, Routes } from "react-router-dom";
 import GuestRoute from "./route/GuestRoute";
 import AccessDenied from "./pages/AccessDenied";
@@ -47,6 +48,7 @@ import ATrainingRequirements from "./pages/authenticated/administrator/enrollmen
 import ACertificate from "./pages/authenticated/administrator/enrollment/training/ACertificate";
 import ASchedule from "./pages/authenticated/administrator/enrollment/training/ASchedule";
 import AVR from "./pages/authenticated/administrator/library/requests/view-request/AVR";
+import ABookRequests from "./pages/authenticated/administrator/library/requests/ABookRequests";
 
 const App = () => {
     const [isEnrolled, setIsEnrolled] = useState(true);
