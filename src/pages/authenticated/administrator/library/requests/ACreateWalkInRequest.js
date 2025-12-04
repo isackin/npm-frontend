@@ -15,8 +15,10 @@ import useGetToken from "../../../../../hooks/useGetToken";
 import AViewBorrower from "./view-request/AViewBorrower";
 import DropdownMenu from "../../../components/DropdowMenu";
 import ProfilePictureWithOnLoad from "../../components/ProfilePictureWithOnLoad";
+import useShowSubmitLoader from "../../../../../hooks/useShowSubmitLoader";
+import useShowToaster from "../../../../../hooks/useShowToaster";
 
-const ACreateWalkInRequest = () => {
+const ACreateWalkInRequest = ({ callbackFunction }) => {
     const { getToken, removeToken } = useGetToken();
     const [borrower, setBorrower] = useState('');
     const [fromDate, setFromDate] = useState(null);
@@ -30,6 +32,8 @@ const ACreateWalkInRequest = () => {
     const [isFetching, setIsFetching] = useState(true);
     const [isFetchingBooks, setIsFetchingBooks] = useState(false);
     const [showBorrowerDetails, setShowBorrowerDetails] = useState(false);
+    const { SubmitLoadingAnim, setShowLoader, setProgress, setMethod } = useShowSubmitLoader();
+    const { setOpenToast, Toast, setToastMessage, setToastStatus, setToastId } = useShowToaster();
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -65,6 +69,48 @@ const ACreateWalkInRequest = () => {
             });
 
             setBorrowers(response.data.users);
+        } catch (error) {
+            if(error.response.status === 500) {
+                removeToken('csrf-token');
+                navigate('/access-denied');
+            }
+        } finally {
+            setIsFetching(false);
+        }
+    }
+
+    const SubmitRequest = async () => {
+        try {
+            setShowLoader(true);
+            setProgress(0);
+            setOpenToast(false);
+            setToastMessage("");
+            setToastId(`walkin_toast`);
+            setMethod('POSTING...');
+
+            const token = getToken('csrf-token');
+            const formData = new FormData();
+            formData.append('borrower', borrower);
+            formData.append('fromDate', fromDate.format('YYYY-MM-DD'));
+            formData.append('toDate', toDate.format('YYYY-MM-DD'));
+            formData.append('purpose', purpose !== 'reason13' ? purpose.filter((p) => p.id === purpose)?.text : otherPurpose);
+            selectedRow.forEach((id) => formData.append('bookId[]', id));
+
+            const response = await axios.post(`${url}/admin/library/create_walkin_request`, formData, {
+                onUploadProgress: (progressEvent) => {
+                    if (progressEvent.total) {
+                        const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+                        setProgress(percent);
+                    }
+                },
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            setOpenToast(true);
+            setToastStatus('success');
+            setToastMessage(response.data.message);
         } catch (error) {
             if(error.response.status === 500) {
                 removeToken('csrf-token');
@@ -175,122 +221,144 @@ const ACreateWalkInRequest = () => {
 
     return (
         <>
+            <Toast callbackFunction={() => callbackFunction()} />
+            <SubmitLoadingAnim cls='loader' isLoading={true} />
+
             {
                 isFetching
                     ? <SkeletonLoader onViewMode="update" />
-                    : <div className="row">
-                        <div className="col-xl-6">
-                            <FormControl fullWidth margin='dense' variant="outlined">
-                                <Autocomplete
-                                    disablePortal
-                                    options={borrowers}
-                                    getOptionLabel={(option) => option.fname + ' ' + (option.mname ?? '') + ' ' + (option.lname ?? '') + ' ' + (option.suffix ?? '')}
-                                    onChange={(e, value) => {
-                                        setBorrower(value ? value.id : '');
-                                        value && GetUserAvailableBook();
-                                    }}
-                                    fullWidth
-                                    renderInput={(params) => <TextField {...params} label={<>Borrower <span className="text-danger">*</span></>} />}
-                                />
-                            </FormControl>
-                        </div>
-                        <div className="col-xl-3">
-                            <LocalizationProvider dateAdapter={AdapterDayjs}>
-                                <DemoContainer components={['DatePicker']}>
-                                    <DatePicker 
-                                        minDate={dayjs().add(1, 'day')}
-                                        value={fromDate} 
-                                        onChange={(e) => setFromDate(e)} 
-                                        label={<p>From <span className='text-danger'>*</span></p>} sx={{ width: '100%' }} 
-                                    />
-                                </DemoContainer>
-                            </LocalizationProvider>
-                        </div>
-                        <div className="col-xl-3">
-                            <LocalizationProvider dateAdapter={AdapterDayjs}>
-                                <DemoContainer components={['DatePicker']}>
-                                    <DatePicker 
-                                        minDate={fromDate}
-                                        value={toDate} 
-                                        onChange={(e) => setToDate(e)} 
-                                        label={<p>To <span className='text-danger'>*</span></p>} sx={{ width: '100%' }} 
-                                    />
-                                </DemoContainer>
-                            </LocalizationProvider>
-                        </div>
-
-                        <div className="col-xl-6">
-                            <FormControl fullWidth margin="dense">
-                                <InputLabel id="demo-simple-purpose-label">Purpose <span className='text-danger'>*</span></InputLabel>
-                                <Select
-                                    required
-                                    labelId="demo-simple-purpose-label"
-                                    id="demo-simple-purpose"
-                                    value={purpose}
-                                    label="Purpose"
-                                    onChange={(e) => setPurpose(e.target.value)}
-                                >
-                                    {
-                                        purposeList.map((p, i) => (
-                                            <MenuItem key={i} value={p.id}>{ p.text }</MenuItem>
-                                        ))
-                                    }
-                                </Select>
-                            </FormControl>
-                        </div>
-                        
-                        {
-                            purpose === "reason13" &&
+                    : <>
+                        <div className="row">
                             <div className="col-xl-6">
-                                <FormControl margin="dense" fullWidth variant="outlined">
-                                    <InputLabel htmlFor="otherPurpose">Other Purpose <span className='text-danger'>*</span></InputLabel>
-                                    <OutlinedInput
-                                        required
-                                        value={otherPurpose}
-                                        onChange={(e) => setOtherPurpose(e.target.value)}
-                                        id="otherPurpose"
-                                        type="text"
-                                        label="Other Purpose"
+                                <FormControl fullWidth margin='dense' variant="outlined">
+                                    <Autocomplete
+                                        disablePortal
+                                        options={borrowers}
+                                        getOptionLabel={(option) => option.fname + ' ' + (option.mname ?? '') + ' ' + (option.lname ?? '') + ' ' + (option.suffix ?? '')}
+                                        onChange={(e, value) => {
+                                            setBorrower(value ? value.id : '');
+                                            value && GetUserAvailableBook();
+                                        }}
+                                        fullWidth
+                                        renderInput={(params) => <TextField {...params} label={<>Borrower <span className="text-danger">*</span></>} />}
                                     />
                                 </FormControl>
                             </div>
-                        }
 
-                        {
-                            borrower &&
-                            <>
-                                <div className="col-xl-12 mt-2">
-                                    <label className="text-bold">
-                                        Borrower Details: 
-                                        <Link to="#" onClick={() => setShowBorrowerDetails(!showBorrowerDetails)} className="ml-2">
-                                            <i className={`fas fa-${showBorrowerDetails ? 'eye' : 'eye-slash'}`}></i>
-                                        </Link>
-                                    </label>
-                                    { showBorrowerDetails && <AViewBorrower userId={borrower} /> }
-                                </div>
+                            <div className="col-xl-3">
+                                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                                    <DemoContainer components={['DatePicker']}>
+                                        <DatePicker 
+                                            minDate={dayjs().add(1, 'day')}
+                                            value={fromDate} 
+                                            onChange={(e) => setFromDate(e)} 
+                                            label={<p>From <span className='text-danger'>*</span></p>} sx={{ width: '100%' }} 
+                                        />
+                                    </DemoContainer>
+                                </LocalizationProvider>
+                            </div>
 
-                                <div className="col-xl-12 mt-2">
-                                    <label className="text-bold">
-                                        Available Books:
-                                    </label>
-                                    
-                                    {
-                                        isFetchingBooks
-                                            ? <SkeletonLoader onViewMode="update" />
-                                            :  books.length > 0
-                                                ? <NMPDataTable 
-                                                    withExport
-                                                    progressPending={isFetchingBooks}
-                                                    columns={tableColumns} 
-                                                    data={books}
-                                                    selectableRows={true}
-                                                    selectedRows={selectedRow}
-                                                /> : <NoDataFound message="No books yet." />
-                                    }
+                            <div className="col-xl-3">
+                                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                                    <DemoContainer components={['DatePicker']}>
+                                        <DatePicker 
+                                            minDate={fromDate}
+                                            value={toDate} 
+                                            onChange={(e) => setToDate(e)} 
+                                            label={<p>To <span className='text-danger'>*</span></p>} sx={{ width: '100%' }} 
+                                        />
+                                    </DemoContainer>
+                                </LocalizationProvider>
+                            </div>
+
+                            <div className="col-xl-6">
+                                <FormControl fullWidth margin="dense">
+                                    <InputLabel id="demo-simple-purpose-label">Purpose <span className='text-danger'>*</span></InputLabel>
+                                    <Select
+                                        required
+                                        labelId="demo-simple-purpose-label"
+                                        id="demo-simple-purpose"
+                                        value={purpose}
+                                        label="Purpose"
+                                        onChange={(e) => setPurpose(e.target.value)}
+                                    >
+                                        {
+                                            purposeList.map((p, i) => (
+                                                <MenuItem key={i} value={p.id}>{ p.text }</MenuItem>
+                                            ))
+                                        }
+                                    </Select>
+                                </FormControl>
+                            </div>
+                            
+                            {
+                                purpose === "reason13" &&
+                                <div className="col-xl-6">
+                                    <FormControl margin="dense" fullWidth variant="outlined">
+                                        <InputLabel htmlFor="otherPurpose">Other Purpose <span className='text-danger'>*</span></InputLabel>
+                                        <OutlinedInput
+                                            required
+                                            value={otherPurpose}
+                                            onChange={(e) => setOtherPurpose(e.target.value)}
+                                            id="otherPurpose"
+                                            type="text"
+                                            label="Other Purpose"
+                                        />
+                                    </FormControl>
                                 </div>
-                            </>
-                        }
-                    </div>
+                            }
+
+                            {
+                                borrower &&
+                                <>
+                                    <div className="col-xl-12 mt-2">
+                                        <label className="text-bold">
+                                            Borrower Details: 
+                                            <Link to="#" onClick={() => setShowBorrowerDetails(!showBorrowerDetails)} className="ml-2">
+                                                <i className={`fas fa-${showBorrowerDetails ? 'eye' : 'eye-slash'}`}></i>
+                                            </Link>
+                                        </label>
+                                        { showBorrowerDetails && <AViewBorrower userId={borrower} /> }
+                                    </div>
+
+                                    <div className="col-xl-12 mt-2">
+                                        <label className="text-bold">
+                                            Available Books:
+                                        </label>
+                                        
+                                        {
+                                            isFetchingBooks
+                                                ? <SkeletonLoader onViewMode="update" />
+                                                :  books.length > 0
+                                                    ? <NMPDataTable 
+                                                        withExport
+                                                        progressPending={isFetchingBooks}
+                                                        columns={tableColumns} 
+                                                        data={books}
+                                                        selectableRows={true}
+                                                        selectedRows={selectedRow}
+                                                        onSelectedRowsChange={(ids) => {
+                                                            const normalized = Array.isArray(ids) ? ids.map(Number) : [];
+                                                            setSelectedRow(normalized);
+                                                        }}
+                                                    /> : <NoDataFound message="No books yet." />
+                                        }
+                                    </div>
+                                </>
+                            }
+                        </div>
+
+                        <button type="button" onClick={() => SubmitRequest()} disabled={
+                            !borrower ||
+                            !fromDate ||
+                            !toDate ||
+                            !purpose ||
+                            (purpose === 'reason13' && !otherPurpose) ||  
+                            selectedRow.length <= 0
+                        } className={`btn btn-primary mt-3 btn-md elevation-1`}>
+                            <i className='fas fa-save mr-2'></i> Submit
+                        </button>
+                    </>
             }
         </>
     )

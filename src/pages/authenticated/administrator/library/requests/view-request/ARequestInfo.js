@@ -150,6 +150,17 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
                     : <>
                         <div className='border mb-3'>
                             <div className='row w-100 mx-0'> 
+                                <div className='py-1 col-xl-2 text-bold bg-light border-right border-bottom'>Transaction#</div>
+                                <div className='py-1 col-xl-4 pl-3 border-right border-bottom'>
+                                    {reservation.trace_number} 
+                                </div>
+                                
+                                <div className='py-1 col-xl-2 text-bold bg-light border-right border-bottom'>Status</div>
+                                <div className='py-1 col-xl-4 pl-3 border-bottom'>
+                                    {reservation.status ?? '--'} 
+                                </div>
+                            </div>
+                            <div className='row w-100 mx-0'> 
                                 <div className='py-1 col-xl-2 text-bold bg-light border-right border-bottom'>Date Range</div>
                                 <div className='py-1 col-xl-4 pl-3 border-right border-bottom'>
                                     {formatDateToReadable(reservation.from_date)} - {formatDateToReadable(reservation.to_date)} ({dayjs(reservation.to_date).diff(reservation.from_date, 'day')} days)

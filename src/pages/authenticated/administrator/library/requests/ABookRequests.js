@@ -79,12 +79,23 @@ const ABookRequests = () => {
         {
             name: "Books",
             selector: row => `${String(row.borrowed_books[0].books.catalog.title).substring(0, 30)}${String(row.borrowed_books[0].books.catalog.title).length > 30 ? '...' : ''} ${row.borrowed_books.length > 1 ? `+${row.borrowed_books.length - 1} more` : ''}`,
-            width: '270px'
+            width: '230px'
         },
         {
             name: "Date of Request",
             selector: row => formatDateToReadable(row.created_at, true),
-            width: '260px'
+            width: '220px'
+        },
+        {
+            name: "Status",
+            selector: row => row.status,
+            cell: (row) => (
+               <div className='text-center'>
+                    <Chip size="small" className="px-2 elevation-1" label={row.status} color={['ACTIVE'].includes(row.status) ? 'primary' : ['COMPLETED'].includes(row.status) ? 'success' : 'error'} />
+               </div> 
+            ),
+            sortable: true,
+            width: "150px",
         },
         {
             name: "Type",

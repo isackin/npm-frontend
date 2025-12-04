@@ -49,7 +49,7 @@ const ALR = () => {
                                     </div>
 
                                     <div role="tabpanel" hidden={tabId !== 1} id={`simple-tabpanel-1`} aria-labelledby={`simple-tab-1`}>
-                                        { tabId === 1 && <ACreateWalkInRequest /> }
+                                        { tabId === 1 && <ACreateWalkInRequest callbackFunction={() => setTabId(0)} /> }
                                     </div>
                                 </div>
                             </div>
