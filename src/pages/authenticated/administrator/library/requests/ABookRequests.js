@@ -69,7 +69,10 @@ const ABookRequests = () => {
         },
         {
             name: "Date Range",
-            selector: row => `${formatDateToReadable(row.from_date)} to ${formatDateToReadable(row.to_date)} (${dayjs(row.to_date).diff(row.from_date, 'day')} days)`,
+            selector: row => {
+                const daysCount = dayjs(row.to_date).diff(row.from_date, 'day');
+                return `${formatDateToReadable(row.from_date)} to ${formatDateToReadable(row.to_date)} (${daysCount} day${daysCount > 1 ? 's' : ''})`;
+            },
             sortable: true,
             width: "370px"
         },

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import TabTemplate from '../../../components/TabTemplate';
 import PageName from '../../../components/PageName';
 import ABookRequests from './ABookRequests';
+import ACreateWalkInRequest from './ACreateWalkInRequest';
 
 const ALR = () => {
     const [tabId, setTabId] = useState(0);
@@ -33,8 +34,8 @@ const ALR = () => {
                                         index: 0
                                     },
                                     {
-                                        icon: "add",
-                                        label: "Create Walk-in",
+                                        icon: "directions_walk",
+                                        label: "Create Walk-in Request",
                                         index: 1
                                     }
                                 ]}
@@ -48,7 +49,7 @@ const ALR = () => {
                                     </div>
 
                                     <div role="tabpanel" hidden={tabId !== 1} id={`simple-tabpanel-1`} aria-labelledby={`simple-tab-1`}>
-                                        
+                                        { tabId === 1 && <ACreateWalkInRequest /> }
                                     </div>
                                 </div>
                             </div>
