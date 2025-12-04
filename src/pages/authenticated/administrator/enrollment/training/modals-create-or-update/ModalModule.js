@@ -146,9 +146,9 @@ const ModalModule = ({ data, httpMethod, modalOpenId, id, modalTitle, callbackFu
                             <FormControl fullWidth margin='dense' variant="outlined">
                                 <Autocomplete
                                     disablePortal
-                                    options={modules}
+                                    options={moduleType}
                                     getOptionLabel={(option) => option.name}
-                                    onChange={(e, value) => setModule(value ? value.id : '')}
+                                    onChange={(e, value) => setModuleType(value ? value.id : '')}
                                     fullWidth
                                     renderInput={(params) => <TextField {...params} label="Module" />}
                                 />
