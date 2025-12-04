@@ -34,7 +34,7 @@ const AViewBorrower = ({ userId }) => {
     useEffect(() => {
         GetTraineeFromRequest();
         return () => {};
-    }, []);
+    }, [userId]);
 
     return (
         <>

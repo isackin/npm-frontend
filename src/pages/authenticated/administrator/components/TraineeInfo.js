@@ -13,7 +13,7 @@ const TraineeInfo = ({ trainee, isTrainee = true }) => {
     const CopyToClipboard = async (text) => {
         await navigator.clipboard.writeText(text).then(() => {
             alert('Text Copied!');
-        })
+        });
     }
 
     return (
@@ -64,6 +64,11 @@ const TraineeInfo = ({ trainee, isTrainee = true }) => {
                             <div className='row py-1'>
                                 <div className='col-xl-3 pl-4 text-bold text-muted'>Role</div>
                                 <div className='col-xl-9 px-4'>{ trainee.role }</div>
+                            </div><Divider />
+                            
+                            <div className='row py-1'>
+                                <div className='col-xl-3 pl-4 text-bold text-muted'>Created at</div>
+                                <div className='col-xl-9 px-4'>{ formatDateToReadable(trainee.created_at) }</div>
                             </div><Divider />
 
                             <div className='row py-1'>
@@ -116,7 +121,7 @@ const TraineeInfo = ({ trainee, isTrainee = true }) => {
                                     </div><Divider />
 
                                     <div className='row py-1'>
-                                        <div className='col-xl-3 pl-4 text-bold text-muted'>Contact #1</div>
+                                        <div className='col-xl-3 pl-4 text-bold text-muted'>Contact #</div>
                                         <div className='col-xl-9 pl-4 pr-2 d-flex align-items-center justify-content-between'>
                                             { trainee.additional_trainee_info?.latest_shipboard_attainment.ship_number ?? '' }
                                             <Link to="#" onClick={() => CopyToClipboard(trainee.additional_trainee_info?.latest_shipboard_attainment.ship_number ?? '')}><i className='far fa-copy mr-3'></i></Link>

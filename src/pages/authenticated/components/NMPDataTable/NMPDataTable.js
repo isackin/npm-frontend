@@ -217,6 +217,7 @@ const NMPDataTable = ({
                 dense={isDense}
                 onChangePage={handlePageChange}
                 highlightOnHover
+                selectableRowsHighlight
                 selectableRowsSingle={isSingleChoose}
                 selectableRowsComponent={Checkbox}
                 selectableRowDisabled={isRowDisabled}

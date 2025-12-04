@@ -2,7 +2,7 @@ import dayjs from "dayjs";
 import SkeletonLoader from "../../../components/SkeletonLoader/SkeletonLoader";
 import NMPDataTable from "../../../components/NMPDataTable/NMPDataTable";
 import NoDataFound from "../../../components/NoDataFound";
-import { Autocomplete, Box, Chip, FormControl, TextField } from "@mui/material";
+import { Autocomplete, Chip, FormControl, InputLabel, MenuItem, OutlinedInput, Select, TextField } from "@mui/material";
 import { useEffect, useState } from "react";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DemoContainer } from "@mui/x-date-pickers/internals/demo";
@@ -10,25 +10,48 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import axios from "axios";
 import useSystemURLCon from "../../../../../hooks/useSystemURLCon";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import useGetToken from "../../../../../hooks/useGetToken";
-import TraineeInfo from "../../components/TraineeInfo";
 import AViewBorrower from "./view-request/AViewBorrower";
+import DropdownMenu from "../../../components/DropdowMenu";
+import ProfilePictureWithOnLoad from "../../components/ProfilePictureWithOnLoad";
 
 const ACreateWalkInRequest = () => {
     const { getToken, removeToken } = useGetToken();
-    const [borrower, setBorrower] = useState(null);
+    const [borrower, setBorrower] = useState('');
     const [fromDate, setFromDate] = useState(null);
     const [toDate, setToDate] = useState(null);
     const [borrowers, setBorrowers] = useState([]);
+    const [books, setBooks] = useState([]);
+    const [selectedRow, setSelectedRow] = useState([]);
     const { url, urlWithoutToken } = useSystemURLCon();
+    const [purpose, setPurpose] = useState("");
+    const [otherPurpose, setOtherPurpose] = useState("");
     const [isFetching, setIsFetching] = useState(true);
+    const [isFetchingBooks, setIsFetchingBooks] = useState(false);
+    const [showBorrowerDetails, setShowBorrowerDetails] = useState(false);
     const navigate = useNavigate();
 
     useEffect(() => {
         GetUsers(true);
         return () => {};
     }, []);
+
+    const purposeList = [
+        { id: "reason1", text : "Access required training materials that aren't online" },
+        { id: "reason2", text : "Dive deeper into topics covered in class" },
+        { id: "reason3", text : "Prepare for exams or certification tests" },
+        { id: "reason4", text : "Read case studies and real-world examples" },
+        { id: "reason5", text : "Build research and critical-thinking skills" },
+        { id: "reason6", text : "Stay current with industry trends and best practices" },
+        { id: "reason7", text : "Explore supplementary subjects that broaden skill sets" },
+        { id: "reason8", text : "Have a quiet, focused environment for reading" },
+        { id: "reason9", text : "Reference specific chapters while working on projects" },
+        { id: "reason10", text : "Develop a habit of continuous, self-directed learning" },
+        { id: "reason11", text : "Improve vocabulary and professional communication" },
+        { id: "reason12", text : "Gain diverse perspectives from authors worldwide" },
+        { id: "reason13", text : "Other" }
+    ];
 
     const GetUsers = async (isInitialLoad) => {
         try {
@@ -52,6 +75,104 @@ const ACreateWalkInRequest = () => {
         }
     }
 
+    const GetUserAvailableBook = async () => {
+        try {
+            setIsFetchingBooks(true);
+
+            const token = getToken('csrf-token');
+            const formData = new FormData();
+            formData.append('userId', borrower);
+
+            const response = await axios.post(`${url}/admin/books/get_available_books`, formData, {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            console.log(response.data.books);
+
+            const processedData = response.data.books.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
+            setBooks(processedData);
+        } catch (error) {
+            return console.log(error);
+            
+            if(error.response.status === 500) {
+                removeToken('csrf-token');
+                navigate('/access-denied');
+            }
+        } finally {
+            setIsFetchingBooks(false);
+        }
+    }
+
+    const tableColumns = [
+        {
+            name: "ID#",
+            selector: row => row.id,
+            sortable: true,
+            width: "120px"
+        },
+        {
+            name: "Photo",
+            cell: (row) => <ProfilePictureWithOnLoad src={`${urlWithoutToken}/book-uploaded-files/image/${row.photo}`} alt={`book_alt_${row.id}`} />,
+            ignoreRowClick: true,
+            width: "100px",
+            style: { whiteSpace: "nowrap" },
+        },
+        {
+            name: "ISBN",
+            selector: row => row.catalog.isbn,
+            sortable: true,
+            width: "190px"
+        },
+        {
+            name: "Title",
+            selector: row => row.catalog.title,
+            sortable: true,
+        },
+        {
+            name: "Genre",
+            selector: row => row.catalog.genre.name,
+            sortable: true,
+        },
+        {
+            name: "Copies",
+            selector: row => row.copies_count > 0 ? row.copies_count : <i className='text-muted'>-- None --</i>,
+            sortable: true,
+        },
+        {
+            name: "Status",
+            selector: row => row.pdf_copy ? 'EBOOK' : 'PHYSICAL',
+            cell: (row) => (
+               <div className='text-center'>
+                    <Chip size="small" className="px-2 elevation-1" label={row.pdf_copy ? 'EBOOK' : 'PHYSICAL'} color={row.pdf_copy ? 'error' : 'primary'} />
+               </div> 
+            ),
+            sortable: true,
+            width: "200px"
+        },
+        {
+            name: "Actions",
+            cell: (row) => {
+                const menuItems = [
+                    {
+                        'icon' : 'launch',
+                        'url' : '#',
+                        'data-toggle' : '',
+                        'data-target' : ``,
+                        'id' : 'f',
+                        'onClick' : () => navigate(`/welcome/admin/library/books/list/${row.id}`),
+                        'textColor' : '',
+                        'label' : 'View Book'
+                    }
+                ];
+
+                return <DropdownMenu id={row.id} menuItems={menuItems} />;
+            },
+            ignoreRowClick: true
+        },
+    ];
+
     return (
         <>
             {
@@ -65,10 +186,11 @@ const ACreateWalkInRequest = () => {
                                     options={borrowers}
                                     getOptionLabel={(option) => option.fname + ' ' + (option.mname ?? '') + ' ' + (option.lname ?? '') + ' ' + (option.suffix ?? '')}
                                     onChange={(e, value) => {
-                                        setBorrower(value ? value.id : null);
+                                        setBorrower(value ? value.id : '');
+                                        value && GetUserAvailableBook();
                                     }}
                                     fullWidth
-                                    renderInput={(params) => <TextField {...params} label="Borrower" />}
+                                    renderInput={(params) => <TextField {...params} label={<>Borrower <span className="text-danger">*</span></>} />}
                                 />
                             </FormControl>
                         </div>
@@ -97,12 +219,76 @@ const ACreateWalkInRequest = () => {
                             </LocalizationProvider>
                         </div>
 
+                        <div className="col-xl-6">
+                            <FormControl fullWidth margin="dense">
+                                <InputLabel id="demo-simple-purpose-label">Purpose <span className='text-danger'>*</span></InputLabel>
+                                <Select
+                                    required
+                                    labelId="demo-simple-purpose-label"
+                                    id="demo-simple-purpose"
+                                    value={purpose}
+                                    label="Purpose"
+                                    onChange={(e) => setPurpose(e.target.value)}
+                                >
+                                    {
+                                        purposeList.map((p, i) => (
+                                            <MenuItem key={i} value={p.id}>{ p.text }</MenuItem>
+                                        ))
+                                    }
+                                </Select>
+                            </FormControl>
+                        </div>
+                        
+                        {
+                            purpose === "reason13" &&
+                            <div className="col-xl-6">
+                                <FormControl margin="dense" fullWidth variant="outlined">
+                                    <InputLabel htmlFor="otherPurpose">Other Purpose <span className='text-danger'>*</span></InputLabel>
+                                    <OutlinedInput
+                                        required
+                                        value={otherPurpose}
+                                        onChange={(e) => setOtherPurpose(e.target.value)}
+                                        id="otherPurpose"
+                                        type="text"
+                                        label="Other Purpose"
+                                    />
+                                </FormControl>
+                            </div>
+                        }
+
                         {
                             borrower &&
-                            <div className="col-xl-12 mt-2">
-                                <label className="text-bold">Borrower Details:</label>
-                                <AViewBorrower userId={borrower} />
-                            </div>
+                            <>
+                                <div className="col-xl-12 mt-2">
+                                    <label className="text-bold">
+                                        Borrower Details: 
+                                        <Link to="#" onClick={() => setShowBorrowerDetails(!showBorrowerDetails)} className="ml-2">
+                                            <i className={`fas fa-${showBorrowerDetails ? 'eye' : 'eye-slash'}`}></i>
+                                        </Link>
+                                    </label>
+                                    { showBorrowerDetails && <AViewBorrower userId={borrower} /> }
+                                </div>
+
+                                <div className="col-xl-12 mt-2">
+                                    <label className="text-bold">
+                                        Available Books:
+                                    </label>
+                                    
+                                    {
+                                        isFetchingBooks
+                                            ? <SkeletonLoader onViewMode="update" />
+                                            :  books.length > 0
+                                                ? <NMPDataTable 
+                                                    withExport
+                                                    progressPending={isFetchingBooks}
+                                                    columns={tableColumns} 
+                                                    data={books}
+                                                    selectableRows={true}
+                                                    selectedRows={selectedRow}
+                                                /> : <NoDataFound message="No books yet." />
+                                    }
+                                </div>
+                            </>
                         }
                     </div>
             }
