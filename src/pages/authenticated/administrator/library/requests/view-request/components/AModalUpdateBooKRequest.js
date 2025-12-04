@@ -69,7 +69,6 @@ const AModalUpdateBookRequest = ({ data, id, modalTitle, callbackFunction }) => 
 
     const handleClose = () => {
         callbackFunction(false);
-        setShowMore(true);
         setStatus('');
         $(`#update_book_request_${id}`).modal('hide');
     }
