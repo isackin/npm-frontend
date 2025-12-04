@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import useGetToken from '../../../../../../hooks/useGetToken';
 import axios from 'axios';
 import useSystemURLCon from '../../../../../../hooks/useSystemURLCon';
-import { FormControl, InputLabel, MenuItem, OutlinedInput, Select, TextField } from '@mui/material';
+import { Autocomplete, FormControl, InputLabel, MenuItem, OutlinedInput, Select, TextField } from '@mui/material';
 import useShowSubmitLoader from '../../../../../../hooks/useShowSubmitLoader';
 import ModalTemplate from '../../../../components/ModalTemplate';
 import SkeletonLoader from '../../../../components/SkeletonLoader/SkeletonLoader';
@@ -144,21 +144,14 @@ const ModalCertificate = ({ data, httpMethod, modalOpenId, id, modalTitle, callb
                             <div className='row'>
                                 <div className='col-xl-6'>
                                     <FormControl fullWidth margin='dense' variant="outlined">
-                                        <InputLabel id="demo-simple-mod">Module <span className='text-danger'>*</span></InputLabel>
-                                        <Select
-                                            required
-                                            labelId="demo-simple-mod"
-                                            id="demo-simple-mod-select"
-                                            value={module}
-                                            label="Module"
-                                            onChange={(e) => setModule(e.target.value)}
-                                        >   
-                                            {
-                                                modules.map((module, index) => (
-                                                    <MenuItem key={index} value={module.id}>{ module.name }</MenuItem>
-                                                ))
-                                            }
-                                        </Select>
+                                        <Autocomplete
+                                            disablePortal
+                                            options={modules}
+                                            getOptionLabel={(option) => option.name}
+                                            onChange={(e, value) => setModule(value ? value.id : '')}
+                                            fullWidth
+                                            renderInput={(params) => <TextField {...params} label="Module" />}
+                                        />
                                     </FormControl>
                                 </div>
 

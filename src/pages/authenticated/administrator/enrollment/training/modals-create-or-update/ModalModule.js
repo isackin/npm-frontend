@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import useGetToken from '../../../../../../hooks/useGetToken';
 import axios from 'axios';
 import useSystemURLCon from '../../../../../../hooks/useSystemURLCon';
-import { FormControl, InputLabel, MenuItem, OutlinedInput, Select, TextField } from '@mui/material';
+import { Autocomplete, FormControl, InputLabel, MenuItem, OutlinedInput, Select, TextField } from '@mui/material';
 import ModalTemplate from '../../../../components/ModalTemplate';
 import SkeletonLoader from '../../../../components/SkeletonLoader/SkeletonLoader';
 
@@ -144,14 +144,13 @@ const ModalModule = ({ data, httpMethod, modalOpenId, id, modalTitle, callbackFu
                         ? <SkeletonLoader onViewMode="update" />
                         : <>
                             <FormControl fullWidth margin='dense' variant="outlined">
-                                <InputLabel htmlFor="name">Name <span className='text-danger'>*</span></InputLabel>
-                                <OutlinedInput
-                                    required
-                                    value={name}
-                                    onChange={(e) => setName(e.target.value)}
-                                    id="name"
-                                    type="text"
-                                    label="Name"
+                                <Autocomplete
+                                    disablePortal
+                                    options={modules}
+                                    getOptionLabel={(option) => option.name}
+                                    onChange={(e, value) => setModule(value ? value.id : '')}
+                                    fullWidth
+                                    renderInput={(params) => <TextField {...params} label="Module" />}
                                 />
                             </FormControl>
 
