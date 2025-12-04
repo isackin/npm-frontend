@@ -1,6 +1,6 @@
 /* global $ */
 /* global Wizard */
-import { Checkbox, FormControl, FormControlLabel, FormGroup, InputLabel, MenuItem, OutlinedInput, Select, TextField } from '@mui/material';
+import { Autocomplete, Checkbox, FormControl, FormControlLabel, FormGroup, InputLabel, MenuItem, OutlinedInput, Select, TextField } from '@mui/material';
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -206,21 +206,14 @@ const ACreateOrUpdateBook = ({ data, id, httpMethod, callbackFunction }) => {
 
                                                 <div className='col-xl-2'>
                                                     <FormControl fullWidth margin='dense' variant="outlined">
-                                                        <InputLabel id="demo-simple-genre">Genre <span className='text-danger'>*</span></InputLabel>
-                                                        <Select
-                                                            required
-                                                            labelId="demo-simple-genre"
-                                                            id="demo-simple-genre-0"
-                                                            value={genre}
-                                                            label="Genre"
-                                                            onChange={(e) => setGenre(e.target.value)}
-                                                        >
-                                                            { 
-                                                                genres.map((genre, _) => (
-                                                                    <MenuItem value={genre.id}>{genre.name}</MenuItem>
-                                                                ))
-                                                            }
-                                                        </Select>
+                                                        <Autocomplete
+                                                            disablePortal
+                                                            options={genres}
+                                                            getOptionLabel={(option) => option.name}
+                                                            onChange={(e, value) => setGenre(value ? value.id : '')}
+                                                            fullWidth
+                                                            renderInput={(params) => <TextField {...params} label="Genre" />}
+                                                        />
                                                     </FormControl>
                                                 </div>
 
