@@ -123,7 +123,7 @@ const AModalViewCSM = ({ data, id, modalTitle, callbackFunction }) => {
                                                 const propertyKey = `sqd${index}`;
 
                                                 return <tr key={index}>
-                                                    <td>SQD{index}. { sqd }</td>
+                                                    <td><strong>SQD{index}.</strong> { sqd }</td>
                                                     <td className='text-center' style={{ verticalAlign: 'middle', pointerEvents: 'none' }}>{ data[propertyKey] === 1 && <Checkbox checked /> }</td>
                                                     <td className='text-center' style={{ verticalAlign: 'middle', pointerEvents: 'none' }}>{ data[propertyKey] === 2 && <Checkbox checked /> }</td>
                                                     <td className='text-center' style={{ verticalAlign: 'middle', pointerEvents: 'none' }}>{ data[propertyKey] === 3 && <Checkbox checked /> }</td>
