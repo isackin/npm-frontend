@@ -48,7 +48,7 @@ import ATrainingRequirements from "./pages/authenticated/administrator/enrollmen
 import ACertificate from "./pages/authenticated/administrator/enrollment/training/ACertificate";
 import ASchedule from "./pages/authenticated/administrator/enrollment/training/ASchedule";
 import AVR from "./pages/authenticated/administrator/library/requests/view-request/AVR";
-import ABookRequests from "./pages/authenticated/administrator/library/requests/ABookRequests";
+import ALR from "./pages/authenticated/administrator/library/requests/ALR";
 
 const App = () => {
     const [isEnrolled, setIsEnrolled] = useState(true);
@@ -87,7 +87,7 @@ const App = () => {
 
                         {/* library routes */}
                         <Route path="/welcome/admin/library/books" element={<ABooks />} />
-                        <Route path="/welcome/admin/library/requests" element={<ABookRequests />} />
+                        <Route path="/welcome/admin/library/requests" element={<ALR />} />
                         <Route path="/welcome/admin/library/requests/:trace_number" element={<AVR />} />
 
                         <Route path="/welcome/admin/library/books/list/:book_id" element={<AViewBook />} />

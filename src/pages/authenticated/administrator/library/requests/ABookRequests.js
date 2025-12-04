@@ -6,11 +6,11 @@ import { useEffect, useState } from "react";
 import useDateFormat from "../../../../../hooks/useDateFormat";
 import dayjs from "dayjs";
 import DropdownMenu from "../../../components/DropdowMenu";
-import PageName from "../../../components/PageName";
 import SkeletonLoader from "../../../components/SkeletonLoader/SkeletonLoader";
 import NMPDataTable from "../../../components/NMPDataTable/NMPDataTable";
 import NoDataFound from "../../../components/NoDataFound";
 import useEchoBroadcast from "../../../../../hooks/useEchoBroadCast";
+import { Chip } from "@mui/material";
 
 const ABookRequests = () => {
     const { getToken, removeToken } = useGetToken();
@@ -84,6 +84,17 @@ const ABookRequests = () => {
             width: '260px'
         },
         {
+            name: "Type",
+            selector: row => row.type,
+            cell: (row) => (
+               <div className='text-center'>
+                    <Chip size="small" className="px-2 elevation-1" label={row.type} color={row.type === 'WALK-IN' ? 'primary' : 'error'} />
+               </div> 
+            ),
+            sortable: true,
+            width: "120px",
+        },
+        {
             name: "Actions",
             cell: (row) => {
                 const menuItems = [
@@ -103,49 +114,25 @@ const ABookRequests = () => {
 
     return (
         <>
-            <PageName pageName={[ 
-                {
-                    'name' : 'Library',
-                    'last' : false
-                },
-                {
-                    'name' : 'Requests',
-                    'last' : true,
-                    'address' : '/welcome/admin/library/books'
-                }
-            ]} />
-
-            <section className="content">
-                <div className="container-fluid">
-                    <div className="row fade-up">
-                        <div className="col-xl-12">
-                            <div className="card border-0 shadow-0 elevation-0 rounded-0 bg-white">
-                                <div className="card-body">
-                                    {
-                                        isFetching 
-                                            ? <SkeletonLoader onViewMode="update" />
-                                            : bookReservation.length > 0
-                                                ? <NMPDataTable 
-                                                    withExport
-                                                    progressPending={isFetching}
-                                                    columns={tableColumns} 
-                                                    data={bookReservation}
-                                                    selectableRows={false}
-                                                    selectedRows={null}
-                                                    conditionalStyle={[
-                                                        {
-                                                            when: row => dayjs(row.to_date).diff(dayjs()) <= 2 && row.borrowed_books.find((dd) => !["CANCELLED", "LOST", "RETURNED", "REJECTED"].includes(dd.status)),
-                                                            classNames: ['bg-danger']
-                                                        }
-                                                    ]}
-                                                /> : <NoDataFound message="No book request yet." />
-                                    }
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            {
+                isFetching 
+                    ? <SkeletonLoader onViewMode="update" />
+                    : bookReservation.length > 0
+                        ? <NMPDataTable 
+                            withExport
+                            progressPending={isFetching}
+                            columns={tableColumns} 
+                            data={bookReservation}
+                            selectableRows={false}
+                            selectedRows={null}
+                            conditionalStyle={[
+                                {
+                                    when: row => dayjs(row.to_date).diff(dayjs()) <= 2 && row.borrowed_books.find((dd) => !["CANCELLED", "LOST", "RETURNED", "REJECTED"].includes(dd.status)),
+                                    classNames: ['bg-danger']
+                                }
+                            ]}
+                        /> : <NoDataFound message="No book request yet." />
+            }
         </>
     )
 }
