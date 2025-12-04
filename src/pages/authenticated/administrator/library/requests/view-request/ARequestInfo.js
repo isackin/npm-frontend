@@ -41,6 +41,8 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
                 }
             });
             
+            console.log("response.data.reservations: .... ", response.data.reservations);
+
             const processedReservationData = {
                 ...response.data.reservations,
                 borrowed_books: response.data.reservations.borrowed_books.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item)
@@ -127,7 +129,7 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
                         'data-target' : `#update_book_request_${row.id}`,
                         'onClick' : () => {
                             setModalOpenId(row.id);
-                            setModalData(row.books);
+                            setModalData(row);
                             setIsModalOpen('YES');
                             setModalIndex(1);
                         },
