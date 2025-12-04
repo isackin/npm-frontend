@@ -41,26 +41,6 @@ import AInvoiceFV from "./pages/authenticated/administrator/invoices/AInvoiceFV"
 import AInvoiceVerified from "./pages/authenticated/administrator/invoices/AInvoiceVerified";
 import AInvoiceOthers from "./pages/authenticated/administrator/invoices/AInvoiceOthers";
 
-/** trainee components */
-import TDashboard from "./pages/authenticated/trainee/dashboard/TDashboard";
-import TEnrollment from "./pages/authenticated/trainee/enrollment/TEnrollment";
-import TMTEnrolled from "./pages/authenticated/trainee/my-trainings/TMTEnrolled";
-import TMTCancelled from "./pages/authenticated/trainee/my-trainings/TMTCancelled";
-import TMTExpired from "./pages/authenticated/trainee/my-trainings/TMTExpired";
-import TMTDeclined from "./pages/authenticated/trainee/my-trainings/TMTDeclined";
-import TMTFinished from "./pages/authenticated/trainee/my-trainings/TMTFinished";
-import AuditTrails from "./pages/authenticated/trainee/my-account/AuditTrails";
-import ChangePassword from "./pages/authenticated/trainee/my-account/ChangePassword";
-import PreviewParent from "./pages/authenticated/trainee/my-account/PreviewParent";
-import UpdateParent from "./pages/authenticated/trainee/my-account/UpdateParent";
-import TDormitories from "./pages/authenticated/trainee/dormitory/TDormitories";
-import TViewDormitory from "./pages/authenticated/trainee/dormitory/TViewDormitory";
-import TLibraryRequestBook from "./pages/authenticated/trainee/library/TLibraryRequestBook";
-import TLibraryRequests from "./pages/authenticated/trainee/library/TLibraryRequests";
-import { useState } from "react";
-import ABookRequests from "./pages/authenticated/administrator/library/requests/ABookRequests";
-import TDigitalID from "./pages/authenticated/trainee/my-account/TDigitalID";
-
 import ATF from "./pages/authenticated/administrator/enrollment/training/training-fee/ATF";
 import AM from "./pages/authenticated/administrator/enrollment/training/modules/AM";
 import ATrainingRequirements from "./pages/authenticated/administrator/enrollment/training/ATrainingRequirements";
@@ -132,33 +112,6 @@ const App = () => {
                         <Route path="/welcome/admin/invoices/for-verification" element={<AInvoiceFV />} />
                         <Route path="/welcome/admin/invoices/verified" element={<AInvoiceVerified />} />
                         <Route path="/welcome/admin/invoices/others" element={<AInvoiceOthers />} />
-
-                        {/* ====== *** TRAINEE ROUTES *** ====== */}
-                        <Route path="/welcome/trainee/dashboard" element={<TDashboard />}/>
-                        <Route path="/welcome/trainee/enrollment" element={<TEnrollment />}/>
-
-                        {
-                            isEnrolled &&
-                            <>
-                                <Route path="/welcome/trainee/my-trainings/enrolled" element={<TMTEnrolled />}/>
-                                <Route path="/welcome/trainee/my-trainings/cancelled" element={<TMTCancelled />}/>
-                                <Route path="/welcome/trainee/my-trainings/expired" element={<TMTExpired />}/>
-                                <Route path="/welcome/trainee/my-trainings/declined" element={<TMTDeclined />}/>
-                                <Route path="/welcome/trainee/my-trainings/finished" element={<TMTFinished />}/>
-
-                                <Route path="/welcome/trainee/library/requests" element={<TLibraryRequests />}/>
-                                <Route path="/welcome/trainee/library/request-book" element={<TLibraryRequestBook />}/>
-                            </>
-                        }
-
-                        <Route path="/welcome/trainee/dormitory" element={<TDormitories />}/>
-                        <Route path="/welcome/trainee/dormitory/view/:dormitory_id" element={<TViewDormitory />}/>
-
-                        <Route path="/welcome/trainee/my-account/digital-id" element={<TDigitalID />} />
-                        <Route path="/welcome/trainee/my-account/view-account" element={<PreviewParent />} />
-                        <Route path="/welcome/trainee/my-account/update-account" element={<UpdateParent />} />
-                        <Route path="/welcome/trainee/my-account/change-password" element={<ChangePassword />} />
-                        <Route path="/welcome/trainee/my-account/audit-trails" element={<AuditTrails />} />
                     </Route>
                 </Route>
 
