@@ -17,7 +17,7 @@ import AViewBorrower from "./view-request/AViewBorrower";
 
 const ACreateWalkInRequest = () => {
     const { getToken, removeToken } = useGetToken();
-    const [borrower, setBorrower] = useState('');
+    const [borrower, setBorrower] = useState(null);
     const [fromDate, setFromDate] = useState(null);
     const [toDate, setToDate] = useState(null);
     const [borrowers, setBorrowers] = useState([]);
@@ -64,7 +64,9 @@ const ACreateWalkInRequest = () => {
                                     disablePortal
                                     options={borrowers}
                                     getOptionLabel={(option) => option.fname + ' ' + (option.mname ?? '') + ' ' + (option.lname ?? '') + ' ' + (option.suffix ?? '')}
-                                    onChange={(e, value) => setBorrower(value ? value.id : '')}
+                                    onChange={(e, value) => {
+                                        setBorrower(value ? value.id : null);
+                                    }}
                                     fullWidth
                                     renderInput={(params) => <TextField {...params} label="Borrower" />}
                                 />

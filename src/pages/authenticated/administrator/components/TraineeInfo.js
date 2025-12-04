@@ -4,6 +4,7 @@ import useDateFormat from '../../../../hooks/useDateFormat';
 import { Divider } from '@mui/material';
 import { Link } from 'react-router-dom';
 import './TraineeInfo.css';
+import NoDataFound from '../../components/NoDataFound';
 
 const TraineeInfo = ({ trainee, isTrainee = true }) => {
     const { urlWithoutToken } = useSystemURLCon();
@@ -21,7 +22,7 @@ const TraineeInfo = ({ trainee, isTrainee = true }) => {
                 <div className='col-xl-12 text-center hero-container py-5 mb-3'>
                     <img src={`${urlWithoutToken}/user_images/${trainee.profile_picture}`} className="rounded-circle" height={150} alt="" loading='lazy' />
                     <div className='mt-3'>
-                        <strong className='h4 text-bold'>{ trainee.fname + ' ' + trainee.mname + ' ' + trainee.lname + ' ' + (trainee.suffix ?? '') }</strong><br />
+                        <strong className='h4 text-bold'>{ trainee.fname + ' ' + (trainee.mname ?? '') + ' ' + (trainee.lname ?? '') + ' ' + (trainee.suffix ?? '') }</strong><br />
                         { trainee.email }
                     </div>
                 </div>
@@ -35,7 +36,7 @@ const TraineeInfo = ({ trainee, isTrainee = true }) => {
                         <div className='card-body p-0'>
                             <div className='row py-1'>
                                 <div className='col-xl-3 pl-4 text-bold text-muted'>Fullname</div>
-                                <div className='col-xl-9 px-4'>{ trainee.fname + ' ' + trainee.mname + ' ' + trainee.lname + ' ' + (trainee.suffix ?? '') }</div>
+                                <div className='col-xl-9 px-4'>{ trainee.fname + ' ' + (trainee.mname ?? '') + ' ' + (trainee.lname ?? '') + ' ' + (trainee.suffix ?? '') }</div>
                             </div><Divider />
 
                             <div className='row py-1'>
@@ -45,7 +46,7 @@ const TraineeInfo = ({ trainee, isTrainee = true }) => {
 
                             <div className='row py-1'>
                                 <div className='col-xl-3 pl-4 text-bold text-muted'>Date of Birth</div>
-                                <div className='col-xl-9 px-4'>{ formatDateToReadable(trainee.birthdate) }</div>
+                                <div className='col-xl-9 px-4'>{ trainee.birthdate ? formatDateToReadable(trainee.birthdate) : '--' }</div>
                             </div><Divider />
 
                             <div className='row py-1'>
@@ -101,7 +102,7 @@ const TraineeInfo = ({ trainee, isTrainee = true }) => {
 
                                     <div className='row py-1'>
                                         <div className='col-xl-3 pl-4 text-bold text-muted'>Disembarkment Date</div>
-                                        <div className='col-xl-9 px-4'>{ formatDateToReadable(trainee.additional_trainee_info?.latest_shipboard_attainment.ship_date_of_disembarkment) ?? '--'}</div>
+                                        <div className='col-xl-9 px-4'>{ trainee.additional_trainee_info?.latest_shipboard_attainment.ship_date_of_disembarkment ? formatDateToReadable(trainee.additional_trainee_info?.latest_shipboard_attainment.ship_date_of_disembarkment) : '--'}</div>
                                     </div><Divider />
 
                                     <div className='row py-1'>
@@ -298,23 +299,26 @@ const TraineeInfo = ({ trainee, isTrainee = true }) => {
                                 <div className='card-body p-0'>
                                     <div className='row'>
                                         {
-                                            trainee.additional_trainee_info?.trainee_registration_file.map((req, index) => (
-                                                <div className='col-xl-3' key={index}>
-                                                    <div className='row py-2'>
-                                                        <div className='col-xl-12 pl-4 text-bold'><span className='mr-1 text-muted'>{ index + 1 }.</span> { req.requirement.name }</div>
-                                                        <div className='col-xl-12 my-2 px-4 text-center'>
-                                                            {
-                                                                req.filename 
-                                                                ? <div className='requirementUploaded'>
-                                                                    <Link target='_blank' to={`${urlWithoutToken}/${req.requirement.isBasic === "YES" ? 'trainee-files' : 'training_requirement_files'}/${req.filename}`}>
-                                                                        <img src={`${urlWithoutToken}/${req.requirement.isBasic === "YES" ? 'trainee-files' : 'training_requirement_files'}/${req.filename}`} className='img-fluid' alt="" loading='lazy' />
-                                                                    </Link>
-                                                                </div> : '--'
-                                                            }
+                                            trainee.additional_trainee_info?.trainee_registration_file.length > 0
+                                                ? trainee.additional_trainee_info?.trainee_registration_file.map((req, index) => (
+                                                    <div className='col-xl-3' key={index}>
+                                                        <div className='row py-2'>
+                                                            <div className='col-xl-12 pl-4 text-bold'><span className='mr-1 text-muted'>{ index + 1 }.</span> { req.requirement.name }</div>
+                                                            <div className='col-xl-12 my-2 px-4 text-center'>
+                                                                {
+                                                                    req.filename 
+                                                                    ? <div className='requirementUploaded'>
+                                                                        <Link target='_blank' to={`${urlWithoutToken}/${req.requirement.isBasic === "YES" ? 'trainee-files' : 'training_requirement_files'}/${req.filename}`}>
+                                                                            <img src={`${urlWithoutToken}/${req.requirement.isBasic === "YES" ? 'trainee-files' : 'training_requirement_files'}/${req.filename}`} className='img-fluid' alt="" loading='lazy' />
+                                                                        </Link>
+                                                                    </div> : '--'
+                                                                }
+                                                            </div>
                                                         </div>
                                                     </div>
+                                                )) : <div className="col-xl-12">
+                                                    <NoDataFound message="No requirements submitted." />
                                                 </div>
-                                            ))
                                         }
                                     </div>
                                 </div>
