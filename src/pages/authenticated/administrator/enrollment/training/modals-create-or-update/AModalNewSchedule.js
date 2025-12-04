@@ -1,5 +1,5 @@
 /* global $ */
-import { FormControl, InputLabel, MenuItem, OutlinedInput, Select } from '@mui/material';
+import { Autocomplete, FormControl, InputLabel, MenuItem, OutlinedInput, Select, TextField } from '@mui/material';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { DemoContainer } from '@mui/x-date-pickers/internals/demo';
@@ -169,27 +169,20 @@ const AModalNewSchedule = ({ data, httpMethod, modalOpenId, id, modalTitle, call
                         ? <SkeletonLoader onViewMode="update" />
                         :  <>
                                 <div className='row'>
-                                    <div className='col-xl-4'>
+                                    <div className='col-xl-6'>
                                         <FormControl fullWidth margin='dense' variant="outlined">
-                                            <InputLabel id="demo-simple-module">Module <span className='text-danger'>*</span></InputLabel>
-                                            <Select
-                                                required
-                                                labelId="demo-simple-module"
-                                                id="demo-simple-module-0"
-                                                value={module}
-                                                label="Module"
-                                                onChange={(e) => setModule(e.target.value)}
-                                            >
-                                                { 
-                                                    modules.map((module, index) => (
-                                                        <MenuItem key={index} value={module.id}>{module.name}</MenuItem>
-                                                    ))
-                                                }
-                                            </Select>
+                                            <Autocomplete
+                                                disablePortal
+                                                options={modules}
+                                                getOptionLabel={(option) => option.name}
+                                                onChange={(e, value) => setModule(value ? value.id : '')}
+                                                fullWidth
+                                                renderInput={(params) => <TextField {...params} label="Module" />}
+                                            />
                                         </FormControl>
                                     </div>
 
-                                    <div className='col-xl-4'>
+                                    <div className='col-xl-3'>
                                         <FormControl fullWidth margin='dense' variant="outlined">
                                             <InputLabel htmlFor="dailyHour">Hour <span className='text-danger'>*</span></InputLabel>
                                             <OutlinedInput
@@ -203,7 +196,7 @@ const AModalNewSchedule = ({ data, httpMethod, modalOpenId, id, modalTitle, call
                                         </FormControl>
                                     </div>
 
-                                    <div className='col-xl-4'>
+                                    <div className='col-xl-3'>
                                         <FormControl fullWidth margin='dense' variant="outlined">
                                             <InputLabel htmlFor={`batch_${id}`}>Batch <span className='text-danger'>*</span></InputLabel>
                                             <OutlinedInput
