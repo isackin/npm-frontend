@@ -11,7 +11,6 @@ import axios from 'axios';
 
 const AModalUpdateBookRequest = ({ data, id, modalTitle, callbackFunction }) => {
     const { url } = useSystemURLCon();
-    const [showMore, setShowMore] = useState(true);
     const [status, setStatus] = useState('');
 
     const { removeToken, getToken } = useGetToken();
@@ -54,8 +53,6 @@ const AModalUpdateBookRequest = ({ data, id, modalTitle, callbackFunction }) => 
             setToastStatus('success');
             setToastMessage(response.data.message);
         } catch(error) {
-            return console.log(error);
-            
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');
