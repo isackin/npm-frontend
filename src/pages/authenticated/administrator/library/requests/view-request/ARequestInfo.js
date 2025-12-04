@@ -13,6 +13,7 @@ import { Chip, Tooltip } from '@mui/material';
 import AModalViewBook from './components/AModalViewBook';
 import useEchoBroadcast from '../../../../../../hooks/useEchoBroadCast';
 import AModalUpdateBookRequest from './components/AModalUpdateBooKRequest';
+import AModalViewCSM from '../../../components/AModalViewCSM';
 
 const ARequestInfo = ({ traceNumber, callbackFunction }) => {
     const [reservation, setReservation] = useState([]);
@@ -52,6 +53,7 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
         } catch (error) {
             return console.log(error);
             
+
             removeToken('csrf-token');
             navigate('/access-denied');
         } finally {
@@ -147,6 +149,21 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
     return (
         <>
             {
+                modalIndex === 2 &&
+                <AModalViewCSM 
+                    id={modalOpenId}
+                    data={modalData}
+                    modalTitle="Client Satisfactory Measurement"
+                    callbackFunction={() => {
+                        setIsModalOpen('NO');
+                        GetRequestInfo(false);
+                        setModalData(null);
+                        setModalIndex(null);
+                    }}
+                />
+            }
+
+            {
                 isFetching
                     ? <SkeletonLoader onViewMode="update" />
                     : <>
@@ -183,7 +200,11 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
                                     {
                                         reservation.csm 
                                         ? <Tooltip title="View Client Satisfactory Measurement">
-                                            <Link to="#" className='text-underline'>
+                                            <Link to="#" onClick={() => {
+                                                setModalData(reservation.csm);
+                                                setModalIndex(2);
+                                                setModalOpenId(0);
+                                            }} data-toggle="modal" data-target="#view_csm_0" className='text-underline'>
                                                 <i className='fas fa-eye mr-2'></i>View Now
                                             </Link>
                                         </Tooltip> : <i className='text-muted'>-- Not yet answered --</i>
