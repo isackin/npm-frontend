@@ -1,0 +1,17 @@
+.pdf-scroll-container {
+    max-height: 80vh;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    padding: 0;
+}
+
+.react-pdf__Page__canvas {
+    width: 100% !important; 
+    height: auto !important;
+}
+
+@media print {
+    .pdf-scroll-container {
+        display: none;
+    }
+}

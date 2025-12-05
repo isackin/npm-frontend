@@ -1,0 +1,42 @@
+import { useState } from 'react';
+import './AViewPDFCopy.css';
+import { Document, Page, pdfjs } from 'react-pdf';
+import useSystemURLCon from '../../../../../hooks/useSystemURLCon';
+
+const AViewPDFCopy = ({ url }) => {
+    const { urlWithoutToken } = useSystemURLCon();
+    const [numPages, setNumPages] = useState();
+    const onDocumentLoadSuccess = ({ numPages }) => setNumPages(numPages);
+    const handleContext = (e) => e.preventDefault();
+
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+        'pdfjs-dist/build/pdf.worker.min.mjs',
+        import.meta.url,
+    ).toString();
+
+    return (
+        <>
+            <Document 
+                onContextMenu={(e) => handleContext(e)} 
+                file={url} 
+                onLoadSuccess={onDocumentLoadSuccess}
+            >
+                <div className="pdf-scroll-container">
+                    {
+                        Array.from(Array(numPages), (_, index) => (
+                            <Page 
+                                renderTextLayer={false} 
+                                key={`page_${index + 1}`} 
+                                pageNumber={index + 1} 
+                                renderAnnotationLayer={false}
+                                style={{ marginBottom: '-100px' }}
+                            />
+                        ))
+                    }
+                </div>
+            </Document>
+        </>
+    )
+}
+
+export default AViewPDFCopy;

@@ -123,7 +123,7 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
                     }
                 ];
 
-                if(!['CANCELLED'].includes(row.status)) {
+                if(!['CANCELLED', 'RETURNED', 'DAMAGED', 'LOST'].includes(row.status)) {
                     menuItems.push({
                         'icon' : 'create',
                         'textColor' : '',

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import useSystemURLCon from '../../../hooks/useSystemURLCon';
 import useShowSubmitLoader from '../../../hooks/useShowSubmitLoader';
@@ -94,6 +94,10 @@ const Menu = ({ setTheme, callbackFunction }) => {
         }
     }
 
+    const handleContext = (e) => {
+        e.preventDefault();
+    }
+
     const changeTheme = async () => {
         try {
             setIsProcessingTheme(true);
@@ -130,7 +134,7 @@ const Menu = ({ setTheme, callbackFunction }) => {
     }, []);
 
     return (
-        <>
+        <div onContextMenu={(e) => handleContext(e)}>
             { 
                 (isShowingMenu || isProcessingLogout || isProcessingTheme) && 
                 <SubmitLoadingAnim cls={(isShowingMenu || isProcessingLogout) ? 'loader2' : 'loader'} place='OUT' /> 
@@ -371,6 +375,13 @@ const Menu = ({ setTheme, callbackFunction }) => {
                                                                 <Link to="/welcome/admin/library/components/genre" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library/components/genre') ? 'active' : ''}`}>
                                                                     <span className="nav-icon material-icons-outlined">label</span>
                                                                     <p>Genre</p>
+                                                                </Link>
+                                                            </li>
+
+                                                            <li className="nav-item">
+                                                                <Link to="/welcome/admin/library/components/pdf" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library/components/pdf') ? 'active' : ''}`}>
+                                                                    <span className="nav-icon material-icons-outlined">picture_as_pdf</span>
+                                                                    <p>View PDF</p>
                                                                 </Link>
                                                             </li>
                                                         </ul>
@@ -723,10 +734,10 @@ const Menu = ({ setTheme, callbackFunction }) => {
                 </div>
             </aside>
                   
-            <div className="content-wrapper text--fontPos13--xW8hS">
+            <div onContextMenu={(e) => handleContext(e)} className="content-wrapper text--fontPos13--xW8hS">
                 <Outlet />
             </div>   
-        </>
+        </div>
     );
 }
 

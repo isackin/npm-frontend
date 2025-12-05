@@ -42,6 +42,7 @@
     "react-google-login": "^5.2.2",
     "react-google-recaptcha": "^3.1.0",
     "react-password-checklist": "^1.8.1",
+    "react-pdf": "^10.2.0",
     "react-router-dom": "^7.9.3",
     "react-scripts": "5.0.1",
     "uuid": "^13.0.0",

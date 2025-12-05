@@ -50,6 +50,7 @@ import ASchedule from "./pages/authenticated/administrator/enrollment/training/A
 import AVR from "./pages/authenticated/administrator/library/requests/view-request/AVR";
 import ALR from "./pages/authenticated/administrator/library/requests/ALR";
 import ACreateWalkInRequest from "./pages/authenticated/administrator/library/requests/ACreateWalkInRequest";
+import AViewPDF from "./pages/authenticated/administrator/library/book/components/AViewPDF";
 
 const App = () => {
     const [isEnrolled, setIsEnrolled] = useState(true);
@@ -95,6 +96,8 @@ const App = () => {
                         <Route path="/welcome/admin/library/books/list/:book_id" element={<AViewBook />} />
                         <Route path="/welcome/admin/library/book/new" element={<ANewBook />} />
                         <Route path="/welcome/admin/library/components/genre" element={<AGenre />} />
+                        <Route path="/welcome/admin/library/components/pdf" element={<AViewPDF />} />
+
                         {/* dormitory routes */}
                         <Route path="/welcome/admin/dormitory/dormitories" element={<ADormitories />} />
                         <Route path="/welcome/admin/dormitory/room-requests" element={<ARoomRequest />} />
