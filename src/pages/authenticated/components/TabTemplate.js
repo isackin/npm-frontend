@@ -18,13 +18,26 @@ const TabTemplate = ({ tabs, tabId, callbackFunction, centered = false, variant 
         return {
             'id': `simple-tab-${index}`,
             'style': {backgroundColor: tabId === index ? 'rgb(225.6, 233.7, 247.05)' : 'white'},
-            'className': `rounded-top border-right border-light`,
+            'className': `rounded-top border-left border-right border-top border-light`,
             'aria-controls': `simple-tabpanel-${index}`
         };
     }
 
     return ( 
-        <Tabs className='border-bottom border-light' centered={centered} value={tabId} onChange={!disabled && handleChange} aria-label="ROOM VIEW TABS" variant={variant} scrollButtons="auto">
+        <Tabs 
+            className='border-bottom' 
+            centered={centered} 
+            value={tabId} 
+            onChange={!disabled && handleChange} 
+            aria-label="ROOM VIEW TABS" 
+            variant={variant} 
+            scrollButtons="auto"
+            sx={{
+                '& .MuiTabs-flexContainer': {
+                    gap: theme => theme.spacing(0.8)
+                },
+            }}
+        >
             {
                 tabs.map((tab, index) => (
                     <Tab key={index} label={tabLabel(tab.icon, tab.label, tab.index)} { ...tabProps(tab.index) } value={tab.index} /> 
