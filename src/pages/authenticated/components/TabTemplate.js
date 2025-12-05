@@ -17,14 +17,19 @@ const TabTemplate = ({ tabs, tabId, callbackFunction, centered = false, variant 
     const tabProps = (index) => {
         return {
             'id': `simple-tab-${index}`,
-            'style': {backgroundColor: tabId === index ? 'rgb(225.6, 233.7, 247.05)' : 'white'},
-            'className': `rounded-top border-left border-right border-top border-light`,
+            'style': {
+                backgroundColor: tabId === index ? 'rgb(225.6, 233.7, 247.05)' : 'white',
+                border: '1px solid rgb(240, 240, 240)',
+                borderBottom: 'none'
+            },
+            'className': `rounded-top`,
             'aria-controls': `simple-tabpanel-${index}`
         };
     }
 
     return ( 
         <Tabs 
+            selectionFollowsFocus
             className='border-bottom' 
             centered={centered} 
             value={tabId} 
@@ -34,7 +39,7 @@ const TabTemplate = ({ tabs, tabId, callbackFunction, centered = false, variant 
             scrollButtons="auto"
             sx={{
                 '& .MuiTabs-flexContainer': {
-                    gap: theme => theme.spacing(0.8)
+                    gap: theme => theme.spacing(0.7)
                 },
             }}
         >

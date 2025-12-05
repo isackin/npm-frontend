@@ -2,7 +2,7 @@ import dayjs from "dayjs";
 import SkeletonLoader from "../../../components/SkeletonLoader/SkeletonLoader";
 import NMPDataTable from "../../../components/NMPDataTable/NMPDataTable";
 import NoDataFound from "../../../components/NoDataFound";
-import { Autocomplete, Box, Chip, FormControl, IconButton, InputAdornment, InputLabel, MenuItem, OutlinedInput, Select, TextField, Typography } from "@mui/material";
+import { Autocomplete, Box, Chip, FormControl, IconButton, InputAdornment, InputLabel, MenuItem, OutlinedInput, Select, TextField, Tooltip, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DemoContainer } from "@mui/x-date-pickers/internals/demo";
@@ -296,9 +296,11 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                                                                 <InputAdornment position="end">
                                                                                     { params.InputProps.endAdornment }
 
-                                                                                    <IconButton onClick={() => {}}>
-                                                                                        <span className="material-icons-outlined">qr_code</span>
-                                                                                    </IconButton>
+                                                                                    <Tooltip title="Find in QR">
+                                                                                        <IconButton onClick={() => {}}>
+                                                                                            <span className="material-icons-outlined">qr_code</span>
+                                                                                        </IconButton>
+                                                                                    </Tooltip>
                                                                                 </InputAdornment>
                                                                             ),
                                                                         }}
