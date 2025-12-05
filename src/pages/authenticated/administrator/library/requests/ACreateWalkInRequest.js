@@ -140,13 +140,9 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                 }
             });
 
-            console.log(response.data.books);
-
             const processedData = response.data.books.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
             setBooks(processedData);
         } catch (error) {
-            return console.log(error);
-            
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');
@@ -187,7 +183,7 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
             sortable: true,
         },
         {
-            name: "Copies",
+            name: "Available Copies",
             selector: row => row.copies_count > 0 ? row.copies_count : <i className='text-muted'>-- None --</i>,
             sortable: true,
         },

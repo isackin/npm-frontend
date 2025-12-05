@@ -124,9 +124,12 @@ const ACreateOrUpdateBook = ({ data, id, httpMethod, callbackFunction }) => {
             !type ? formData.append('pdfCopy', pdfCopy) : formData.append('copies', copies);
             selectedRow.forEach((s, _) => formData.append('training_id[]', s));
             formData.append('photo', $('#image_data').val());
-
             formData.append('httpMethod', httpMethod);
-            if(id > 0) formData.append('documentId', id);
+
+            if(data) {
+                formData.append('catalogId', data.catalog.id);
+                formData.append('documentId', id);
+            }
 
             const response = await axios.post(`${url}/admin/books/create_or_update_book`, formData, {
                 onUploadProgress: (progressEvent) => {
@@ -465,7 +468,7 @@ const ACreateOrUpdateBook = ({ data, id, httpMethod, callbackFunction }) => {
                                             !title ||
                                             !description ||
                                             !genre ||
-                                            (type && !copies) ||
+                                            (type && !copies && httpMethod === 'POST') ||
                                             !author ||
                                             !language ||
                                             !edition ||

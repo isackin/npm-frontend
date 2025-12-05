@@ -102,6 +102,7 @@ const ModalModule = ({ data, httpMethod, modalOpenId, id, modalTitle, callbackFu
                 }
             });
 
+            console.log(response.data.moduleTypes);
             setModuleTypes(response.data.moduleTypes);
         } catch(error) {
             if(error.response.status === 500) {
@@ -146,11 +147,24 @@ const ModalModule = ({ data, httpMethod, modalOpenId, id, modalTitle, callbackFu
                             <FormControl fullWidth margin='dense' variant="outlined">
                                 <Autocomplete
                                     disablePortal
-                                    options={moduleType}
+                                    options={moduleTypes}
                                     getOptionLabel={(option) => option.name}
+                                    defaultValue={moduleTypes.find((m) => m.id === moduleType)}
                                     onChange={(e, value) => setModuleType(value ? value.id : '')}
                                     fullWidth
-                                    renderInput={(params) => <TextField {...params} label="Module" />}
+                                    renderInput={(params) => <TextField {...params} label="Module Type" />}
+                                />
+                            </FormControl>
+
+                            <FormControl fullWidth margin='dense' variant="outlined">
+                                <InputLabel htmlFor="name">Name <span className='text-danger'>*</span></InputLabel>
+                                <OutlinedInput
+                                    required
+                                    value={name}
+                                    onChange={(e) => setName(e.target.value)}
+                                    id="name"
+                                    type="text"
+                                    label="Name"
                                 />
                             </FormControl>
 
@@ -176,23 +190,6 @@ const ModalModule = ({ data, httpMethod, modalOpenId, id, modalTitle, callbackFu
                                 onChange={(e) => setCompendium(e.target.value)}
                                 rows={7}
                             />
-
-                            <FormControl fullWidth margin='dense' variant="outlined">
-                                <InputLabel id="demo-simple-type">Type</InputLabel>
-                                <Select
-                                    labelId="demo-simple-type"
-                                    id="demo-simple-type-select"
-                                    value={moduleType}
-                                    label="Type"
-                                    onChange={(e) => setModuleType(e.target.value)}
-                                >
-                                    {
-                                        moduleTypes.map((type, index) => (
-                                            <MenuItem key={index} value={type.id}>{ type.name }</MenuItem>
-                                        ))
-                                    }
-                                </Select>
-                            </FormControl>
 
                             {
                                 httpMethod === 'update' && <>
