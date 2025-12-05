@@ -267,7 +267,7 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                             </li>
                                         )}
                                         sx={{ 
-                                            '& .MuiAutocomplete-popupIndicator': {
+                                            '& .MuiAutocomplete-clearIndicator': {
                                                 visibility: 'visible'
                                             }
                                         }}

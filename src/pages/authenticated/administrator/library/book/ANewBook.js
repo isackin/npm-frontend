@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import PageName from '../../../components/PageName'
-import LACreateOrUpdateBook from './components/ACreateOrUpdateBook';
+import ACreateOrUpdateBook from './components/ACreateOrUpdateBook';
 
 const ANewBook = () => {
     const navigate = useNavigate();
@@ -24,8 +24,8 @@ const ANewBook = () => {
                     <div className="row fade-up">
                         <div className="col-xl-12">
                             <div className="card border-0 shadow-0 elevation-0 rounded-0 bg-white">
-                                <div className="card-body p-0">
-                                    <LACreateOrUpdateBook  
+                                <div className="card-body pt-3">
+                                    <ACreateOrUpdateBook  
                                         data={null}
                                         id={0}
                                         httpMethod="POST"

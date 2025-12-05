@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { Tab, Tabs } from '@mui/material';
 import AViewBookCopy from './AViewBookCopy';
 import TabTemplate from '../../../../components/TabTemplate';
+import ACreateOrUpdateBook from '../components/ACreateOrUpdateBook';
+import ABD from './book-details/ABD';
 
 const AViewBook = () => {
     const { book_id } = useParams();
@@ -32,41 +34,31 @@ const AViewBook = () => {
                 <div className="container-fluid">
                     <div className="row fade-up">
                         <div className="col-xl-12">
-
                             <TabTemplate 
                                 tabId={tabId}
                                 tabs={[
                                     {
                                         icon: "info",
-                                        label: "Overview",
+                                        label: "Book Details",
                                         index: 0
                                     },
                                     {
                                         icon: "inventory",
                                         label: "Copies",
                                         index: 1
-                                    },
-                                    {
-                                        icon: "note",
-                                        label: "Records",
-                                        index: 2
                                     }
                                 ]}
                                 callbackFunction={(e) => setTabId(e)}
                             />
 
                             <div className="card border-0 shadow-0 elevation-0 rounded-0 bg-white">
-                                <div className="card-body">
+                                <div className="card-body p-0">
                                     <div role="tabpanel" hidden={tabId !== 0} id={`simple-tabpanel-0`} aria-labelledby={`simple-tab-0`}>
-                                        Overview Content
+                                        <ABD book_id={book_id} />
                                     </div>
 
-                                    <div role="tabpanel" hidden={tabId !== 1} id={`simple-tabpanel-1`} aria-labelledby={`simple-tab-1`}>
+                                    <div className='p-4' role="tabpanel" hidden={tabId !== 1} id={`simple-tabpanel-1`} aria-labelledby={`simple-tab-1`}>
                                         { tabId === 1 && <AViewBookCopy book_id={book_id} /> }
-                                    </div>
-
-                                    <div role="tabpanel" hidden={tabId !== 2} id={`simple-tabpanel-2`} aria-labelledby={`simple-tab-2`}>
-                                        Records Content
                                     </div>
                                 </div>
                             </div>

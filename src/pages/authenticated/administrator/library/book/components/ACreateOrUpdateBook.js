@@ -42,8 +42,27 @@ const ACreateOrUpdateBook = ({ data, id, httpMethod, callbackFunction }) => {
 
     useEffect(() => { 
         GetPreData(); 
+
+        if(data) {
+            setTitle(data.catalog.title);
+            setGenre(data.catalog.book_genre_id);
+            setIsbn(data.catalog.isbn);
+            setAuthor(data.catalog.author);
+            setDescription(data.catalog.description);
+            setLanguage(data.catalog.language);
+            setBibliography(data.catalog.bibliography);
+            setPublicationYear(data.catalog.publication_year);
+            setEdition(data.catalog.edition);
+
+            data.related.forEach((r, _) => setSelectedRow(row => [...row, r.training_id]));
+        }
+
         return () => {};
-    }, []);
+    }, [data]);
+
+    useEffect(() => {
+        console.log("selectedRow: ", selectedRow);  
+    }, [selectedRow]);
 
     useEffect(() => {
         if($('.result') && window.initializeCropper) {
@@ -183,7 +202,7 @@ const ACreateOrUpdateBook = ({ data, id, httpMethod, callbackFunction }) => {
                                 </ul>
                             </div>
 
-                            <div className="card-body pt-3">
+                            <div className="card-body pt-0">
                                 <div className="tab-content" id="custom-tabs-four-tabContent">
                                     <div className="tab-pane fade show active" id="custom-tabs-1" role="tabpanel" aria-labelledby="custom-tabs-1-tab">
                                         <label className='form-label'>Book Catalog</label>
@@ -209,6 +228,7 @@ const ACreateOrUpdateBook = ({ data, id, httpMethod, callbackFunction }) => {
                                                         <Autocomplete
                                                             disablePortal
                                                             options={genres}
+                                                            defaultValue={genres.find((g) => g.id === genre)}
                                                             getOptionLabel={(option) => option.name}
                                                             onChange={(e, value) => setGenre(value ? value.id : '')}
                                                             fullWidth
@@ -315,7 +335,7 @@ const ACreateOrUpdateBook = ({ data, id, httpMethod, callbackFunction }) => {
 
                                                 <div className='col-xl-12 mt-2'>
                                                     <FormGroup>
-                                                        <FormControlLabel control={<Checkbox checked={type} onChange={() => {
+                                                        <FormControlLabel control={<Checkbox disabled={httpMethod === 'UPDATE'} checked={type} onChange={() => {
                                                             setPdfCopy(null);
                                                             fileInputRef.current = "";
                                                             setType(!type);
@@ -325,7 +345,7 @@ const ACreateOrUpdateBook = ({ data, id, httpMethod, callbackFunction }) => {
                                                 </div>
                                                 
                                                 {
-                                                    !type 
+                                                    httpMethod === 'POST' && (!type
                                                     ?  <div className='col-xl-12'>
                                                         <div className='row'>
                                                             <div className='col-xl-4'>
@@ -358,7 +378,7 @@ const ACreateOrUpdateBook = ({ data, id, httpMethod, callbackFunction }) => {
                                                                 label="Copies"
                                                             />
                                                         </FormControl>
-                                                    </div>
+                                                    </div>)
                                                 }
                                             </div>
                                         </form>
@@ -424,7 +444,7 @@ const ACreateOrUpdateBook = ({ data, id, httpMethod, callbackFunction }) => {
                                 </div>
                             </div>
 
-                            <div className="card-footer bg-white border-top py-0 pb-3">
+                            <div className="card-footer bg-white border-top py-0">
                                 <div id="bar" className="progress my-3" style={{ height: '7px' }}>
                                     <div className="bar progress-bar progress-bar-striped progress-bar-animated bg-primary"></div>
                                 </div>

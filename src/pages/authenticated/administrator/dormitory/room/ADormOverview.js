@@ -48,7 +48,7 @@ const ADormOverview = ({ room_id }) => {
         <>  
             {
                 !isFetching &&
-                <div className="d-flex justify-content-end align-items-center mt-2 py-2 px-3">
+                <div className="d-flex border-bottom border-light justify-content-end align-items-center mt-2 py-2 px-3">
                     <div>
                         <button onClick={() => setViewMode('view')} className={`text--fontPos13--xW8hS py-0 btn btn-${ viewMode === 'view' ? 'primary elevation-1' : 'default' }`}>
                             <i className="fas fa-eye mr-1"></i> View Mode
