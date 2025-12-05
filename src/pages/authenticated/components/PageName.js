@@ -15,7 +15,7 @@ const PageName = ({ pageName }) => {
 
                                     { pageName.map((pageName, index) => (
                                         <li key={index + 1} className={`breadcrumb-item ${pageName.last ? 'active' : '' }}`}>
-                                            <Link to={pageName.url} className={`${ pageName.last ? '' : 'text-muted' } `}>{ pageName.name }</Link>
+                                            <Link to={pageName.address} className={`${ pageName.last ? '' : 'text-muted' } `}>{ pageName.name }</Link>
                                         </li>
                                     ))}
                                 </ol>

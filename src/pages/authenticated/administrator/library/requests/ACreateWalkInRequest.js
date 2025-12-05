@@ -2,7 +2,7 @@ import dayjs from "dayjs";
 import SkeletonLoader from "../../../components/SkeletonLoader/SkeletonLoader";
 import NMPDataTable from "../../../components/NMPDataTable/NMPDataTable";
 import NoDataFound from "../../../components/NoDataFound";
-import { Autocomplete, Chip, FormControl, InputLabel, MenuItem, OutlinedInput, Select, TextField } from "@mui/material";
+import { Autocomplete, Box, Chip, FormControl, IconButton, InputAdornment, InputLabel, MenuItem, OutlinedInput, Select, TextField, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DemoContainer } from "@mui/x-date-pickers/internals/demo";
@@ -126,13 +126,13 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
         }
     }
 
-    const GetUserAvailableBook = async () => {
+    const GetUserAvailableBook = async (borrowerId) => {
         try {
             setIsFetchingBooks(true);
 
             const token = getToken('csrf-token');
             const formData = new FormData();
-            formData.append('userId', borrower);
+            formData.append('userId', borrowerId);
 
             const response = await axios.post(`${url}/admin/books/get_available_books`, formData, {
                 headers: {
@@ -161,7 +161,7 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
             name: "ID#",
             selector: row => row.id,
             sortable: true,
-            width: "120px"
+            width: "100px"
         },
         {
             name: "Photo",
@@ -197,6 +197,17 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
             cell: (row) => (
                <div className='text-center'>
                     <Chip size="small" className="px-2 elevation-1" label={row.pdf_copy ? 'EBOOK' : 'PHYSICAL'} color={row.pdf_copy ? 'error' : 'primary'} />
+               </div> 
+            ),
+            sortable: true,
+            width: "200px"
+        },
+        {
+            name: "Availability",
+            selector: row => row.availabilityStatus,
+            cell: (row) => (
+               <div className='text-center'>
+                    <Chip size="small" className="px-2 elevation-1" label={row.availabilityStatus} color={row.availabilityStatus === 'RESERVED' ? 'warning' : 'error'} />
                </div> 
             ),
             sortable: true,
@@ -239,13 +250,40 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                     <Autocomplete
                                         disablePortal
                                         options={borrowers}
-                                        getOptionLabel={(option) => option.fname + ' ' + (option.mname ?? '') + ' ' + (option.lname ?? '') + ' ' + (option.suffix ?? '')}
+                                        getOptionLabel={(option) => `#${option.id}` + ' - ' + option.fname + ' ' + (option.mname ?? '') + ' ' + (option.lname ?? '') + ' ' + (option.suffix ?? '')}
                                         onChange={(e, value) => {
                                             setBorrower(value ? value.id : '');
-                                            if(value.id) GetUserAvailableBook();
+                                            if(value && value.id) GetUserAvailableBook(value.id);
                                         }}
                                         fullWidth
-                                        renderInput={(params) => <TextField {...params} label={<>Borrower <span className="text-danger">*</span></>} />}
+                                        renderOption={(props, option) => (
+                                            <li {...props}>
+                                                <Box>
+                                                    <Typography variant="body1">{ option.fname + ' ' + (option.mname ?? '') + ' ' + (option.lname ?? '') + ' ' + (option.suffix ?? '') }</Typography>
+                                                    <Typography variant="body2" color="text.secondary">
+                                                        { option.id }
+                                                    </Typography>
+                                                </Box>
+                                            </li>
+                                        )}
+                                        renderInput={(params) => 
+                                            <TextField 
+                                                {...params} 
+                                                label={<>Borrower <span className="text-danger">*</span></>}
+                                                InputProps={{
+                                                    ...params.InputProps,
+                                                    endAdornment: (
+                                                        <InputAdornment position="end">
+                                                            { params.InputProps.endAdornment }
+
+                                                            <IconButton onClick={() => {}}>
+                                                                <span className="material-icons-outlined">qr_code</span>
+                                                            </IconButton>
+                                                        </InputAdornment>
+                                                    ),
+                                                }}
+                                            />
+                                        }
                                     />
                                 </FormControl>
                             </div>
@@ -340,6 +378,9 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                                         progressPending={isFetchingBooks}
                                                         columns={tableColumns} 
                                                         data={books}
+                                                        isRowDisabled={(row) => { 
+                                                            return row.availabilityStatus !== 'AVAILABLE';
+                                                        }}
                                                         selectableRows={true}
                                                         selectedRows={selectedRow}
                                                         onSelectedRowsChange={(ids) => {
