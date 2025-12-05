@@ -2,7 +2,6 @@ import { useState } from 'react';
 import TabTemplate from '../../../components/TabTemplate';
 import PageName from '../../../components/PageName';
 import ABookRequests from './ABookRequests';
-import ACreateWalkInRequest from './ACreateWalkInRequest';
 
 const ALR = () => {
     const [tabId, setTabId] = useState(0);
@@ -34,9 +33,19 @@ const ALR = () => {
                                         index: 0
                                     },
                                     {
-                                        icon: "directions_walk",
-                                        label: "Create Walk-in Request",
+                                        icon: "notification_important",
+                                        label: "active",
                                         index: 1
+                                    },
+                                    {
+                                        icon: "assignment",
+                                        label: "for csm",
+                                        index: 2
+                                    },
+                                    {
+                                        icon: "done",
+                                        label: "completed",
+                                        index: 3
                                     }
                                 ]}
                                 callbackFunction={(e) => setTabId(e)}
@@ -49,7 +58,15 @@ const ALR = () => {
                                     </div>
 
                                     <div role="tabpanel" hidden={tabId !== 1} id={`simple-tabpanel-1`} aria-labelledby={`simple-tab-1`}>
-                                        { tabId === 1 && <ACreateWalkInRequest callbackFunction={() => setTabId(0)} /> }
+                                        { tabId === 1 && <ABookRequests type="ACTIVE" /> }
+                                    </div>
+
+                                    <div role="tabpanel" hidden={tabId !== 2} id={`simple-tabpanel-2`} aria-labelledby={`simple-tab-2`}>
+                                        { tabId === 2 && <ABookRequests type="FOR CSM" /> }
+                                    </div>
+
+                                    <div role="tabpanel" hidden={tabId !== 3} id={`simple-tabpanel-3`} aria-labelledby={`simple-tab-3`}>
+                                        { tabId === 3 && <ABookRequests type="COMPLETED" /> }
                                     </div>
                                 </div>
                             </div>

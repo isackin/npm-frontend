@@ -18,7 +18,7 @@ const TabTemplate = ({ tabs, tabId, callbackFunction, centered = false, variant 
         return {
             'id': `simple-tab-${index}`,
             'style': {backgroundColor: tabId === index ? 'rgb(225.6, 233.7, 247.05)' : 'white'},
-            'className': `rounded-top`,
+            'className': `rounded-top border-right border-light`,
             'aria-controls': `simple-tabpanel-${index}`
         };
     }

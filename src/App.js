@@ -49,6 +49,7 @@ import ACertificate from "./pages/authenticated/administrator/enrollment/trainin
 import ASchedule from "./pages/authenticated/administrator/enrollment/training/ASchedule";
 import AVR from "./pages/authenticated/administrator/library/requests/view-request/AVR";
 import ALR from "./pages/authenticated/administrator/library/requests/ALR";
+import ACreateWalkInRequest from "./pages/authenticated/administrator/library/requests/ACreateWalkInRequest";
 
 const App = () => {
     const [isEnrolled, setIsEnrolled] = useState(true);
@@ -89,6 +90,7 @@ const App = () => {
                         <Route path="/welcome/admin/library/books" element={<ABooks />} />
                         <Route path="/welcome/admin/library/requests" element={<ALR />} />
                         <Route path="/welcome/admin/library/requests/:trace_number" element={<AVR />} />
+                        <Route path="/welcome/admin/library/create-walk-in-request" element={<ACreateWalkInRequest />} />
 
                         <Route path="/welcome/admin/library/books/list/:book_id" element={<AViewBook />} />
                         <Route path="/welcome/admin/library/book/new" element={<ANewBook />} />

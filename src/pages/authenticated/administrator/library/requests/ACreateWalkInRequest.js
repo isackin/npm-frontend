@@ -17,6 +17,7 @@ import DropdownMenu from "../../../components/DropdowMenu";
 import ProfilePictureWithOnLoad from "../../components/ProfilePictureWithOnLoad";
 import useShowSubmitLoader from "../../../../../hooks/useShowSubmitLoader";
 import useShowToaster from "../../../../../hooks/useShowToaster";
+import PageName from "../../../components/PageName";
 
 const ACreateWalkInRequest = ({ callbackFunction }) => {
     const { getToken, removeToken } = useGetToken();
@@ -236,177 +237,201 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
             <Toast callbackFunction={() => callbackFunction()} />
             <SubmitLoadingAnim cls='loader' isLoading={true} />
 
-            {
-                isFetching
-                    ? <SkeletonLoader onViewMode="update" />
-                    : <>
-                        <div className="row">
-                            <div className="col-xl-6">
-                                <FormControl fullWidth margin='dense' variant="outlined">
-                                    <Autocomplete
-                                        disablePortal
-                                        options={borrowers}
-                                        getOptionLabel={(option) => `#${option.id}` + ' - ' + option.fname + ' ' + (option.mname ?? '') + ' ' + (option.lname ?? '') + ' ' + (option.suffix ?? '')}
-                                        onChange={(e, value) => {
-                                            setBorrower(value ? value.id : '');
-                                            if(value && value.id) GetUserAvailableBook(value.id);
-                                        }}
-                                        fullWidth
-                                        renderOption={(props, option) => (
-                                            <li {...props}>
-                                                <Box>
-                                                    <Typography variant="body1">{ option.fname + ' ' + (option.mname ?? '') + ' ' + (option.lname ?? '') + ' ' + (option.suffix ?? '') }</Typography>
-                                                    <Typography variant="body2" color="text.secondary">
-                                                        { option.id }
-                                                    </Typography>
-                                                </Box>
-                                            </li>
-                                        )}
-                                        sx={{ 
-                                            '& .MuiAutocomplete-clearIndicator': {
-                                                visibility: 'visible'
-                                            }
-                                        }}
-                                        renderInput={(params) => 
-                                            <TextField 
-                                                {...params} 
-                                                label={<>Borrower <span className="text-danger">*</span></>}
-                                                InputProps={{
-                                                    ...params.InputProps,
-                                                    endAdornment: (
-                                                        <InputAdornment position="end">
-                                                            { params.InputProps.endAdornment }
+            <PageName pageName={[ 
+                {
+                    'name' : 'Library',
+                    'last' : false
+                },
+                {
+                    'name' : 'Create Walk-in Request',
+                    'last' : true,
+                    'address' : '/welcome/admin/library/requests/new-walk-in'
+                }
+            ]} />
 
-                                                            <IconButton onClick={() => {}}>
-                                                                <span className="material-icons-outlined">qr_code</span>
-                                                            </IconButton>
-                                                        </InputAdornment>
-                                                    ),
-                                                }}
-                                            />
-                                        }
-                                    />
-                                </FormControl>
-                            </div>
+            <section className="content">
+                <div className="container-fluid">
+                    <div className="row fade-up">
+                        <div className="col-xl-12">
+                            <div className="card border-0 shadow-0 elevation-0 rounded-0 bg-white">
+                                <div className="card-body">
+                                    {
+                                        isFetching
+                                            ? <SkeletonLoader onViewMode="update" />
+                                            : <>
+                                                <div className="row">
+                                                    <div className="col-xl-6">
+                                                        <FormControl fullWidth margin='dense' variant="outlined">
+                                                            <Autocomplete
+                                                                disablePortal
+                                                                options={borrowers}
+                                                                getOptionLabel={(option) => `#${option.id}` + ' - ' + option.fname + ' ' + (option.mname ?? '') + ' ' + (option.lname ?? '') + ' ' + (option.suffix ?? '')}
+                                                                onChange={(e, value) => {
+                                                                    setBorrower(value ? value.id : '');
+                                                                    if(value && value.id) GetUserAvailableBook(value.id);
+                                                                }}
+                                                                fullWidth
+                                                                renderOption={(props, option) => (
+                                                                    <li {...props}>
+                                                                        <Box>
+                                                                            <Typography variant="body1">{ option.fname + ' ' + (option.mname ?? '') + ' ' + (option.lname ?? '') + ' ' + (option.suffix ?? '') }</Typography>
+                                                                            <Typography variant="body2" color="text.secondary">
+                                                                                { option.id }
+                                                                            </Typography>
+                                                                        </Box>
+                                                                    </li>
+                                                                )}
+                                                                sx={{ 
+                                                                    '& .MuiAutocomplete-clearIndicator': {
+                                                                        visibility: 'visible'
+                                                                    }
+                                                                }}
+                                                                renderInput={(params) => 
+                                                                    <TextField 
+                                                                        {...params} 
+                                                                        label={<>Borrower <span className="text-danger">*</span></>}
+                                                                        InputProps={{
+                                                                            ...params.InputProps,
+                                                                            endAdornment: (
+                                                                                <InputAdornment position="end">
+                                                                                    { params.InputProps.endAdornment }
 
-                            <div className="col-xl-3">
-                                <LocalizationProvider dateAdapter={AdapterDayjs}>
-                                    <DemoContainer components={['DatePicker']}>
-                                        <DatePicker 
-                                            minDate={dayjs().add(1, 'day')}
-                                            value={fromDate} 
-                                            onChange={(e) => setFromDate(e)} 
-                                            label={<p>From <span className='text-danger'>*</span></p>} sx={{ width: '100%' }} 
-                                        />
-                                    </DemoContainer>
-                                </LocalizationProvider>
-                            </div>
+                                                                                    <IconButton onClick={() => {}}>
+                                                                                        <span className="material-icons-outlined">qr_code</span>
+                                                                                    </IconButton>
+                                                                                </InputAdornment>
+                                                                            ),
+                                                                        }}
+                                                                    />
+                                                                }
+                                                            />
+                                                        </FormControl>
+                                                    </div>
 
-                            <div className="col-xl-3">
-                                <LocalizationProvider dateAdapter={AdapterDayjs}>
-                                    <DemoContainer components={['DatePicker']}>
-                                        <DatePicker 
-                                            minDate={fromDate}
-                                            value={toDate} 
-                                            onChange={(e) => setToDate(e)} 
-                                            label={<p>To <span className='text-danger'>*</span></p>} sx={{ width: '100%' }} 
-                                        />
-                                    </DemoContainer>
-                                </LocalizationProvider>
-                            </div>
+                                                    <div className="col-xl-3">
+                                                        <LocalizationProvider dateAdapter={AdapterDayjs}>
+                                                            <DemoContainer components={['DatePicker']}>
+                                                                <DatePicker 
+                                                                    minDate={dayjs().add(1, 'day')}
+                                                                    value={fromDate} 
+                                                                    onChange={(e) => setFromDate(e)} 
+                                                                    label={<p>From <span className='text-danger'>*</span></p>} sx={{ width: '100%' }} 
+                                                                />
+                                                            </DemoContainer>
+                                                        </LocalizationProvider>
+                                                    </div>
 
-                            <div className="col-xl-6">
-                                <FormControl fullWidth margin="dense">
-                                    <InputLabel id="demo-simple-purpose-label">Purpose <span className='text-danger'>*</span></InputLabel>
-                                    <Select
-                                        required
-                                        labelId="demo-simple-purpose-label"
-                                        id="demo-simple-purpose"
-                                        value={purpose}
-                                        label="Purpose"
-                                        onChange={(e) => setPurpose(e.target.value)}
-                                    >
-                                        {
-                                            purposeList.map((p, i) => (
-                                                <MenuItem key={i} value={p.id}>{ p.text }</MenuItem>
-                                            ))
-                                        }
-                                    </Select>
-                                </FormControl>
-                            </div>
-                            
-                            {
-                                purpose === "reason13" &&
-                                <div className="col-xl-6">
-                                    <FormControl margin="dense" fullWidth variant="outlined">
-                                        <InputLabel htmlFor="otherPurpose">Other Purpose <span className='text-danger'>*</span></InputLabel>
-                                        <OutlinedInput
-                                            required
-                                            value={otherPurpose}
-                                            onChange={(e) => setOtherPurpose(e.target.value)}
-                                            id="otherPurpose"
-                                            type="text"
-                                            label="Other Purpose"
-                                        />
-                                    </FormControl>
+                                                    <div className="col-xl-3">
+                                                        <LocalizationProvider dateAdapter={AdapterDayjs}>
+                                                            <DemoContainer components={['DatePicker']}>
+                                                                <DatePicker 
+                                                                    minDate={fromDate}
+                                                                    value={toDate} 
+                                                                    onChange={(e) => setToDate(e)} 
+                                                                    label={<p>To <span className='text-danger'>*</span></p>} sx={{ width: '100%' }} 
+                                                                />
+                                                            </DemoContainer>
+                                                        </LocalizationProvider>
+                                                    </div>
+
+                                                    <div className="col-xl-6">
+                                                        <FormControl fullWidth margin="dense">
+                                                            <InputLabel id="demo-simple-purpose-label">Purpose <span className='text-danger'>*</span></InputLabel>
+                                                            <Select
+                                                                required
+                                                                labelId="demo-simple-purpose-label"
+                                                                id="demo-simple-purpose"
+                                                                value={purpose}
+                                                                label="Purpose"
+                                                                onChange={(e) => setPurpose(e.target.value)}
+                                                            >
+                                                                {
+                                                                    purposeList.map((p, i) => (
+                                                                        <MenuItem key={i} value={p.id}>{ p.text }</MenuItem>
+                                                                    ))
+                                                                }
+                                                            </Select>
+                                                        </FormControl>
+                                                    </div>
+                                                    
+                                                    {
+                                                        purpose === "reason13" &&
+                                                        <div className="col-xl-6">
+                                                            <FormControl margin="dense" fullWidth variant="outlined">
+                                                                <InputLabel htmlFor="otherPurpose">Other Purpose <span className='text-danger'>*</span></InputLabel>
+                                                                <OutlinedInput
+                                                                    required
+                                                                    value={otherPurpose}
+                                                                    onChange={(e) => setOtherPurpose(e.target.value)}
+                                                                    id="otherPurpose"
+                                                                    type="text"
+                                                                    label="Other Purpose"
+                                                                />
+                                                            </FormControl>
+                                                        </div>
+                                                    }
+
+                                                    {
+                                                        borrower &&
+                                                        <>
+                                                            <div className="col-xl-12 mt-2">
+                                                                <label className="text-bold">
+                                                                    Borrower Details: 
+                                                                    <Link to="#" onClick={() => setShowBorrowerDetails(!showBorrowerDetails)} className="ml-2">
+                                                                        <i className={`fas fa-${showBorrowerDetails ? 'eye' : 'eye-slash'}`}></i>
+                                                                    </Link>
+                                                                </label>
+                                                                { showBorrowerDetails && <AViewBorrower userId={borrower} /> }
+                                                            </div>
+
+                                                            <div className="col-xl-12 mt-2">
+                                                                <label className="text-bold">
+                                                                    Available Books:
+                                                                </label>
+                                                                
+                                                                {
+                                                                    isFetchingBooks
+                                                                        ? <SkeletonLoader onViewMode="update" />
+                                                                        :  books.length > 0
+                                                                            ? <NMPDataTable 
+                                                                                withExport
+                                                                                progressPending={isFetchingBooks}
+                                                                                columns={tableColumns} 
+                                                                                data={books}
+                                                                                isRowDisabled={(row) => { 
+                                                                                    return row.availabilityStatus !== 'AVAILABLE';
+                                                                                }}
+                                                                                selectableRows={true}
+                                                                                selectedRows={selectedRow}
+                                                                                onSelectedRowsChange={(ids) => {
+                                                                                    const normalized = Array.isArray(ids) ? ids.map(Number) : [];
+                                                                                    setSelectedRow(normalized);
+                                                                                }}
+                                                                            /> : <NoDataFound message="No books yet." />
+                                                                }
+                                                            </div>
+                                                        </>
+                                                    }
+                                                </div>
+
+                                                <button type="button" onClick={() => SubmitRequest()} disabled={
+                                                    !borrower ||
+                                                    !fromDate ||
+                                                    !toDate ||
+                                                    !purpose ||
+                                                    (purpose === 'reason13' && !otherPurpose) ||  
+                                                    selectedRow.length <= 0
+                                                } className={`btn btn-primary mt-3 btn-md elevation-1`}>
+                                                    <i className='fas fa-save mr-2'></i> Submit
+                                                </button>
+                                            </>
+                                    }
                                 </div>
-                            }
-
-                            {
-                                borrower &&
-                                <>
-                                    <div className="col-xl-12 mt-2">
-                                        <label className="text-bold">
-                                            Borrower Details: 
-                                            <Link to="#" onClick={() => setShowBorrowerDetails(!showBorrowerDetails)} className="ml-2">
-                                                <i className={`fas fa-${showBorrowerDetails ? 'eye' : 'eye-slash'}`}></i>
-                                            </Link>
-                                        </label>
-                                        { showBorrowerDetails && <AViewBorrower userId={borrower} /> }
-                                    </div>
-
-                                    <div className="col-xl-12 mt-2">
-                                        <label className="text-bold">
-                                            Available Books:
-                                        </label>
-                                        
-                                        {
-                                            isFetchingBooks
-                                                ? <SkeletonLoader onViewMode="update" />
-                                                :  books.length > 0
-                                                    ? <NMPDataTable 
-                                                        withExport
-                                                        progressPending={isFetchingBooks}
-                                                        columns={tableColumns} 
-                                                        data={books}
-                                                        isRowDisabled={(row) => { 
-                                                            return row.availabilityStatus !== 'AVAILABLE';
-                                                        }}
-                                                        selectableRows={true}
-                                                        selectedRows={selectedRow}
-                                                        onSelectedRowsChange={(ids) => {
-                                                            const normalized = Array.isArray(ids) ? ids.map(Number) : [];
-                                                            setSelectedRow(normalized);
-                                                        }}
-                                                    /> : <NoDataFound message="No books yet." />
-                                        }
-                                    </div>
-                                </>
-                            }
+                            </div>
                         </div>
-
-                        <button type="button" onClick={() => SubmitRequest()} disabled={
-                            !borrower ||
-                            !fromDate ||
-                            !toDate ||
-                            !purpose ||
-                            (purpose === 'reason13' && !otherPurpose) ||  
-                            selectedRow.length <= 0
-                        } className={`btn btn-primary mt-3 btn-md elevation-1`}>
-                            <i className='fas fa-save mr-2'></i> Submit
-                        </button>
-                    </>
-            }
+                    </div>
+                </div>
+            </section>
         </>
     )
 }

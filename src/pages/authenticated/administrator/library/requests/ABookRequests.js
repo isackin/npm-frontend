@@ -12,7 +12,7 @@ import NoDataFound from "../../../components/NoDataFound";
 import useEchoBroadcast from "../../../../../hooks/useEchoBroadCast";
 import { Chip } from "@mui/material";
 
-const ABookRequests = () => {
+const ABookRequests = ({ type }) => {
     const { getToken, removeToken } = useGetToken();
     const navigate = useNavigate();
     const { url } = useSystemURLCon();
@@ -37,7 +37,9 @@ const ABookRequests = () => {
             setIsFetching(isInitialLoad);
 
             const token = getToken('csrf-token');
-            const response = await axios.get(`${url}/admin/books/get_book_reservation`, {
+            const response = await axios.post(`${url}/admin/books/get_book_reservation`, {
+                'type' : type
+            }, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
@@ -47,7 +49,6 @@ const ABookRequests = () => {
             setBookReservation(processedData);
         } catch (error) {
             return console.log(error);
-            
 
             if(error.response.status === 500) {
                 removeToken('csrf-token');

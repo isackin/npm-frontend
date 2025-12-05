@@ -48,7 +48,7 @@ const ADormOverview = ({ room_id }) => {
         <>  
             {
                 !isFetching &&
-                <div className="d-flex border-bottom border-light justify-content-end align-items-center mt-2 py-2 px-3">
+                <div className="d-flex border-bottom border-light justify-content-end align-items-center mt-1 py-2 px-3">
                     <div>
                         <button onClick={() => setViewMode('view')} className={`text--fontPos13--xW8hS py-0 btn btn-${ viewMode === 'view' ? 'primary elevation-1' : 'default' }`}>
                             <i className="fas fa-eye mr-1"></i> View Mode
@@ -61,13 +61,13 @@ const ADormOverview = ({ room_id }) => {
             }
 
             <div className="card border-0 shadow-0 elevation-0 rounded-0 bg-white">
-                <div className='card-body p-0'>
+                <div className='card-body px-4 py-0'>
                     {
                         isFetching 
                             ?  <SkeletonLoader onViewMode="update" />
                             :  viewMode === 'view' 
                                 ? <ADormViewMode data={roomDetails} /> 
-                                : <div className='px-3 pb-4 pt-3'>
+                                : <div className='px-3 pt-3 pb-2'>
                                     {
                                         isFetching
                                             ? <SkeletonLoader onViewMode="update" />

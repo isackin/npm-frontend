@@ -349,6 +349,13 @@ const Menu = ({ setTheme, callbackFunction }) => {
                                                             </li>
 
                                                             <li className="nav-item">
+                                                                <Link to="/welcome/admin/library/create-walk-in-request" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library/create-walk-in-request') ? 'active' : ''}`}>
+                                                                    <span className="nav-icon material-icons-outlined">directions_walk</span>
+                                                                    <p>Create Walk-in Request</p>
+                                                                </Link>
+                                                            </li>
+
+                                                            <li className="nav-item">
                                                                 <Link to="/welcome/admin/library/book/new" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library/book/new') ? 'active' : ''}`}>
                                                                     <span className="nav-icon material-icons-outlined">add</span>
                                                                     <p>Create New Book</p>
