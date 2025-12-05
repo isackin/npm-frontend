@@ -207,7 +207,7 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
             selector: row => row.availabilityStatus,
             cell: (row) => (
                <div className='text-center'>
-                    <Chip size="small" className="px-2 elevation-1" label={row.availabilityStatus} color={row.availabilityStatus === 'RESERVED' ? 'warning' : 'error'} />
+                    <Chip size="small" className="px-2 elevation-1" label={row.availabilityStatus} color={row.availabilityStatus === 'RESERVED' ? 'warning' : row.availabilityStatus === 'AVAILABLE' ? 'success' : 'error'} />
                </div> 
             ),
             sortable: true,
@@ -266,6 +266,11 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                                 </Box>
                                             </li>
                                         )}
+                                        sx={{ 
+                                            '& .MuiAutocomplete-popupIndicator': {
+                                                visibility: 'visible'
+                                            }
+                                        }}
                                         renderInput={(params) => 
                                             <TextField 
                                                 {...params} 

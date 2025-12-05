@@ -112,3 +112,7 @@ input[type="number"] { appearance: textfield; }
 .dropdown-menu {
     z-index: 99999;
 }
+
+.css-2y136s-MuiButtonBase-root-MuiIconButton-root-MuiAutocomplete-popupIndicator {
+    visibility: visible !important;
+}
