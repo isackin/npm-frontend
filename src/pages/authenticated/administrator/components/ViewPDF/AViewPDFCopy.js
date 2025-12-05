@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './AViewPDFCopy.css';
 import { Document, Page, pdfjs } from 'react-pdf';
 import useSystemURLCon from '../../../../../hooks/useSystemURLCon';
@@ -14,17 +14,27 @@ const AViewPDFCopy = ({ url }) => {
         import.meta.url,
     ).toString();
 
+    useEffect(() => {
+        if (window.print) {
+            window.print = function() {
+                console.log('Printing has been disabled.');
+            };
+        }
+    }, []);
+
     return (
         <>
             <Document 
                 onContextMenu={(e) => handleContext(e)} 
                 file={url} 
+                scale={3}
                 onLoadSuccess={onDocumentLoadSuccess}
             >
-                <div className="pdf-scroll-container">
+                <div className="A0001_20020711">
                     {
                         Array.from(Array(numPages), (_, index) => (
                             <Page 
+                                renderMode='canvas'
                                 renderTextLayer={false} 
                                 key={`page_${index + 1}`} 
                                 pageNumber={index + 1} 
