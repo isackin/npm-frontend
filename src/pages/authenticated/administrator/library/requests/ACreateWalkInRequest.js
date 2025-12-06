@@ -92,9 +92,10 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
             const token = getToken('csrf-token');
             const formData = new FormData();
             formData.append('borrower', borrower);
+            formData.append('type', 'WALK-IN');
             formData.append('fromDate', fromDate.format('YYYY-MM-DD'));
             formData.append('toDate', toDate.format('YYYY-MM-DD'));
-            formData.append('purpose', purpose !== 'reason13' ? purpose.filter((p) => p.id === purpose)?.text : otherPurpose);
+            formData.append('purpose', purpose !== 'reason13' ? purposeList.filter((p) => p.id === purpose)?.text : otherPurpose);
             selectedRow.forEach((id) => formData.append('bookId[]', id));
 
             const response = await axios.post(`${url}/admin/books/create_walkin_request`, formData, {
@@ -397,9 +398,6 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                                                         :  books.length > 0
                                                                             ? <NMPDataTable 
                                                                                 withExport
-                                                                                onRowClick={(row) => {
-                                                                                    alert(row.availabilityStatus);
-                                                                                }}
                                                                                 progressPending={isFetchingBooks}
                                                                                 columns={tableColumns} 
                                                                                 data={books}

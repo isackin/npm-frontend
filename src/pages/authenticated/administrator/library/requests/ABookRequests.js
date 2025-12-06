@@ -143,12 +143,12 @@ const ABookRequests = ({ type }) => {
                             data={bookReservation}
                             selectableRows={false}
                             selectedRows={null}
-                            conditionalStyle={[
-                                {
-                                    when: row => dayjs(row.to_date).diff(dayjs()) <= 2 && row.borrowed_books.find((dd) => !["CANCELLED", "LOST", "RETURNED", "REJECTED"].includes(dd.status)),
-                                    classNames: ['bg-danger']
-                                }
-                            ]}
+                            // conditionalStyle={[
+                            //     {
+                            //         when: row => dayjs(row.to_date).diff(dayjs()) <= 2 && row.borrowed_books.find((dd) => !["CANCELLED", "LOST", "RETURNED", "REJECTED"].includes(dd.status)),
+                            //         classNames: ['bg-danger']
+                            //     }
+                            // ]}
                         /> : <NoDataFound message="No book request yet." />
             }
         </>
