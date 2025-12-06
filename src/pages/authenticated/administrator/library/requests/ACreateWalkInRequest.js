@@ -397,6 +397,9 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                                                         :  books.length > 0
                                                                             ? <NMPDataTable 
                                                                                 withExport
+                                                                                onRowClick={(row) => {
+                                                                                    alert(row.availabilityStatus);
+                                                                                }}
                                                                                 progressPending={isFetchingBooks}
                                                                                 columns={tableColumns} 
                                                                                 data={books}

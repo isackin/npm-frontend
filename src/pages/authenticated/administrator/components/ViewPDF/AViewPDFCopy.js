@@ -14,14 +14,6 @@ const AViewPDFCopy = ({ url }) => {
         import.meta.url,
     ).toString();
 
-    useEffect(() => {
-        if (window.print) {
-            window.print = function() {
-                console.log('Printing has been disabled.');
-            };
-        }
-    }, []);
-
     return (
         <>
             <Document 

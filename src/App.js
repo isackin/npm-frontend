@@ -51,6 +51,8 @@ import AVR from "./pages/authenticated/administrator/library/requests/view-reque
 import ALR from "./pages/authenticated/administrator/library/requests/ALR";
 import ACreateWalkInRequest from "./pages/authenticated/administrator/library/requests/ACreateWalkInRequest";
 import AViewPDF from "./pages/authenticated/administrator/library/book/components/AViewPDF";
+import LMR from "./pages/authenticated/administrator/library/other-user/my-requests/LMR";
+import LRB from "./pages/authenticated/administrator/library/other-user/request-book/LRB";
 
 const App = () => {
     const [isEnrolled, setIsEnrolled] = useState(true);
@@ -92,11 +94,13 @@ const App = () => {
                         <Route path="/welcome/admin/library/requests" element={<ALR />} />
                         <Route path="/welcome/admin/library/requests/:trace_number" element={<AVR />} />
                         <Route path="/welcome/admin/library/create-walk-in-request" element={<ACreateWalkInRequest />} />
-
                         <Route path="/welcome/admin/library/books/list/:book_id" element={<AViewBook />} />
                         <Route path="/welcome/admin/library/book/new" element={<ANewBook />} />
                         <Route path="/welcome/admin/library/components/genre" element={<AGenre />} />
+
                         <Route path="/welcome/admin/library/components/pdf" element={<AViewPDF />} />
+                        <Route path="/welcome/admin/library/my-requests" element={<LMR />} />
+                        <Route path="/welcome/admin/library/request-book" element={<LRB />} />
 
                         {/* dormitory routes */}
                         <Route path="/welcome/admin/dormitory/dormitories" element={<ADormitories />} />

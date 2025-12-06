@@ -11,6 +11,7 @@ const NMPDataTable = ({
     columns = [],
     progressPending = false,
     data = [],
+    onRowClick,
     selectableRows = false,
     isRowDisabled = false,
     onSelectedRowsChange,
@@ -214,6 +215,7 @@ const NMPDataTable = ({
                 paginationTotalRows={filteredData.length}
                 pagination
                 onRows
+                onRowClicked={onRowClick}
                 dense={isDense}
                 onChangePage={handlePageChange}
                 highlightOnHover

@@ -139,7 +139,10 @@ const Login = () => {
 
                                                     <div className="col-xl-5 mb-2">
                                                         <button type="submit" disabled={
-                                                            !email || !password || isSubmitting || !googleCaptcha
+                                                            !email || 
+                                                            !password || 
+                                                            isSubmitting 
+                                                            // || !googleCaptcha
                                                         } className="text--fontPos13--xW8hS btn btn-primary btn-block elevation-1">
                                                             { isSubmitting ? 'PLEASE WAIT..' : 'LOGIN' }
                                                         </button>
