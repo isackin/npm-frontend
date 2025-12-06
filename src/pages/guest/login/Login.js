@@ -126,6 +126,7 @@ const Login = () => {
                                                     className='mt-2'
                                                     sitekey="6LfgZekrAAAAAHTXd3St1M-cFscG52bX0lq36G_e"
                                                     onChange={(e) => { setGoogleCaptcha(e); }}
+                                                    onErrored={() => setGoogleCaptcha(null)}
                                                     reset={!isSubmitting}
                                                 />
 
