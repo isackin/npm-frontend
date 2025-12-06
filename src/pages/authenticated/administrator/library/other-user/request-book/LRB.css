@@ -1,11 +1,13 @@
 .bookCard:hover {
     cursor: pointer;
-    z-index: 9999;
-    /* border: 1px solid rgba(0, 0, 0, 0.05) !important; */
     background-color: white !important;
     box-shadow: 4px 4px 4px 4px rgba(139, 138, 138, 0.2) !important;
 }
 
 .genre {
     background-color: rgb(228, 236, 249) !important;
+}
+
+.selectedBook {
+    border: 2px dashed green !important;
 }

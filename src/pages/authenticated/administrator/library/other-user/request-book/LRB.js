@@ -1,14 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import PageName from '../../../../components/PageName';
 import useGetCurrentUser from '../../../../../../hooks/useGetCurrentUser';
-import axios from 'axios';
 import useGetToken from '../../../../../../hooks/useGetToken';
 import useSystemURLCon from '../../../../../../hooks/useSystemURLCon';
 import { useNavigate } from 'react-router-dom';
 import SkeletonLoader from '../../../../components/SkeletonLoader/SkeletonLoader';
-import { Checkbox, FormControl, InputLabel, OutlinedInput, TablePagination } from '@mui/material';
+import { Checkbox, FormControl, InputLabel, OutlinedInput, TablePagination, Tooltip } from '@mui/material';
 import NoDataFound from '../../../../components/NoDataFound';
 import './LRB.css';
+import AModalViewBook from '../../requests/view-request/components/AModalViewBook';
+import LRBModalRequestBook from './components/LRBModalRequestBook';
 
 const LRB = () => {
     const { getToken, removeToken } = useGetToken();
@@ -21,26 +22,63 @@ const LRB = () => {
     const [selectedBook, setSelectedBook] = useState([]);
     const { userData, refreshUser } = useGetCurrentUser();
 
+    const [modalOpenId, setModalOpenId] = useState(0);
+    const [modalIndex, setModalIndex] = useState(null);
+    const [isModalOpen, setIsModalOpen] = useState('NO');
+    const [modalData, setModalData] = useState(null);
+
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(12);
 
-    const handleChangePage = (event, newPage) => setPage(newPage);
+    const handleChangePage = (_, newPage) => setPage(newPage);
+
+    const handleChangeRowsPerPage = (event) => {
+        setRowsPerPage(event.target.value);
+        setPage(0);
+    };
 
     const handleSearch = (e) => {
         setSearchText(e);
-        const value = String(e).toLowerCase();
+        const value = String(e).trim().toLowerCase();
 
-        if (String(e.trim()).length > 0) {
-            setFilteredBooks(books.filter((book) => {
-                String(book.catalog.title).toLowerCase().includes(value) ||
-                String(book.catalog.author).toLowerCase().includes(value) ||
-                String(book.catalog.language).toLowerCase().includes(value) ||
-                String(book.catalog.isbn).toLowerCase().includes(value) ||
-                String(book.catalog.edition).toLowerCase().includes(value) ||
-                String(book.catalog.bibliography).toLowerCase().includes(value) ||
-                String(book.catalog.description).toLowerCase().includes(value) ||
-                String(book.catalog.publication_year).toLowerCase().includes(value)
-            }));
+        const excludedKeys = [
+            'pdf_copy',
+            'id',
+            'book_catalog_id',
+            'status',
+            'photo',
+            'created_at',
+            'updated_at',
+        ];
+
+        if (String(value).length > 0) {
+            const filtered = books.filter((book) => {
+                const catalog = book.catalog;
+                const bookType = book.pdf_copy !== null ? 'EBOOK' : 'PHYSICAL';
+                
+                const searchableProperties = {
+                    ...catalog, 
+                    type: bookType
+                };
+
+                for (const key in searchableProperties) {
+                    if (!excludedKeys.includes(key) && Object.prototype.hasOwnProperty.call(searchableProperties, key)) {
+                        let propertyValue = searchableProperties[key];
+
+                        if (key === 'genre' && propertyValue && propertyValue.name) {
+                            propertyValue = propertyValue.name;
+                        }
+
+                        if (String(propertyValue).toLowerCase().includes(value)) {
+                            return true;
+                        }
+                    }
+                }
+
+                return false;
+            });
+
+            setFilteredBooks(filtered);
         } else {
             setFilteredBooks(books);
         }
@@ -500,7 +538,14 @@ const LRB = () => {
                                         <div className="mb-2 d-flex align-items-center justify-content-between">
                                             <span>Available Books</span>
                                             <span>
-                                                <button disabled={selectedBook.length <= 0} className='btn btn-sm btn-primary elevation-1'>
+                                                <button onClick={() => {
+                                                    if(selectedBook.length > 0) {
+                                                        setIsModalOpen('YES');
+                                                        !searchText && GetUserAvailableBook(false);
+                                                        setModalData(selectedBook);
+                                                        setModalIndex(1);
+                                                    }
+                                                }} disabled={selectedBook.length <= 0} className='btn btn-sm btn-primary elevation-1'>
                                                     <i className="fas fa-paper-plane mr-1"></i> Request Selected
                                                 </button>
 
@@ -522,6 +567,36 @@ const LRB = () => {
                                         </FormControl>
                                     </div>
                                 {/* } */}
+
+                                {
+                                    modalIndex === 0 &&
+                                    <AModalViewBook 
+                                        id={modalOpenId}
+                                        data={modalData}
+                                        modalTitle={"Book Information"}
+                                        callbackFunction={() => {
+                                            setIsModalOpen('NO');
+                                            !searchText && GetUserAvailableBook(false);
+                                            setModalData(null);
+                                            setModalIndex(null);
+                                        }}
+                                    />
+                                }
+
+                                {
+                                    modalIndex === 1 &&
+                                    <LRBModalRequestBook 
+                                        id={modalOpenId}
+                                        data={modalData}
+                                        modalTitle={"Request Selected"}
+                                        callbackFunction={() => {
+                                            setIsModalOpen('NO');
+                                            !searchText && GetUserAvailableBook(false);
+                                            setModalData(null);
+                                            setModalIndex(null);
+                                        }}
+                                    />
+                                }
                                 
                                 <div className="card-body p-0 pt-3">
                                     {
@@ -533,7 +608,7 @@ const LRB = () => {
                                                         {
                                                             filteredBooks.slice((page * rowsPerPage), ((page * rowsPerPage) + rowsPerPage)).map((book, index) => (
                                                                 <div key={index} className='col-xl-2'>
-                                                                    <div className='card bookCard tableRow' style={{ animationDelay: `0.${index}s` }}>
+                                                                    <div className={`card bookCard tableRow border ${selectedBook.some((b) => b.id === book.id) && 'selectedBook'}`} style={{ animationDelay: `0.${index}s` }}>
                                                                         <div className='card-body p-0'>
                                                                             <div className="segment">
                                                                                 <span className={`ribbon bg-${book.pdf_copy ? 'danger' : 'primary'} px-3`}>{ book.pdf_copy ? 'EBOOK' : 'PHYSICAL' }</span>
@@ -541,24 +616,32 @@ const LRB = () => {
                                                                                 <div className="middle2">
                                                                                     <div className='bg-white rounded-circle elevation-1'>
                                                                                         <Checkbox 
+                                                                                            title="Click to select"
                                                                                             className='p-2' 
                                                                                             checked={selectedBook.some((b) => b.id === book.id)}
                                                                                             onChange={(e, value) => {
-                                                                                                if(selectedBook.find((b) => b.id === book.id)) {
-                                                                                                    setSelectedBook(selectedBook.filter((b) => b.id !== book.id));
-                                                                                                }
+                                                                                                if(book.availabilityStatus === "AVAILABLE") {
+                                                                                                    if(selectedBook.find((b) => b.id === book.id)) {
+                                                                                                        setSelectedBook(selectedBook.filter((b) => b.id !== book.id));
+                                                                                                    }
 
-                                                                                                if(value === true) {
-                                                                                                    setSelectedBook(b => [...b, book]);
+                                                                                                    if(value === true) {
+                                                                                                        setSelectedBook(b => [...b, book]);
+                                                                                                    }
+                                                                                                } else {
+                                                                                                    return alert(`ALREADY ${book.availabilityStatus}`);
                                                                                                 }
-
-                                                                                                console.log("selectedBook: ..... ", selectedBook);
                                                                                             }} 
                                                                                         />
                                                                                     </div>
                                                                                 </div>
 
-                                                                                <div className=''>
+                                                                                <div data-toggle="modal" data-target={`#book_info_${book.id}`} onClick={() => {
+                                                                                    setIsModalOpen("YES");
+                                                                                    setModalOpenId(book.id);
+                                                                                    setModalIndex(0);
+                                                                                    setModalData(book);
+                                                                                }}>
                                                                                     <div className='text-center'>
                                                                                         <img className='img-fluid rounded-top' src={`${urlWithoutToken}/book-uploaded-files/image/${book.photo}`} />
                                                                                     </div>
@@ -594,17 +677,25 @@ const LRB = () => {
                                                                 userSelect: 'none'
                                                             },
                                                             '& .MuiTablePagination-toolbar': {
+                                                                display: 'flex',
                                                                 alignItems: 'center',
                                                             },
+                                                            '& .MuiTablePagination-selectLabel': {
+                                                                display: 'flex',
+                                                                alignItems: 'center',
+                                                                paddingTop: '12px !important',
+                                                                marginTop: '0px !important'
+                                                            },
+                                                            '& .MuiTablePagination-select': {
+                                                                marginRight: '10px'
+                                                            }
                                                         }}
                                                         className='text-muted small'
                                                         onPageChange={handleChangePage}
+                                                        onRowsPerPageChange={handleChangeRowsPerPage}
                                                         rowsPerPage={rowsPerPage}
-                                                        rowsPerPageOptions={[]}
-                                                        labelDisplayedRows={({from, to, count}) => {
-                                                            return `Showing ${from}–${to} of ${count}`;
-                                                        }}
-                                                        labelRowsPerPage={null}
+                                                        rowsPerPageOptions={[12, 24, 36, 60]}
+                                                        labelRowsPerPage={"Books per page:"}
                                                     />
                                                 </> : <NoDataFound message="No data found." />
                                     }
