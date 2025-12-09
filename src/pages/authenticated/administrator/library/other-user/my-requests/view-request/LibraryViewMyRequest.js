@@ -176,7 +176,7 @@ const LibraryViewMyRequest = () => {
                                                                     <Link to="#" data-toggle="modal" data-target="#view_csm_0" className='text-underline'>
                                                                         <i className='fas fa-eye mr-2'></i>View Now
                                                                     </Link>
-                                                                </Tooltip> : <i className='text-muted'>-- Complete request first to answer --</i>
+                                                                </Tooltip> : ['FOR CSM'].includes(reservation.status) && !reservation.csm ? <Link to="#">Answer Now</Link>: <i className='text-muted'>-- Complete request first to answer --</i>
                                                             } 
                                                         </div>
                                                     </div>

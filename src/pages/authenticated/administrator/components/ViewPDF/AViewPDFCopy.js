@@ -1,14 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import './AViewPDFCopy.css';
 import { Document, Page, pdfjs } from 'react-pdf';
-import useSystemURLCon from '../../../../../hooks/useSystemURLCon';
 
 const AViewPDFCopy = ({ url }) => {
-    const { urlWithoutToken } = useSystemURLCon();
     const [numPages, setNumPages] = useState();
     const onDocumentLoadSuccess = ({ numPages }) => setNumPages(numPages);
     const handleContext = (e) => e.preventDefault();
-
+    
     pdfjs.GlobalWorkerOptions.workerSrc = new URL(
         'pdfjs-dist/build/pdf.worker.min.mjs',
         import.meta.url,
