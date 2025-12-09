@@ -7,14 +7,13 @@ import { useNavigate } from 'react-router-dom';
 import SkeletonLoader from '../../../../components/SkeletonLoader/SkeletonLoader';
 import { FormControl, InputLabel, OutlinedInput, TablePagination } from '@mui/material';
 import NoDataFound from '../../../../components/NoDataFound';
-import AModalViewBook from '../../requests/view-request/components/AModalViewBook';
 import LRBModalRequestBook from './components/LRBModalRequestBook';
 import axios from 'axios';
 import BookCard from './components/BookCard';
 
-const LRB = () => {
+const LibraryOtherUserRequestBook = () => {
     const { getToken, removeToken } = useGetToken();
-    const { url, urlWithoutToken } = useSystemURLCon();
+    const { url } = useSystemURLCon();
     const navigate = useNavigate();
     const [isFetchingBooks, setIsFetchingBooks] = useState(true);
     const [books, setBooks] = useState([]);
@@ -208,64 +207,6 @@ const LRB = () => {
                                                         {
                                                             filteredBooks.slice((page * rowsPerPage), ((page * rowsPerPage) + rowsPerPage)).map((book, index) => (
                                                                 <div key={index} className='col-xl-2 mb-3 bookCardContainer'>
-                                                                    {/* <div className={`card bookCard tableRow ${selectedBook.some((b) => b.id === book.id) && 'selectedBook'}`} style={{ animationDelay: `0.${book.index}s` }}>
-                                                                        { book.availabilityStatus !== "AVAILABLE" && <div className='bookInvalidCover text-center rounded'>
-                                                                            { book.availabilityStatus }
-                                                                        </div> }
-
-                                                                        <div className='card-body p-0'>
-                                                                            <div className="segment">
-                                                                                <span className={`ribbon bg-${book.pdf_copy ? 'danger' : 'primary'} px-3`}>{ book.pdf_copy ? 'EBOOK' : 'PHYSICAL' }</span>
-                                                                                
-                                                                                <div className="middle2">
-                                                                                    <div className='bg-white rounded-circle elevation-1'>
-                                                                                        <Checkbox 
-                                                                                            title="Click to select"
-                                                                                            className='p-2' 
-                                                                                            disabled={book.availabilityStatus !== "AVAILABLE"}
-                                                                                            checked={selectedBook.some((b) => b.id === book.id)}
-                                                                                            onChange={(e, value) => {
-                                                                                                if(book.availabilityStatus === "AVAILABLE") {
-                                                                                                    if(selectedBook.find((b) => b.id === book.id)) {
-                                                                                                        setSelectedBook(selectedBook.filter((b) => b.id !== book.id));
-                                                                                                    }
-
-                                                                                                    if(value === true) {
-                                                                                                        setSelectedBook(b => [...b, book]);
-                                                                                                    }
-                                                                                                } else {
-                                                                                                    return alert(`ALREADY ${book.availabilityStatus}`);
-                                                                                                }
-                                                                                            }} 
-                                                                                        />
-                                                                                    </div>
-                                                                                </div>
-
-                                                                                <div data-toggle="modal" data-target={`#book_info_${book.id}`} onClick={() => {
-                                                                                    setIsModalOpen("YES");
-                                                                                    setModalOpenId(book.id);
-                                                                                    setModalIndex(0);
-                                                                                    setModalData(book);
-                                                                                }}>
-                                                                                    <div className='text-center'>
-                                                                                        <img className='img-fluid rounded-top' src={`${urlWithoutToken}/book-uploaded-files/image/${book.photo}`} />
-                                                                                    </div>
-
-                                                                                    <div className='text-truncate my-2 px-3'>
-                                                                                        <div className='row'>
-                                                                                            <div className="col-6 text-truncate text-bold">{ book.catalog.title }</div>
-                                                                                            <div className="col-6 text-right">
-                                                                                                <span className='px-2 border text-truncate py-1 genre rounded'>{ book.catalog.genre.name }</span>
-                                                                                            </div>
-                                                                                            
-                                                                                        </div>
-                                                                                        { book.catalog.description }
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div> */}
-
                                                                     <BookCard 
                                                                         selectedBook={selectedBook}
                                                                         book={book}
@@ -327,4 +268,4 @@ const LRB = () => {
     )
 }
 
-export default LRB
+export default LibraryOtherUserRequestBook;

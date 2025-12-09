@@ -3,7 +3,7 @@ import PageName from "../../../../components/PageName"
 import TabTemplate from "../../../../components/TabTemplate";
 import LMRContent from "./LMRContent";
 
-const LRB = () => {
+const LibraryOtherUserMyRequests = () => {
     const [tabId, setTabId] = useState(0);
 
     return (
@@ -78,4 +78,4 @@ const LRB = () => {
     )
 }
 
-export default LRB
+export default LibraryOtherUserMyRequests;

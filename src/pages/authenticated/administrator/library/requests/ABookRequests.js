@@ -18,7 +18,7 @@ const ABookRequests = ({ type }) => {
     const { url } = useSystemURLCon();
     const [isFetching, setIsFetching] = useState(true);
     const [bookReservation, setBookReservation] = useState([]);
-    const { formatDateToReadable } = useDateFormat();
+    const { formatDateToReadable, countDays } = useDateFormat();
     const { echoInstance } = useEchoBroadcast();
 
     useEffect(() => {
@@ -72,8 +72,7 @@ const ABookRequests = ({ type }) => {
         {
             name: "Date Range",
             selector: row => {
-                const daysCount = dayjs(row.to_date).diff(row.from_date, 'day');
-                return `${formatDateToReadable(row.from_date)} to ${formatDateToReadable(row.to_date)} (${daysCount} day${daysCount > 1 ? 's' : ''})`;
+                return `${formatDateToReadable(row.from_date)} to ${formatDateToReadable(row.to_date)} ${countDays(row.from_date, row.to_date)}`;
             },
             sortable: true,
             width: "370px"
