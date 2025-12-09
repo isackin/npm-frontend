@@ -29,7 +29,15 @@ const AModalViewBook = ({ data, id, modalTitle, callbackFunction }) => {
                     <div className='row'>
                         <div className='col-xl-4 mb-2'>
                             <div className="segment">
-                                <span className={`ribbon bg-${data.pdf_copy ? 'danger' : 'primary'} px-3`}>{ data.pdf_copy ? 'EBOOK' : 'PHYSICAL' }</span>
+                                <div className={`ribbonContainer mt-2`}>
+                                    <div className="d-flex align-items-center justify-content-between">
+                                        <div>
+                                            <span className={`ribbon bg-${data?.pdf_copy ? 'danger' : 'primary'} px-3 py-1 rounded-right`}>
+                                                { data?.pdf_copy ? 'EBOOK' : 'PHYSICAL' }
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
 
                                 <div className='dormImage'>
                                     <Link target='_blank' to={`${urlWithoutToken}/book-uploaded-files/image/${data.photo}`}>
