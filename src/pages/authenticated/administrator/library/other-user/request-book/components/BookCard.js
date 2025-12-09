@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import useSystemURLCon from '../../../../../../../hooks/useSystemURLCon';
-import { Checkbox } from '@mui/material';
+import { Checkbox, Tooltip } from '@mui/material';
 import AModalViewBook from '../../../requests/view-request/components/AModalViewBook';
 import './BookCard.css';
 import { Link } from 'react-router-dom';
@@ -18,44 +18,59 @@ const BookCard = ({ selectedBook, book, processType, callbackFunction, modalCall
     return (
         <>
             <div className={`card bookCard tableRow ${selectedBook.some((b) => b.id === bookDetails?.id) && processType === "CHOOSE" && 'selectedBook'}`} style={{ animationDelay: `0.${book.index}s` }}>
-                { (bookDetails?.availabilityStatus !== "AVAILABLE" && processType === "CHOOSE") && <div className='bookInvalidCover text-center rounded'>
+                { (!["AVAILABLE", "RECOMMENDED"].includes(bookDetails?.availabilityStatus) && processType === "CHOOSE") && <div className='bookInvalidCover text-center rounded'>
                     { bookDetails?.availabilityStatus }
                 </div> }
 
                 <div className='card-body p-0'>
                     <div className="segment">
-                        <span className={`ribbon bg-${bookDetails?.pdf_copy ? 'danger' : 'primary'} px-3`}>{ bookDetails?.pdf_copy ? 'EBOOK' : 'PHYSICAL' }</span>
-                        
-                        <div className="middle2">
-                            <div className='bg-white rounded-circle elevation-1'>
-                                {
-                                    ["CHOOSE", "REMOVE"].includes(processType) && <>
-                                        {
-                                            processType === 'CHOOSE'
-                                                ? <Checkbox 
-                                                    title="Click to select"
-                                                    className='p-2' 
-                                                    disabled={bookDetails?.availabilityStatus !== "AVAILABLE"}
-                                                    checked={selectedBook.some((b) => b.id === bookDetails?.id)}
-                                                    onChange={(_, value) => {
-                                                        if(bookDetails?.availabilityStatus === "AVAILABLE") {
-                                                            if(selectedBook.find((b) => b.id === bookDetails?.id)) {
-                                                                callbackFunction(selectedBook.filter((b) => b.id !== bookDetails?.id));
-                                                            }
+                        <div className={`ribbonContainer ${bookDetails?.availabilityStatus !== "RECOMMENDED" && 'mt-2'}`}>
+                            <div className="d-flex align-items-center justify-content-between">
+                                <div>
+                                    <span className={`ribbon bg-${bookDetails?.pdf_copy ? 'danger' : 'primary'} px-3 py-1 rounded-right`}>
+                                        { bookDetails?.pdf_copy ? 'EBOOK' : 'PHYSICAL' }
+                                    </span>
 
-                                                            if(value === true) {
-                                                                callbackFunction(b => [...b, book]);
+                                    {
+                                        bookDetails?.availabilityStatus === "RECOMMENDED" &&
+                                        <Tooltip title="Recommended">
+                                            <img src="/system-images/a6d3d699-d750-44ae-9374-3f5db399757c_removalai_preview.png" height={40} className='mt-2' alt="" style={{ 
+                                                filter: 'drop-shadow(0 10px 20px rgb(0, 0, 0))'
+                                            }} /> 
+                                        </Tooltip>
+                                    }
+                                </div>
+                                
+                                <div className='bg-white rounded-circle elevation-1 mr-2'>
+                                    {
+                                        ["CHOOSE", "REMOVE"].includes(processType) && <>
+                                            {
+                                                processType === 'CHOOSE'
+                                                    ? <Checkbox 
+                                                        title="Click to select"
+                                                        className='p-1' 
+                                                        disabled={!["AVAILABLE", "RECOMMENDED"].includes(bookDetails?.availabilityStatus)}
+                                                        checked={selectedBook.some((b) => b.id === bookDetails?.id)}
+                                                        onChange={(_, value) => {
+                                                            if(["AVAILABLE", "RECOMMENDED"].includes(bookDetails?.availabilityStatus)) {
+                                                                if(selectedBook.find((b) => b.id === bookDetails?.id)) {
+                                                                    callbackFunction(selectedBook.filter((b) => b.id !== bookDetails?.id));
+                                                                }
+
+                                                                if(value === true) {
+                                                                    callbackFunction(b => [...b, book]);
+                                                                }
+                                                            } else {
+                                                                return alert(`ALREADY ${bookDetails?.availabilityStatus}`);
                                                             }
-                                                        } else {
-                                                            return alert(`ALREADY ${bookDetails?.availabilityStatus}`);
-                                                        }
-                                                    }} 
-                                                /> : ["PENDING", "APPROVED"].includes(book.status) ? <Link className='d-flex align-items-center p-1' onClick={() => callbackFunction()}>
-                                                    <span title='Cancel Book' className="material-icons-outlined text-danger">cancel</span>
-                                                </Link> : <></>
-                                        }
-                                    </>
-                                }
+                                                        }} 
+                                                    /> : ["PENDING", "APPROVED"].includes(book.status) ? <Link className='d-flex align-items-center p-1' onClick={() => callbackFunction()}>
+                                                        <span title='Cancel Book' className="material-icons-outlined text-danger">cancel</span>
+                                                    </Link> : <></>
+                                            }
+                                        </>
+                                    }
+                                </div>
                                 
                             </div>
                         </div>
@@ -64,13 +79,13 @@ const BookCard = ({ selectedBook, book, processType, callbackFunction, modalCall
                             setIsModalOpen("YES");
                         }}>
                             <div className='text-center'>
-                                <img className='img-fluid rounded-top' src={`${urlWithoutToken}/book-uploaded-files/image/${bookDetails?.photo}`} />
+                                <img className='rounded-top w-100' src={`${urlWithoutToken}/book-uploaded-files/image/${bookDetails?.photo}`} />
                             </div>
 
                             <div className='text-truncate my-2 px-3'>
                                 <div className='row'>
                                     <div className="col-6 text-truncate text-bold">{ bookDetails?.catalog.title }</div>
-                                    <div className="col-6 text-right">
+                                    <div className="col-6 text-right text-truncate">
                                         <span className='px-2 border text-truncate py-1 genre rounded'>{ bookDetails?.catalog.genre.name }</span>
                                     </div>
                                     

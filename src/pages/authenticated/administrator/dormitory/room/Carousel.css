@@ -19,7 +19,14 @@
 }
 
 .middle2 {
-    right: -3%;
+    top: 7%;
+    right: 0.1%;
+}
+
+@media (max-width: 576px) {
+    .middle2 {
+        top: 4%;
+    }
 }
 
 .carousel-item img,

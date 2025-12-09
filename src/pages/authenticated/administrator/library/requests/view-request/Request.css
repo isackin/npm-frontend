@@ -2,15 +2,20 @@
     position: relative;
 }
 
+.ribbonContainer {
+    z-index: 10;
+    position: absolute;
+    width: 100%;
+}
+
 .ribbon {
     object-fit: contain;
-    position: absolute;
+    position: relative;
     box-shadow: 0 0 5px rgba(0, 0, 0, 0.7);
     top: 3%;
     left: -10px;
     text-align: center;
     min-width: 80px;
-    z-index: 10;
     user-select: none;
     cursor: default;
 }
