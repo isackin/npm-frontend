@@ -29,7 +29,6 @@ const LibraryViewEbook = () => {
             });
 
             if(response.status === 200) {
-                console.log(response.data.book);
                 setBookInfo(response.data.book);
             }
         } catch (error) {
@@ -55,7 +54,7 @@ const LibraryViewEbook = () => {
                 },
                 {
                     'name' : 'My Requests',
-                    'last' : false,
+                    'last' : true,
                     'address': '/welcome/admin/library/my-requests/'
                 },
                 {
@@ -64,7 +63,7 @@ const LibraryViewEbook = () => {
                 },
                 {
                     'name' : `Trace# ${trace_number}`,
-                    'false' : true,
+                    'last' : true,
                     'address': `/welcome/admin/library/my-requests/view/${trace_number}`
                 },
                 {
@@ -83,8 +82,8 @@ const LibraryViewEbook = () => {
                                         isFetching
                                             ? <SkeletonLoader onViewMode={'update'} />
                                             : <div className="row">
-                                                <div className="col-xl-6"></div>
-                                                <div className="col-xl-6">
+                                                <div className="col-xl-4"></div>
+                                                <div className="col-xl-8 bg-light">
                                                     <AViewPDFCopy 
                                                         url={`${urlWithoutToken}/book-uploaded-files/pdf/${book.pdf_copy}`} 
                                                     />

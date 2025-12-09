@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import './AViewPDFCopy.css';
 import { Document, Page, pdfjs } from 'react-pdf';
+import { CircularProgress } from '@mui/material';
 
 const AViewPDFCopy = ({ url }) => {
     const [numPages, setNumPages] = useState();
@@ -14,10 +15,12 @@ const AViewPDFCopy = ({ url }) => {
 
     return (
         <>
+            { url }
             <Document 
                 onContextMenu={(e) => handleContext(e)} 
                 file={url} 
                 scale={3}
+                loading={<CircularProgress size={20}/>}
                 onLoadSuccess={onDocumentLoadSuccess}
             >
                 <div className="A0001_20020711">
