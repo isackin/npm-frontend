@@ -19,7 +19,7 @@ const LMRContent = ({ type }) => {
     const [isFetching, setIsFetching] = useState(true);
     const [filteredReservation, setFilteredReservation] = useState([]);
     const [bookReservation, setBookReservation] = useState([]);
-    const { formatDateToReadable } = useDateFormat();
+    const { formatDateToReadable, countDays } = useDateFormat();
     const { echoInstance } = useEchoBroadcast();
     const { userData, refreshUser } = useGetCurrentUser();
     const [searchText, setSearchText] = useState('');
@@ -557,7 +557,7 @@ const LMRContent = ({ type }) => {
                                                         }
                                                     </div>
 
-                                                    <span className="text-muted">{ formatDateToReadable(book.created_at, true) }</span>
+                                                    <div className="text-muted">{`${formatDateToReadable(book.from_date)} to ${formatDateToReadable(book.to_date)} ${countDays(book.from_date, book.to_date)}`}</div>
                                                 </div>
                                             </div>
                                         </div>

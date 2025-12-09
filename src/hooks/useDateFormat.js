@@ -1,4 +1,5 @@
 import { format, parseISO } from 'date-fns';
+import dayjs from 'dayjs';
 
 const useDateFormat = () => {
     const formatDateToReadable = (date, showTime = false) => {
@@ -13,6 +14,14 @@ const useDateFormat = () => {
             return date;
         }
     };
+
+    const countDays = (from, to) => {
+        const fromDate = dayjs(from);
+        const toDate = dayjs(to);
+        const count = toDate.diff(fromDate, 'day');
+
+        return `(${ count > 0 ? count : 1 } day${ count > 1 ? 's' : '' })`;
+    }
 
     const calculateAge = (date) => {
         if (!date) return "";
@@ -30,7 +39,7 @@ const useDateFormat = () => {
         return age;
     };
 
-    return { formatDateToReadable, calculateAge };
+    return { formatDateToReadable, calculateAge, countDays };
 }
 
 export default useDateFormat
