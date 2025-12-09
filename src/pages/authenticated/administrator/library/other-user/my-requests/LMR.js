@@ -58,15 +58,15 @@ const LRB = () => {
                                     </div>
 
                                     <div role="tabpanel" hidden={tabId !== 1} id={`simple-tabpanel-1`} aria-labelledby={`simple-tab-1`}>
-                                        { tabId === 0 && <LMRContent type="ACTIVE" /> }
+                                        { tabId === 1 && <LMRContent type="ACTIVE" /> }
                                     </div>
 
                                     <div role="tabpanel" hidden={tabId !== 2} id={`simple-tabpanel-2`} aria-labelledby={`simple-tab-2`}>
-                                        { tabId === 0 && <LMRContent type="FOR CSM" /> }
+                                        { tabId === 2 && <LMRContent type="FOR CSM" /> }
                                     </div>
 
                                     <div role="tabpanel" hidden={tabId !== 3} id={`simple-tabpanel-3`} aria-labelledby={`simple-tab-3`}>
-                                        { tabId === 0 && <LMRContent type="COMPLETED" /> }
+                                        { tabId === 3 && <LMRContent type="COMPLETED" /> }
                                     </div>
                                 </div>
                             </div>

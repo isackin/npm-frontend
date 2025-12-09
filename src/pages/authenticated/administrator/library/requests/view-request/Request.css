@@ -5,12 +5,14 @@
 .ribbon {
     object-fit: contain;
     position: absolute;
-    box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.7);
     top: 3%;
     left: -10px;
     text-align: center;
     min-width: 80px;
     z-index: 10;
+    user-select: none;
+    cursor: default;
 }
 
 .ribbon::after {

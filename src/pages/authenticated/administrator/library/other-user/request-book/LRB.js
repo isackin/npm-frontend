@@ -5,12 +5,12 @@ import useGetToken from '../../../../../../hooks/useGetToken';
 import useSystemURLCon from '../../../../../../hooks/useSystemURLCon';
 import { useNavigate } from 'react-router-dom';
 import SkeletonLoader from '../../../../components/SkeletonLoader/SkeletonLoader';
-import { Checkbox, FormControl, InputLabel, OutlinedInput, TablePagination, Tooltip } from '@mui/material';
+import { FormControl, InputLabel, OutlinedInput, TablePagination } from '@mui/material';
 import NoDataFound from '../../../../components/NoDataFound';
-import './LRB.css';
 import AModalViewBook from '../../requests/view-request/components/AModalViewBook';
 import LRBModalRequestBook from './components/LRBModalRequestBook';
 import axios from 'axios';
+import BookCard from './components/BookCard';
 
 const LRB = () => {
     const { getToken, removeToken } = useGetToken();
@@ -110,393 +110,7 @@ const LRB = () => {
             });
 
             const processedData = response.data.books.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
-            // const processedData = [
-            //     {
-            //         "id": 6,
-            //         "book_catalog_id": 6,
-            //         "status": "ACTIVE",
-            //         "photo": "cd9bc86a-e887-47d4-ab3c-880cef6679ba.png",
-            //         "pdf_copy": null,
-            //         "created_at": "2025-11-29T05:06:34.000000Z",
-            //         "updated_at": "2025-11-29T05:06:34.000000Z",
-            //         "copies_count": 4,
-            //         "availabilityStatus": "AVAILABLE",
-            //         "catalog": {
-            //             "id": 6,
-            //             "book_genre_id": 1,
-            //             "title": "Ut cupidatat cumque",
-            //             "author": "Quo blanditiis beata",
-            //             "language": "Aperiam est vitae d",
-            //             "isbn": "Dolorem magnam perfe",
-            //             "edition": "Quibusdam officiis s",
-            //             "bibliography": "2002",
-            //             "description": "Quo Nam fuga Sed el.. t looks like the provided JSON data is an object containing information about a reservation and the books borrowed under it, and you're asking to process the borrowed books part of the data, specifically to add an index property to each item based on its position modulo 10.\r\n\r\nHowever, the provided JSON structure uses the key borrowed_books which contains the array of books. The request seems to be based on an assumption of a structure like",
-            //             "publication_year": "1985",
-            //             "created_at": "2025-11-29T05:06:34.000000Z",
-            //             "updated_at": "2025-11-29T05:06:34.000000Z",
-            //             "genre": {
-            //                 "id": 1,
-            //                 "name": "Horror",
-            //                 "status": "ACTIVE",
-            //                 "created_at": "2025-11-24T03:38:31.000000Z",
-            //                 "updated_at": "2025-11-24T03:38:31.000000Z"
-            //             }
-            //         }
-            //     },
-            //     {
-            //         "id": 7,
-            //         "book_catalog_id": 7,
-            //         "status": "ACTIVE",
-            //         "photo": "a373331e-c373-4996-9f65-6e548eedb4f6.png",
-            //         "pdf_copy": "913ffb74-e49a-4757-8863-82e918ea3ac5.pdf",
-            //         "created_at": "2025-11-29T05:20:47.000000Z",
-            //         "updated_at": "2025-11-29T05:20:47.000000Z",
-            //         "copies_count": 0,
-            //         "availabilityStatus": "AVAILABLE",
-            //         "catalog": {
-            //             "id": 7,
-            //             "book_genre_id": 3,
-            //             "title": "Die Ewige Stadt",
-            //             "author": "Klaus Richter",
-            //             "language": "German",
-            //             "isbn": "978-3832194600",
-            //             "edition": "Pocket",
-            //             "bibliography": "Further Reading",
-            //             "description": "A richly detailed cultural guide focusing on the lesser-known archaeological sites and modern art districts of Rome. t looks like the provided JSON data is an object containing information about a reservation and the books borrowed under it, and you're asking to process the borrowed books part of the data, specifically to add an index property to each item based on its position modulo 10.\r\n\r\nHowever, the provided JSON structure uses the key borrowed_books which contains the array of books. The request seems to be based on an assumption of a structure like",
-            //             "publication_year": "2016",
-            //             "created_at": "2025-11-29T05:20:47.000000Z",
-            //             "updated_at": "2025-11-29T05:20:47.000000Z",
-            //             "genre": {
-            //                 "id": 3,
-            //                 "name": "Novel",
-            //                 "status": "ACTIVE",
-            //                 "created_at": "2025-11-28T05:24:52.000000Z",
-            //                 "updated_at": "2025-11-28T05:24:52.000000Z"
-            //             }
-            //         }
-            //     },
-            //     {
-            //         "id": 8,
-            //         "book_catalog_id": 8,
-            //         "status": "ACTIVE",
-            //         "photo": "5155b403-adf6-4189-8230-1c0e1cd017e7.png",
-            //         "pdf_copy": "796feb71-e0e7-4e0d-a236-e7c1d574194a.pdf",
-            //         "created_at": "2025-12-03T05:18:13.000000Z",
-            //         "updated_at": "2025-12-05T05:26:17.000000Z",
-            //         "copies_count": 0,
-            //         "availabilityStatus": "RESERVED",
-            //         "catalog": {
-            //             "id": 8,
-            //             "book_genre_id": 2,
-            //             "title": "Officia neque facere",
-            //             "author": "Eveniet vel distinc",
-            //             "language": "Enim tenetur sed sed",
-            //             "isbn": "Distinctio Eos aut",
-            //             "edition": "Aut temporibus alias",
-            //             "bibliography": "1989",
-            //             "description": "Aut vitae cupiditate",
-            //             "publication_year": "1994",
-            //             "created_at": "2025-12-03T05:18:12.000000Z",
-            //             "updated_at": "2025-12-05T05:27:01.000000Z",
-            //             "genre": {
-            //                 "id": 2,
-            //                 "name": "Fiction",
-            //                 "status": "ACTIVE",
-            //                 "created_at": "2025-11-28T05:24:42.000000Z",
-            //                 "updated_at": "2025-11-28T05:24:42.000000Z"
-            //             }
-            //         }
-            //     },
-            //     {
-            //         "id": 9,
-            //         "book_catalog_id": 10,
-            //         "status": "ACTIVE",
-            //         "photo": "65126050-da33-45af-874e-a8df0dcc5060.png",
-            //         "pdf_copy": null,
-            //         "created_at": "2025-12-04T07:59:28.000000Z",
-            //         "updated_at": "2025-12-04T07:59:28.000000Z",
-            //         "copies_count": 1,
-            //         "availabilityStatus": "RESERVED",
-            //         "catalog": {
-            //             "id": 10,
-            //             "book_genre_id": 1,
-            //             "title": "Aut ex doloribus mag",
-            //             "author": "Est enim eveniet re",
-            //             "language": "Sunt sunt sit iste",
-            //             "isbn": "Consequatur sit pra",
-            //             "edition": "Assumenda qui perfer",
-            //             "bibliography": "1984",
-            //             "description": "Non at quisquam dese",
-            //             "publication_year": "2004",
-            //             "created_at": "2025-12-04T07:59:27.000000Z",
-            //             "updated_at": "2025-12-04T07:59:27.000000Z",
-            //             "genre": {
-            //                 "id": 1,
-            //                 "name": "Horror",
-            //                 "status": "ACTIVE",
-            //                 "created_at": "2025-11-24T03:38:31.000000Z",
-            //                 "updated_at": "2025-11-24T03:38:31.000000Z"
-            //             }
-            //         }
-            //     },
-            //     {
-            //         "id": 10,
-            //         "book_catalog_id": 11,
-            //         "status": "ACTIVE",
-            //         "photo": "86c4dc19-6eb5-4fe1-a232-52cfa9feebe9.png",
-            //         "pdf_copy": "e317adec-8f67-4e1f-bcfe-facbed1b1bc1.pdf",
-            //         "created_at": "2025-12-04T08:00:05.000000Z",
-            //         "updated_at": "2025-12-04T08:00:05.000000Z",
-            //         "copies_count": 0,
-            //         "availabilityStatus": "RESERVED",
-            //         "catalog": {
-            //             "id": 11,
-            //             "book_genre_id": 4,
-            //             "title": "Nobis necessitatibus",
-            //             "author": "Rerum eos rem tempo",
-            //             "language": "Odio magna accusamus",
-            //             "isbn": "Sit a dolor cupidata",
-            //             "edition": "Facilis dolore earum",
-            //             "bibliography": "1984",
-            //             "description": "Error incididunt lab",
-            //             "publication_year": "1992",
-            //             "created_at": "2025-12-04T08:00:04.000000Z",
-            //             "updated_at": "2025-12-04T08:00:04.000000Z",
-            //             "genre": {
-            //                 "id": 4,
-            //                 "name": "Science Fiction",
-            //                 "status": "ACTIVE",
-            //                 "created_at": "2025-11-28T05:25:04.000000Z",
-            //                 "updated_at": "2025-11-28T05:25:18.000000Z"
-            //             }
-            //         }
-            //     },
-            //     {
-            //         "id": 11,
-            //         "book_catalog_id": 11,
-            //         "status": "ACTIVE",
-            //         "photo": "cd9bc86a-e887-47d4-ab3c-880cef6679ba.png",
-            //         "pdf_copy": "e317adec-8f67-4e1f-bcfe-facbed1b1bc1.pdf",
-            //         "created_at": "2025-12-04T07:59:28.000000Z",
-            //         "updated_at": "2025-12-04T07:59:28.000000Z",
-            //         "copies_count": 0,
-            //         "availabilityStatus": "AVAILABLE",
-            //         "catalog": {
-            //             "id": 11,
-            //             "book_genre_id": 4,
-            //             "title": "Nobis necessitatibus",
-            //             "author": "Rerum eos rem tempo",
-            //             "language": "Odio magna accusamus",
-            //             "isbn": "Sit a dolor cupidata",
-            //             "edition": "Facilis dolore earum",
-            //             "bibliography": "1984",
-            //             "description": "Error incididunt lab",
-            //             "publication_year": "1992",
-            //             "created_at": "2025-12-04T08:00:04.000000Z",
-            //             "updated_at": "2025-12-04T08:00:04.000000Z",
-            //             "genre": {
-            //                 "id": 4,
-            //                 "name": "Science Fiction",
-            //                 "status": "ACTIVE",
-            //                 "created_at": "2025-11-28T05:25:04.000000Z",
-            //                 "updated_at": "2025-11-28T05:25:18.000000Z"
-            //             }
-            //         }
-            //     },
-            //     {
-            //         "id": 12,
-            //         "book_catalog_id": 11,
-            //         "status": "ACTIVE",
-            //         "photo": "65126050-da33-45af-874e-a8df0dcc5060.png",
-            //         "pdf_copy": "e317adec-8f67-4e1f-bcfe-facbed1b1bc1.pdf",
-            //         "created_at": "2025-12-04T07:59:28.000000Z",
-            //         "updated_at": "2025-12-04T07:59:28.000000Z",
-            //         "copies_count": 0,
-            //         "availabilityStatus": "AVAILABLE",
-            //         "catalog": {
-            //             "id": 11,
-            //             "book_genre_id": 4,
-            //             "title": "Nobis necessitatibus",
-            //             "author": "Rerum eos rem tempo",
-            //             "language": "Odio magna accusamus",
-            //             "isbn": "Sit a dolor cupidata",
-            //             "edition": "Facilis dolore earum",
-            //             "bibliography": "1984",
-            //             "description": "Error incididunt lab",
-            //             "publication_year": "1992",
-            //             "created_at": "2025-12-04T08:00:04.000000Z",
-            //             "updated_at": "2025-12-04T08:00:04.000000Z",
-            //             "genre": {
-            //                 "id": 4,
-            //                 "name": "Science Fiction",
-            //                 "status": "ACTIVE",
-            //                 "created_at": "2025-11-28T05:25:04.000000Z",
-            //                 "updated_at": "2025-11-28T05:25:18.000000Z"
-            //             }
-            //         }
-            //     },
-            //     {
-            //         "id": 13,
-            //         "book_catalog_id": 10,
-            //         "status": "ACTIVE",
-            //         "photo": "86c4dc19-6eb5-4fe1-a232-52cfa9feebe9.png",
-            //         "pdf_copy": "e317adec-8f67-4e1f-bcfe-facbed1b1bc1.pdf",
-            //         "created_at": "2025-12-04T07:59:28.000000Z",
-            //         "updated_at": "2025-12-04T07:59:28.000000Z",
-            //         "copies_count": 0,
-            //         "availabilityStatus": "AVAILABLE",
-            //         "catalog": {
-            //             "id": 10,
-            //             "book_genre_id": 1,
-            //             "title": "Aut ex doloribus mag",
-            //             "author": "Est enim eveniet re",
-            //             "language": "Sunt sunt sit iste",
-            //             "isbn": "Consequatur sit pra",
-            //             "edition": "Assumenda qui perfer",
-            //             "bibliography": "1984",
-            //             "description": "Non at quisquam dese",
-            //             "publication_year": "2004",
-            //             "created_at": "2025-12-04T07:59:27.000000Z",
-            //             "updated_at": "2025-12-04T07:59:27.000000Z",
-            //             "genre": {
-            //                 "id": 1,
-            //                 "name": "Horror",
-            //                 "status": "ACTIVE",
-            //                 "created_at": "2025-11-24T03:38:31.000000Z",
-            //                 "updated_at": "2025-11-24T03:38:31.000000Z"
-            //             }
-            //         }
-            //     },
-            //     {
-            //         "id": 14,
-            //         "book_catalog_id": 8,
-            //         "status": "ACTIVE",
-            //         "photo": "65126050-da33-45af-874e-a8df0dcc5060.png",
-            //         "pdf_copy": "e317adec-8f67-4e1f-bcfe-facbed1b1bc1.pdf",
-            //         "created_at": "2025-12-04T07:59:28.000000Z",
-            //         "updated_at": "2025-12-04T07:59:28.000000Z",
-            //         "copies_count": 0,
-            //         "availabilityStatus": "AVAILABLE",
-            //         "catalog": {
-            //             "id": 8,
-            //             "book_genre_id": 2,
-            //             "title": "Officia neque facere",
-            //             "author": "Eveniet vel distinc",
-            //             "language": "Enim tenetur sed sed",
-            //             "isbn": "Distinctio Eos aut",
-            //             "edition": "Aut temporibus alias",
-            //             "bibliography": "1989",
-            //             "description": "Aut vitae cupiditate",
-            //             "publication_year": "1994",
-            //             "created_at": "2025-12-03T05:18:12.000000Z",
-            //             "updated_at": "2025-12-05T05:27:01.000000Z",
-            //             "genre": {
-            //                 "id": 2,
-            //                 "name": "Fiction",
-            //                 "status": "ACTIVE",
-            //                 "created_at": "2025-11-28T05:24:42.000000Z",
-            //                 "updated_at": "2025-11-28T05:24:42.000000Z"
-            //             }
-            //         }
-            //     },
-            //     {
-            //         "id": 15,
-            //         "book_catalog_id": 10,
-            //         "status": "ACTIVE",
-            //         "photo": "cd9bc86a-e887-47d4-ab3c-880cef6679ba.png",
-            //         "pdf_copy": "e317adec-8f67-4e1f-bcfe-facbed1b1bc1.pdf",
-            //         "created_at": "2025-12-04T07:59:28.000000Z",
-            //         "updated_at": "2025-12-04T07:59:28.000000Z",
-            //         "copies_count": 0,
-            //         "availabilityStatus": "AVAILABLE",
-            //         "catalog": {
-            //             "id": 10,
-            //             "book_genre_id": 1,
-            //             "title": "Aut ex doloribus mag",
-            //             "author": "Est enim eveniet re",
-            //             "language": "Sunt sunt sit iste",
-            //             "isbn": "Consequatur sit pra",
-            //             "edition": "Assumenda qui perfer",
-            //             "bibliography": "1984",
-            //             "description": "Non at quisquam dese",
-            //             "publication_year": "2004",
-            //             "created_at": "2025-12-04T07:59:27.000000Z",
-            //             "updated_at": "2025-12-04T07:59:27.000000Z",
-            //             "genre": {
-            //                 "id": 1,
-            //                 "name": "Horror",
-            //                 "status": "ACTIVE",
-            //                 "created_at": "2025-11-24T03:38:31.000000Z",
-            //                 "updated_at": "2025-11-24T03:38:31.000000Z"
-            //             }
-            //         }
-            //     },
-            //     {
-            //         "id": 16,
-            //         "book_catalog_id": 7,
-            //         "status": "ACTIVE",
-            //         "photo": "65126050-da33-45af-874e-a8df0dcc5060.png",
-            //         "pdf_copy": "e317adec-8f67-4e1f-bcfe-facbed1b1bc1.pdf",
-            //         "created_at": "2025-12-04T07:59:28.000000Z",
-            //         "updated_at": "2025-12-04T07:59:28.000000Z",
-            //         "copies_count": 0,
-            //         "availabilityStatus": "AVAILABLE",
-            //         "catalog": {
-            //             "id": 7,
-            //             "book_genre_id": 3,
-            //             "title": "Die Ewige Stadt",
-            //             "author": "Klaus Richter",
-            //             "language": "German",
-            //             "isbn": "978-3832194600",
-            //             "edition": "Pocket",
-            //             "bibliography": "Further Reading",
-            //             "description": "A richly detailed cultural guide focusing on the lesser-known archaeological sites and modern art districts of Rome. t looks like the provided JSON data is an object containing information about a reservation and the books borrowed under it, and you're asking to process the borrowed books part of the data, specifically to add an index property to each item based on its position modulo 10.\r\n\r\nHowever, the provided JSON structure uses the key borrowed_books which contains the array of books. The request seems to be based on an assumption of a structure like",
-            //             "publication_year": "2016",
-            //             "created_at": "2025-11-29T05:20:47.000000Z",
-            //             "updated_at": "2025-11-29T05:20:47.000000Z",
-            //             "genre": {
-            //                 "id": 3,
-            //                 "name": "Novel",
-            //                 "status": "ACTIVE",
-            //                 "created_at": "2025-11-28T05:24:52.000000Z",
-            //                 "updated_at": "2025-11-28T05:24:52.000000Z"
-            //             }
-            //         }
-            //     },
-            //     {
-            //         "id": 17,
-            //         "book_catalog_id": 7,
-            //         "status": "ACTIVE",
-            //         "photo": "86c4dc19-6eb5-4fe1-a232-52cfa9feebe9.png",
-            //         "pdf_copy": "e317adec-8f67-4e1f-bcfe-facbed1b1bc1.pdf",
-            //         "created_at": "2025-12-04T07:59:28.000000Z",
-            //         "updated_at": "2025-12-04T07:59:28.000000Z",
-            //         "copies_count": 0,
-            //         "availabilityStatus": "AVAILABLE",
-            //         "catalog": {
-            //             "id": 7,
-            //             "book_genre_id": 3,
-            //             "title": "Die Ewige Stadt",
-            //             "author": "Klaus Richter",
-            //             "language": "German",
-            //             "isbn": "978-3832194600",
-            //             "edition": "Pocket",
-            //             "bibliography": "Further Reading",
-            //             "description": "A richly detailed cultural guide focusing on the lesser-known archaeological sites and modern art districts of Rome. t looks like the provided JSON data is an object containing information about a reservation and the books borrowed under it, and you're asking to process the borrowed books part of the data, specifically to add an index property to each item based on its position modulo 10.\r\n\r\nHowever, the provided JSON structure uses the key borrowed_books which contains the array of books. The request seems to be based on an assumption of a structure like",
-            //             "publication_year": "2016",
-            //             "created_at": "2025-11-29T05:20:47.000000Z",
-            //             "updated_at": "2025-11-29T05:20:47.000000Z",
-            //             "genre": {
-            //                 "id": 3,
-            //                 "name": "Novel",
-            //                 "status": "ACTIVE",
-            //                 "created_at": "2025-11-28T05:24:52.000000Z",
-            //                 "updated_at": "2025-11-28T05:24:52.000000Z"
-            //             }
-            //         }
-            //     }
-            // ];
-            
+
             setBooks(processedData);
             setFilteredBooks(processedData);
         } catch (error) {
@@ -568,21 +182,6 @@ const LRB = () => {
                                 {/* } */}
 
                                 {
-                                    modalIndex === 0 &&
-                                    <AModalViewBook 
-                                        id={modalOpenId}
-                                        data={modalData}
-                                        modalTitle={"Book Information"}
-                                        callbackFunction={() => {
-                                            setIsModalOpen('NO');
-                                            !searchText && GetUserAvailableBook(userData?.id, false);
-                                            setModalData(null);
-                                            setModalIndex(null);
-                                        }}
-                                    />
-                                }
-
-                                {
                                     modalIndex === 1 &&
                                     <LRBModalRequestBook 
                                         id={modalOpenId}
@@ -608,8 +207,8 @@ const LRB = () => {
                                                     <div className='row'>
                                                         {
                                                             filteredBooks.slice((page * rowsPerPage), ((page * rowsPerPage) + rowsPerPage)).map((book, index) => (
-                                                                <div key={index} className='col-xl-2'>
-                                                                    <div className={`card bookCard tableRow border ${selectedBook.some((b) => b.id === book.id) && 'selectedBook'}`} style={{ animationDelay: `0.${book.index}s` }}>
+                                                                <div key={index} className='col-xl-2 mb-3 bookCardContainer'>
+                                                                    {/* <div className={`card bookCard tableRow ${selectedBook.some((b) => b.id === book.id) && 'selectedBook'}`} style={{ animationDelay: `0.${book.index}s` }}>
                                                                         { book.availabilityStatus !== "AVAILABLE" && <div className='bookInvalidCover text-center rounded'>
                                                                             { book.availabilityStatus }
                                                                         </div> }
@@ -665,7 +264,20 @@ const LRB = () => {
                                                                                 </div>
                                                                             </div>
                                                                         </div>
-                                                                    </div>
+                                                                    </div> */}
+
+                                                                    <BookCard 
+                                                                        selectedBook={selectedBook}
+                                                                        book={book}
+                                                                        processType={'CHOOSE'}
+                                                                        callbackFunction={(e) => setSelectedBook(e)}
+                                                                        modalCallbackFunction={() => {
+                                                                            setIsModalOpen('NO');
+                                                                            !searchText && GetUserAvailableBook(userData?.id, false);
+                                                                            setModalData(null);
+                                                                            setModalIndex(null);
+                                                                        }}                                      
+                                                                    />
                                                                 </div>
                                                             ))
                                                         }
