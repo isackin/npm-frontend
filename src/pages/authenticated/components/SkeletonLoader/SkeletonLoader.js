@@ -7,7 +7,7 @@ const SkeletonLoader = ({ onViewMode }) => {
             <section className="content">
                 <div className="container-fluid">
                     <div className="row">
-                        <div className="col-xl-12">
+                        <div className="col-xl-12 p-0">
                             <div className={`card w-100 ${onViewMode === 'update' && 'm-0 elevation-0'}`}>
                                 <div className='card-body'>
                                     <Box>
