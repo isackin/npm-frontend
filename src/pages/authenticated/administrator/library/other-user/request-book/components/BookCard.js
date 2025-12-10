@@ -5,7 +5,7 @@ import AModalViewBook from '../../../requests/view-request/components/AModalView
 import './BookCard.css';
 import { Link } from 'react-router-dom';
 
-const BookCard = ({ selectedBook, book, processType, callbackFunction, modalCallbackFunction }) => {
+const BookCard = ({ selectedBook, book, processType, callbackFunction, modalCallbackFunction, ...props }) => {
     const { urlWithoutToken } = useSystemURLCon();
     const [isModalOpen, setIsModalOpen] = useState('NO');
 
@@ -71,7 +71,7 @@ const BookCard = ({ selectedBook, book, processType, callbackFunction, modalCall
                                                             ? <Link 
                                                                 className='d-flex align-items-center p-1' 
                                                                 target='_blank' 
-                                                                to={`/welcome/admin/library/my-requests/view/NMP144423394985/view-ebook/${bookDetails?.id}`}
+                                                                to={`/welcome/admin/library/my-requests/view/${props.traceNumber}/view-ebook/${bookDetails?.id}`}
                                                             >
                                                                 <span title='View Book' className="material-icons-outlined">launch</span>
                                                             </Link> : <></>

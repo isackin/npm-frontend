@@ -205,6 +205,7 @@ const LibraryViewMyRequest = () => {
                                                                         }
                                                                     }}
                                                                     modalCallbackFunction={() => {}}
+                                                                    traceNumber={trace_number}
                                                                 />
                                                             </div>
                                                         ))
