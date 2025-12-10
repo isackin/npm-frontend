@@ -142,7 +142,7 @@ const Login = () => {
                                                             !email || 
                                                             !password || 
                                                             isSubmitting 
-                                                            // || !googleCaptcha
+                                                            || !googleCaptcha
                                                         } className="text--fontPos13--xW8hS btn btn-primary btn-block elevation-1">
                                                             { isSubmitting ? 'PLEASE WAIT..' : 'LOGIN' }
                                                         </button>
