@@ -6,11 +6,11 @@ import useEchoBroadcast from "../../../../../../hooks/useEchoBroadCast";
 import useDateFormat from "../../../../../../hooks/useDateFormat";
 import useGetCurrentUser from "../../../../../../hooks/useGetCurrentUser";
 import axios from "axios";
-import dayjs from 'dayjs';
-import { Chip, TablePagination, Tooltip } from "@mui/material";
+import { Tooltip } from "@mui/material";
 import SkeletonLoader from "../../../../components/SkeletonLoader/SkeletonLoader";
 import NoDataFound from "../../../../components/NoDataFound";
 import { FormControl, InputLabel, OutlinedInput } from "@mui/material";
+import TablePaginationTemplate from "../../../../components/TablePaginationTemplate";
 
 const LMRContent = ({ type }) => {
     const { getToken, removeToken } = useGetToken();
@@ -23,6 +23,7 @@ const LMRContent = ({ type }) => {
     const { echoInstance } = useEchoBroadcast();
     const { userData, refreshUser } = useGetCurrentUser();
     const [searchText, setSearchText] = useState('');
+    
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(12);
 
@@ -68,12 +69,6 @@ const LMRContent = ({ type }) => {
             setIsFetching(false);
         }
     }
-
-    const handleChangePage = (_, newPage) => setPage(newPage);
-    const handleChangeRowsPerPage = (event) => {
-        setRowsPerPage(event.target.value);
-        setPage(0);
-    };
 
     const handleSearch = (newSearchText) => {
         const value = String(newSearchText).trim().toLowerCase();
@@ -173,37 +168,13 @@ const LMRContent = ({ type }) => {
                                 }
                             </div>
 
-                            <TablePagination
-                                component="div"
-                                count={filteredReservation.length}
-                                page={page}
-                                sx={{
-                                    '& .MuiTablePagination-displayedRows': {
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        margin: '0 0px', 
-                                        userSelect: 'none'
-                                    },
-                                    '& .MuiTablePagination-toolbar': {
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                    },
-                                    '& .MuiTablePagination-selectLabel': {
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        paddingTop: '12px !important',
-                                        marginTop: '0px !important'
-                                    },
-                                    '& .MuiTablePagination-select': {
-                                        marginRight: '10px'
-                                    }
-                                }}
-                                className='text-muted small'
-                                onPageChange={handleChangePage}
-                                onRowsPerPageChange={handleChangeRowsPerPage}
-                                rowsPerPage={rowsPerPage}
-                                rowsPerPageOptions={[12, 24, 36, 60]}
-                                labelRowsPerPage={"Requests per page:"}
+                            <TablePaginationTemplate 
+                                dataset={filteredReservation} 
+                                labelRowsPerPage={"Requests per page:"} 
+                                callbackFunction={(e) => {
+                                    setRowsPerPage(e.rows);
+                                    setPage(e.page);
+                                }} 
                             />
                         </> : <NoDataFound message="No data found." />
             }

@@ -5,11 +5,12 @@ import useGetToken from '../../../../../../hooks/useGetToken';
 import useSystemURLCon from '../../../../../../hooks/useSystemURLCon';
 import { useNavigate } from 'react-router-dom';
 import SkeletonLoader from '../../../../components/SkeletonLoader/SkeletonLoader';
-import { FormControl, InputLabel, OutlinedInput, TablePagination } from '@mui/material';
+import { FormControl, InputLabel, OutlinedInput } from '@mui/material';
 import NoDataFound from '../../../../components/NoDataFound';
 import LRBModalRequestBook from './components/LRBModalRequestBook';
 import axios from 'axios';
 import BookCard from './components/BookCard';
+import TablePaginationTemplate from '../../../../components/TablePaginationTemplate';
 
 const LibraryOtherUserRequestBook = () => {
     const { getToken, removeToken } = useGetToken();
@@ -29,13 +30,6 @@ const LibraryOtherUserRequestBook = () => {
 
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(12);
-
-    const handleChangePage = (_, newPage) => setPage(newPage);
-
-    const handleChangeRowsPerPage = (event) => {
-        setRowsPerPage(event.target.value);
-        setPage(0);
-    };
 
     const handleSearch = (e) => {
         setSearchText(e);
@@ -228,37 +222,13 @@ const LibraryOtherUserRequestBook = () => {
                                                         }
                                                     </div>
 
-                                                    <TablePagination
-                                                        component="div"
-                                                        count={filteredBooks.length}
-                                                        page={page}
-                                                        sx={{
-                                                            '& .MuiTablePagination-displayedRows': {
-                                                                display: 'flex',
-                                                                alignItems: 'center',
-                                                                margin: '0 0px', 
-                                                                userSelect: 'none'
-                                                            },
-                                                            '& .MuiTablePagination-toolbar': {
-                                                                display: 'flex',
-                                                                alignItems: 'center',
-                                                            },
-                                                            '& .MuiTablePagination-selectLabel': {
-                                                                display: 'flex',
-                                                                alignItems: 'center',
-                                                                paddingTop: '12px !important',
-                                                                marginTop: '0px !important'
-                                                            },
-                                                            '& .MuiTablePagination-select': {
-                                                                marginRight: '10px'
-                                                            }
-                                                        }}
-                                                        className='text-muted small'
-                                                        onPageChange={handleChangePage}
-                                                        onRowsPerPageChange={handleChangeRowsPerPage}
-                                                        rowsPerPage={rowsPerPage}
-                                                        rowsPerPageOptions={[12, 24, 36, 60]}
-                                                        labelRowsPerPage={"Books per page:"}
+                                                    <TablePaginationTemplate 
+                                                        dataset={filteredBooks} 
+                                                        labelRowsPerPage={"Books per page:"} 
+                                                        callbackFunction={(e) => {
+                                                            setRowsPerPage(e.rows);
+                                                            setPage(e.page);
+                                                        }} 
                                                     />
                                                 </div> : <NoDataFound message="No data found." />
                                     }
