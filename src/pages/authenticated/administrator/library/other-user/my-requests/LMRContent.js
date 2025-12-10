@@ -23,6 +23,8 @@ const LMRContent = ({ type }) => {
     const { echoInstance } = useEchoBroadcast();
     const { userData, refreshUser } = useGetCurrentUser();
     const [searchText, setSearchText] = useState('');
+    const [page, setPage] = useState(0);
+    const [rowsPerPage, setRowsPerPage] = useState(12);
 
     useEffect(() => {
         if(userData) {
@@ -67,64 +69,30 @@ const LMRContent = ({ type }) => {
         }
     }
 
-    const [page, setPage] = useState(0);
-    const [rowsPerPage, setRowsPerPage] = useState(12);
-
     const handleChangePage = (_, newPage) => setPage(newPage);
-
     const handleChangeRowsPerPage = (event) => {
         setRowsPerPage(event.target.value);
         setPage(0);
     };
 
-    const handleSearch = (e) => {
-        // Handle input change: 'e' can be a synthetic event or a direct string value
-        const newSearchText = typeof e === 'string' ? e : e.target.value;
+    const handleSearch = (newSearchText) => {
+        const value = String(newSearchText).trim().toLowerCase();
         setSearchText(newSearchText);
 
-        const value = String(newSearchText).trim().toLowerCase();
-
-        const excludedKeys = [
-            'trainee', 'csm', 'user_id', 'id', 'photo', 'created_at', 'updated_at',
-            'book_res_id', 'book_id', 'book_copy_id', 'book', 'books', 'book_catalog_id', 'book_genre_id',
-            'reservation_id', 'reservation_trace_number', 'reservation_purpose'
-        ];
-
-        if (value.length > 0) {
-            const filtered = filteredReservation.filter((bookItem) => {
-                const catalog = bookItem.books.catalog;
-                const bookType = bookItem.books.pdf_copy !== null ? 'EBOOK' : 'PHYSICAL';
-
-                // Combine all properties we want to search over
-                const searchableProperties = {
-                    ...catalog,
-                    type: bookType,
-                    status: bookItem.status,
-                };
-
-                for (const key in searchableProperties) {
-                    if (!excludedKeys.includes(key) && Object.prototype.hasOwnProperty.call(searchableProperties, key)) {
-                        let propertyValue = searchableProperties[key];
-
-                        if (key === 'genre' && propertyValue && propertyValue.name) {
-                            propertyValue = propertyValue.name;
-                        }
-
-                        if (String(propertyValue).toLowerCase().includes(value)) {
-                            return true;
-                        }
-                    }
-                }
-
-                return false;
-            });
-
-            setFilteredReservation(filtered);
-        } else {
-            setFilteredReservation(bookReservation);
+        if(value.length <= 0) {
+            return setFilteredReservation(bookReservation);
         }
-    };
 
+        const filterData = bookReservation.filter((br, _) => {
+            return String(br.status).toLowerCase().includes(value) ||
+                   String(br.trace_number).toLowerCase().includes(value) ||
+                   String(br.type).toLowerCase().includes(value) ||
+                   String(formatDateToReadable(br.from_date)).includes(value) ||
+                   String(formatDateToReadable(br.to_date)).includes(value)
+        });
+        
+        setFilteredReservation(filterData);
+    };
 
     return (
         <>
@@ -150,7 +118,7 @@ const LMRContent = ({ type }) => {
 
                             <div className="row">
                                 {
-                                    filteredReservation.map((book, index) => (
+                                    filteredReservation.slice((page * rowsPerPage), ((page * rowsPerPage) + rowsPerPage)).map((book, index) => (
                                         <div key={index} className="col-xl-3">
                                             <div className="card border-none shadow-0 mt-0 shadow-sm rounded-bottom bg-white">
                                                 <div className="card-header border-bottom border-light py-1">
