@@ -37,7 +37,6 @@ const LibraryViewMyRequest = () => {
             });
 
             console.log(response.data.reservations);
-            
 
             const processedReservationData = {
                 ...response.data.reservations,

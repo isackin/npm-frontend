@@ -103,7 +103,6 @@ const App = () => {
                         <Route path="/welcome/admin/library/components/pdf" element={<AViewPDF />} />
                         <Route path="/welcome/admin/library/my-requests" element={<LibraryOtherUserMyRequests />} />
                         <Route path="/welcome/admin/library/my-requests/view/:trace_number" element={<LibraryViewMyRequest />} />
-                        <Route path="/welcome/admin/library/my-requests/view/:trace_number/view-ebook/:bookId" element={<LibraryViewEbook />} />
                         <Route path="/welcome/admin/library/request-book" element={<LibraryOtherUserRequestBook />} />
 
                         {/* dormitory routes */}
@@ -128,6 +127,8 @@ const App = () => {
                         <Route path="/welcome/admin/invoices/verified" element={<AInvoiceVerified />} />
                         <Route path="/welcome/admin/invoices/others" element={<AInvoiceOthers />} />
                     </Route>
+
+                    <Route path="/welcome/admin/library/my-requests/view/:trace_number/view-ebook/:bookId" element={<AViewPDF />} />
                 </Route>
 
                 <Route path="*" element={<AccessDenied />} />

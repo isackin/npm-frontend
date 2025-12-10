@@ -12,7 +12,7 @@ const BookCard = ({ selectedBook, book, processType, callbackFunction, modalCall
     const [bookDetails, setBookDetails] = useState(null);
 
     useEffect(() => {
-        setBookDetails(processType === 'CHOOSE' ? book : book.books);
+        setBookDetails(['CHOOSE', 'VIEW'].includes(processType)  ? book : book.books);
     }, []);
 
     return (
@@ -68,7 +68,11 @@ const BookCard = ({ selectedBook, book, processType, callbackFunction, modalCall
                                                         ? <Link className='d-flex align-items-center p-1' onClick={() => callbackFunction()}>
                                                             <span title='Cancel Book' className="material-icons-outlined text-danger">cancel</span>
                                                         </Link> : (book.status === "RECEIVED" && bookDetails?.pdf_copy) 
-                                                            ? <Link className='d-flex align-items-center p-1' to={`/welcome/admin/library/my-requests/view/NMP144423394985/view-ebook/${bookDetails?.id}`}>
+                                                            ? <Link 
+                                                                className='d-flex align-items-center p-1' 
+                                                                target='_blank' 
+                                                                to={`/welcome/admin/library/my-requests/view/NMP144423394985/view-ebook/${bookDetails?.id}`}
+                                                            >
                                                                 <span title='View Book' className="material-icons-outlined">launch</span>
                                                             </Link> : <></>
                                             }

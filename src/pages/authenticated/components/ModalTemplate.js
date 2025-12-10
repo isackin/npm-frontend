@@ -1,6 +1,9 @@
+import './ModalTemplate.css';
+
 const ModalTemplate = ({ 
     id, 
     rounded = true,
+    modalParentStyle,
     isModalCentered,
     headerClassName,
     header, 
@@ -13,7 +16,7 @@ const ModalTemplate = ({
 }) => {
     return (
         <>
-            <div className="modal fade" data-backdrop="static" data-keyboard="false" id={id}>
+            <div className={`modal fade ${modalParentStyle}`} data-backdrop="static" data-keyboard="false" id={id}>
                 <div className={`modal-dialog modal-${size} modal-dialog-scrollable ${isModalCentered && 'modal-dialog-centered'}`}>
                     <div className={`modal-content ${!rounded && 'rounded-0'} text-dark ${modalContentClassName}`}>
                         { header && <div className={`modal-header ${headerClassName}`}>{ header }</div> }

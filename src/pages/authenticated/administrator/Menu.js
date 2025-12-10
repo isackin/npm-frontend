@@ -94,10 +94,6 @@ const Menu = ({ setTheme, callbackFunction }) => {
         }
     }
 
-    const handleContext = (e) => {
-        e.preventDefault();
-    }
-
     const changeTheme = async () => {
         try {
             setIsProcessingTheme(true);
@@ -134,7 +130,7 @@ const Menu = ({ setTheme, callbackFunction }) => {
     }, []);
 
     return (
-        <div onContextMenu={(e) => handleContext(e)}>
+        <div>
             { 
                 (isShowingMenu || isProcessingLogout || isProcessingTheme) && 
                 <SubmitLoadingAnim cls={(isShowingMenu || isProcessingLogout) ? 'loader2' : 'loader'} place='OUT' /> 
@@ -765,7 +761,7 @@ const Menu = ({ setTheme, callbackFunction }) => {
                 </div>
             </aside>
                   
-            <div onContextMenu={(e) => handleContext(e)} className="content-wrapper text--fontPos13--xW8hS">
+            <div className="content-wrapper text--fontPos13--xW8hS">
                 <Outlet />
             </div>   
         </div>

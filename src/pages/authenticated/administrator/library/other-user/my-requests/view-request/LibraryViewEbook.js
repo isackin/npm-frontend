@@ -47,31 +47,6 @@ const LibraryViewEbook = () => {
 
     return (
         <>
-            <PageName pageName={[
-                {
-                    'name' : 'Library',
-                    'last' : false
-                },
-                {
-                    'name' : 'My Requests',
-                    'last' : true,
-                    'address': '/welcome/admin/library/my-requests/'
-                },
-                {
-                    'name' : 'View',
-                    'last' : false
-                },
-                {
-                    'name' : `Trace# ${trace_number}`,
-                    'last' : true,
-                    'address': `/welcome/admin/library/my-requests/view/${trace_number}`
-                },
-                {
-                    'name' : 'View E-Book',
-                    'last' : false
-                }
-            ]} />
-
             <section className="content">
                 <div className="container-fluid">
                     <div className="row fade-up">
@@ -81,14 +56,9 @@ const LibraryViewEbook = () => {
                                     {
                                         isFetching
                                             ? <SkeletonLoader onViewMode={'update'} />
-                                            : <div className="row">
-                                                <div className="col-xl-4"></div>
-                                                <div className="col-xl-8 bg-light">
-                                                    <AViewPDFCopy 
-                                                        url={`${urlWithoutToken}/book-uploaded-files/pdf/${book.pdf_copy}`} 
-                                                    />
-                                                </div>
-                                            </div>
+                                            : <AViewPDFCopy 
+                                                url={`${urlWithoutToken}/book-uploaded-files/pdf/${book.pdf_copy}`} 
+                                            />
                                     }
                                 </div>
                             </div>

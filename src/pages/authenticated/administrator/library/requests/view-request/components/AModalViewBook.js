@@ -3,6 +3,7 @@ import { useState } from 'react';
 import useSystemURLCon from '../../../../../../../hooks/useSystemURLCon';
 import ModalTemplate from '../../../../../components/ModalTemplate';
 import { Link } from 'react-router-dom';
+import { Divider, Tooltip } from '@mui/material';
 
 const AModalViewBook = ({ data, id, modalTitle, callbackFunction }) => {
     const { urlWithoutToken } = useSystemURLCon();
@@ -19,12 +20,13 @@ const AModalViewBook = ({ data, id, modalTitle, callbackFunction }) => {
             <ModalTemplate 
                 id={`book_info_${id}`}
                 size={'lg'}
+                modalParentStyle={'bg-stack'}
                 header={
                     <span className="modal-title">
                         <strong>{ modalTitle }</strong>
                     </span>
                 }
-                bodyClassName={'px-4 pt-3 bg-light'}
+                bodyClassName={'px-4 pt-3'}
                 body={
                     <div className='row'>
                         <div className='col-xl-4 mb-2'>
@@ -87,9 +89,9 @@ const AModalViewBook = ({ data, id, modalTitle, callbackFunction }) => {
                                 <div className='row pb-1'>
                                     <div className="col-xl-3 text-bold">Genre:</div>
                                     <div className="col-xl-9">{data.catalog.genre.name}</div>
-                                </div>     
+                                </div>   
 
-                                <div className="row">
+                                <div className="row pb-1">
                                     <div className="col-xl-3 text-bold">Description:</div>
                                     <div className="col-xl-9">
                                         {  
@@ -103,6 +105,38 @@ const AModalViewBook = ({ data, id, modalTitle, callbackFunction }) => {
                                         }
                                     </div>
                                 </div>
+                                
+                                {
+                                    (data.related_trainings?.length > 0) &&
+                                    <div className='row mt-3'>
+                                        <div className="col-xl-12">
+                                            <div className="card elevation-0 border border-light mb-0">
+                                                <div className="card-header border-bottom border-light bg-light text-bold py-0">
+                                                    <div className="flex">
+                                                        <Tooltip title="Recommended">
+                                                            <img src="/system-images/a6d3d699-d750-44ae-9374-3f5db399757c_removalai_preview.png" height={40} className='mt-2 mr-2' alt="" style={{ 
+                                                                filter: 'drop-shadow(0 10px 20px rgba(0, 0, 0, 0.6))'
+                                                            }} /> 
+                                                        </Tooltip>
+
+                                                        Recommended for your enrolled trainings
+                                                    </div>
+                                                </div>
+                                                <div className="card-body p-0">
+                                                    {
+                                                        data.related_trainings?.map((rt, i) => (
+                                                            <>
+                                                                <div key={i} className='p-2 px-3'>{`${i + 1}. ${rt.module.name}`}</div>
+                                                                { i < data.related_trainings.length - 1 && <Divider /> }
+                                                            </>
+                                                        ))
+                                                    }
+                                                </div>
+                                            </div>
+                                            
+                                        </div>
+                                    </div>    
+                                }
                             </div>
                         </div>
                     </div>

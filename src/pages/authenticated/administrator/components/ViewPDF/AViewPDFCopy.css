@@ -1,11 +1,16 @@
 .A0001_20020711 {
     max-height: 80vh;
     overflow-y: scroll;
-    overflow-x: hidden;
+    /* overflow-x: hidden; */
     padding: 0;
 }
 
 .react-pdf__Page__canvas {
     width: 100% !important; 
     height: auto !important;
+}
+
+.hidden {
+    visibility: hidden; 
+    background-color: black;
 }

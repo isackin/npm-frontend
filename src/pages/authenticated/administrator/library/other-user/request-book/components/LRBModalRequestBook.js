@@ -13,6 +13,7 @@ import useShowSubmitLoader from '../../../../../../../hooks/useShowSubmitLoader'
 import useShowToaster from '../../../../../../../hooks/useShowToaster';
 import useGetToken from '../../../../../../../hooks/useGetToken';
 import axios from 'axios';
+import BookCard from './BookCard';
 
 const LRBModalRequestBook = ({ id, data, modalTitle, callbackFunction }) => {
     const { getToken, removeToken } = useGetToken();
@@ -191,129 +192,23 @@ const LRBModalRequestBook = ({ id, data, modalTitle, callbackFunction }) => {
                             }
                         </div>
                         
-                        <Accordion defaultExpanded disableGutters={true} expanded="true">
-                            <AccordionSummary aria-controls="panel1bh-content" id={`panel1bh-header_${id}`}>
-                                <Typography component="span" sx={{ width: '50%', flexShrink: 0 }}>
-                                    <i className='fas fa-book mr-2'></i> Requesting
-                                </Typography>
-                            </AccordionSummary>
+                        <label htmlFor="" className='form-label'>Requesting:</label>
 
-                            <AccordionDetails className="pt-0">
-                                {
-                                    data.map((book, index) => (
-                                        <div className={`row ${index < data.length - 1 && 'border-bottom border-light'} py-3`} key={index}>
-                                            <div className="col-xl-4 mb-2 text-center">
-                                                <img src={`${urlWithoutToken}/book-uploaded-files/image/${book.photo}`} className="img-fluid rounded" alt='' />
-                                            </div>  
-
-                                            <div className="col-xl-8">
-                                                <div className="row">
-                                                    <div className="col-xl-4">
-                                                        <div className="d-flex text-bold align-items-center justify-content-between">
-                                                            Title <span>:</span>
-                                                        </div>
-                                                    </div>
-                                                    <div className="col-xl-8">{book.catalog.title}</div>
-                                                </div>
-
-                                                <div className="row">
-                                                    <div className="col-xl-4">
-                                                        <div className="d-flex text-bold align-items-center justify-content-between">
-                                                            Genre <span>:</span>
-                                                        </div>
-                                                    </div>
-                                                    <div className="col-xl-8">{book.catalog.genre.name}</div>
-                                                </div>
-
-                                                <div className="row">
-                                                    <div className="col-xl-4">
-                                                        <div className="d-flex text-bold align-items-center justify-content-between">
-                                                            Author <span>:</span>
-                                                        </div>
-                                                    </div>
-                                                    <div className="col-xl-8">{book.catalog.author}</div>
-                                                </div>
-
-                                                <div className="row">
-                                                    <div className="col-xl-4">
-                                                        <div className="d-flex text-bold align-items-center justify-content-between">
-                                                            Language <span>:</span>
-                                                        </div>
-                                                    </div>
-                                                    <div className="col-xl-8">{book.catalog.language}</div>
-                                                </div>
-
-                                                <div className="row">
-                                                    <div className="col-xl-4">
-                                                        <div className="d-flex text-bold align-items-center justify-content-between">
-                                                            Edition <span>:</span>
-                                                        </div>
-                                                    </div>
-                                                    <div className="col-xl-8">{book.catalog.edition}</div>
-                                                </div>
-
-                                                <div className="row">
-                                                    <div className="col-xl-4">
-                                                        <div className="d-flex text-bold align-items-center justify-content-between">
-                                                            Bibliography <span>:</span>
-                                                        </div>
-                                                    </div>
-                                                    <div className="col-xl-8">{book.catalog.bibliography}</div>
-                                                </div>
-
-                                                <div className="row">
-                                                    <div className="col-xl-4">
-                                                        <div className="d-flex text-bold align-items-center justify-content-between">
-                                                            Publication Year <span>:</span>
-                                                        </div>
-                                                    </div>
-                                                    <div className="col-xl-8">{book.catalog.publication_year}</div>
-                                                </div>
-
-                                                <div className="row">
-                                                    <div className="col-xl-4">
-                                                        <div className="d-flex text-bold align-items-center justify-content-between">
-                                                            Type <span>:</span>
-                                                        </div>
-                                                    </div>
-                                                    <div className={`col-xl-8 text-${book.pdf_copy ? 'danger' : 'primary'}`}>
-                                                        { book.pdf_copy ? 'EBOOK' : 'PHYSICAL' }
-                                                    </div>
-                                                </div>
-
-                                                <div className="row">
-                                                    <div className="col-xl-4">
-                                                        <div className="d-flex text-bold align-items-center justify-content-between">
-                                                            Abstract <span>:</span>
-                                                        </div>
-                                                    </div>
-                                                    <div className="col-xl-8">
-                                                        {  
-                                                            String(book.catalog.description).length > 85  
-                                                                ? <>
-                                                                    { String(book.catalog.description).substring(0, showMore.find((s, _) => s.book_id === book.id && !s.show) ? book.catalog.description.length : 82) } 
-                                                                    
-                                                                    <Link to="" onClick={() => {
-                                                                        const descSlot = showMore.find((s, _) => s.book_id === book.id);
-                                                                        setShowMore(prevItems => prevItems.map(item => 
-                                                                            item.book_id === book.id ? { 
-                                                                                ...item, 
-                                                                                show: !descSlot.show 
-                                                                            } : item
-                                                                        ));
-                                                                    }} className="ml-1 text-primary">
-                                                                        { showMore.find((s, _) => s.book_id === book.id && !s.show) ? 'Read less' : '... Read more' }
-                                                                    </Link>
-                                                                </> : book.catalog.description
-                                                        }
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ))
-                                }
-                            </AccordionDetails>
-                        </Accordion>
+                        <div className="row mt-2">
+                            {
+                                data.map((book, index) => (
+                                    <div className="col-xl-4 mb-1 bookCardContainer" key={index}>
+                                        <BookCard 
+                                            selectedBook={Array(book)}
+                                            book={book}
+                                            processType={'VIEW'}
+                                            callbackFunction={(e) => {}}
+                                            modalCallbackFunction={() => null}                                      
+                                        />
+                                    </div>
+                                )) 
+                            }
+                        </div>
                     </>
                 }
                 footer={

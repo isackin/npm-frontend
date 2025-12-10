@@ -86,6 +86,7 @@ const ModalRequirementRemark = ({ id, data, modalTitle, callbackFunction }) => {
             <ModalTemplate 
                 id={`trainee_application_requirement_remark_${id}`}
                 isModalCentered={true}
+                modalParentStyle={'bg-stack'}
                 header={
                     <span className="modal-title">
                         <strong>{ modalTitle }</strong>
