@@ -11,10 +11,10 @@ import axios from 'axios';
 
 const LibraryViewEbook = () => {
     const { getToken, removeToken } = useGetToken();
-    const { url, urlWithoutToken } = useSystemURLCon();
+    const { url } = useSystemURLCon();
     const { trace_number, bookId } = useParams();
     const navigate = useNavigate();
-    const [book, setBookInfo] = useState([]);
+    const [pdfData, setPdfData] = useState(null);
     const [isFetching, setIsFetching] = useState(true);
 
     const GetBookInfo = async () => {
@@ -22,43 +22,51 @@ const LibraryViewEbook = () => {
             setIsFetching(true);
 
             const token = getToken('csrf-token');
-            const response = await axios.get(`${url}/admin/books/get_book_info/${bookId}`, {
+            const response = await axios.post(`${url}/admin/books/get_book_info/${bookId}`, {
+                'getFileAsBlob' : true,
+                'traceNumber' : trace_number
+            }, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
             });
 
             if(response.status === 200) {
-                setBookInfo(response.data.book);
+                const blob = new Blob([response.data], { type: 'application/pdf' });
+                const objectURL = URL.createObjectURL(blob);
+                setPdfData(objectURL); 
             }
+
         } catch (error) {
-            if(error.response.status === 500) {
-                removeToken('csrf-token');
-                navigate('/access-denied');
-            }
+            removeToken('csrf-token');
+            navigate('/access-denied');
         } finally {
-            setIsFetching(false);
+            setIsFetching(false); 
         }
     }
 
     useEffect(() => {
         GetBookInfo();
+
+        return () => {
+            if (pdfData) {
+                URL.revokeObjectURL(pdfData);
+            }
+        };
     }, [bookId]);
 
     return (
         <>
             <section className="content">
                 <div className="container-fluid">
-                    <div className="row fade-up">
-                        <div className="col-xl-12">
-                            <div className="card border-0 shadow-none">
-                                <div className="card-body">
+                    <div className="row d-flex align-items-center justify-content-center">
+                        <div className="col-xl-7 m-3">
+                            <div className="card rounded elevation-2">
+                                <div className="card-body p-0">
                                     {
                                         isFetching
                                             ? <SkeletonLoader onViewMode={'update'} />
-                                            : <AViewPDFCopy 
-                                                url={`${urlWithoutToken}/book-uploaded-files/pdf/${book.pdf_copy}`} 
-                                            />
+                                            : <AViewPDFCopy url={pdfData} />
                                     }
                                 </div>
                             </div>

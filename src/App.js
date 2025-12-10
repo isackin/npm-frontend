@@ -128,7 +128,7 @@ const App = () => {
                         <Route path="/welcome/admin/invoices/others" element={<AInvoiceOthers />} />
                     </Route>
 
-                    <Route path="/welcome/admin/library/my-requests/view/:trace_number/view-ebook/:bookId" element={<AViewPDF />} />
+                    <Route path="/welcome/admin/library/my-requests/view/:trace_number/view-ebook/:bookId" element={<LibraryViewEbook />} />
                 </Route>
 
                 <Route path="*" element={<AccessDenied />} />

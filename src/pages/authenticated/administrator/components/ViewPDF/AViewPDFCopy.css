@@ -1,7 +1,5 @@
 .A0001_20020711 {
-    max-height: 80vh;
-    overflow-y: scroll;
-    /* overflow-x: hidden; */
+    overflow: none;
     padding: 0;
 }
 

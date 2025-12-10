@@ -8,6 +8,7 @@ const AViewPDFCopy = ({ url }) => {
     const onDocumentLoadSuccess = ({ numPages }) => setNumPages(numPages);
     const handleContext = (e) => e.preventDefault();
     const [isHidden, setIsHidden] = useState(false);
+    const hideContent = () => setIsHidden(true);
     
     pdfjs.GlobalWorkerOptions.workerSrc = new URL(
         'pdfjs-dist/build/pdf.worker.min.mjs',
@@ -15,53 +16,56 @@ const AViewPDFCopy = ({ url }) => {
     ).toString();
 
     useEffect(() => {
-        const hideContent = () => setIsHidden(true);
-
-        const showContent = () => {
-            if (!document.hidden) {
-                setIsHidden(false);
-            }
-        }
-
         window.addEventListener('blur', hideContent);
-        window.addEventListener('focus', showContent); 
-        document.addEventListener('visibilitychange', () => document.hidden ? hideContent() : showContent());
-        
-        document.addEventListener('copy', () => alert('copied'));
+        document.addEventListener('visibilitychange', hideContent);
+        document.addEventListener('copy', hideContent);
+        document.addEventListener('cut', hideContent);
+        document.addEventListener('keyup', () => hideContent());
+        document.addEventListener('keydown', () => hideContent());
+        document.addEventListener('mouseleave', hideContent);
 
-        document.addEventListener('keyup', function(e) {
-            if (e.key === 'PrintScreen' || e.key === 44 || e.key === 21) {
-                hideContent();
-            }
-        });
-    }, [document, window]);
+        return () => {
+            window.removeEventListener('blur', hideContent);
+            document.removeEventListener('visibilitychange', hideContent);
+            document.removeEventListener('copy', hideContent);
+            document.removeEventListener('cut', hideContent);
+            document.removeEventListener('keyup', () => hideContent());
+            document.removeEventListener('keydown', () => hideContent());
+            document.removeEventListener('mouseleave', hideContent);
+        };
+    }, [url]);
 
     return (
         <>
             {
-                !isHidden &&
-                <Document 
-                    onContextMenu={(e) => handleContext(e)} 
-                    file={url} 
-                    scale={3}
-                    loading={<CircularProgress size={20}/>}
-                    onLoadSuccess={onDocumentLoadSuccess}
-                >
-                    <div className="A0001_20020711">
-                        {
-                            Array.from(Array(numPages), (_, index) => (
-                                <Page 
-                                    renderMode='canvas'
-                                    renderTextLayer={false} 
-                                    key={`page_${index + 1}`} 
-                                    pageNumber={index + 1} 
-                                    renderAnnotationLayer={false}
-                                    style={{ marginBottom: '-100px' }}
-                                />
-                            ))
-                        }
+                !isHidden 
+                    ? <Document 
+                        onContextMenu={(e) => handleContext(e)} 
+                        file={url} 
+                        scale={3}
+                        loading={<CircularProgress size={20}/>}
+                        onLoadSuccess={onDocumentLoadSuccess}
+                    >
+                        <div className="A0001_20020711">
+                            {
+                                Array.from(Array(numPages), (_, index) => (
+                                    <Page 
+                                        renderTextLayer={false} 
+                                        key={`page_${index + 1}`} 
+                                        pageNumber={index + 1} 
+                                        renderAnnotationLayer={false}
+                                        style={{ marginBottom: '-100px' }}
+                                    />
+                                ))
+                            }
+                        </div>
+                    </Document> 
+                    : <div className='text-center p-3'>
+                        <p className='text-danger text-bold mb-3'>Security Violation Detected</p>
+                        <button className='btn btn-sm btn-primary elevation-1' onClick={() => setIsHidden(!isHidden)}>
+                            Click to Continue
+                        </button>
                     </div>
-                </Document>
             }
         </>
     )
