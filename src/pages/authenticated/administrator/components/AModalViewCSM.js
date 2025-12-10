@@ -1,10 +1,9 @@
 /* global $ */
-import { useState } from 'react';
 import ModalTemplate from '../../components/ModalTemplate';
 import useDateFormat from '../../../../hooks/useDateFormat';
 import { Checkbox } from '@mui/material';
 
-const AModalViewCSM = ({ data, id, modalTitle, callbackFunction }) => {
+const AModalViewCSM = ({ data, id, callbackFunction }) => {
     const { formatDateToReadable } = useDateFormat();
 
     const handleClose = () => {
@@ -48,7 +47,7 @@ const AModalViewCSM = ({ data, id, modalTitle, callbackFunction }) => {
 
                         <div className="text-center">
                             <img src="/system-images/DEPARTMENT OF MIGRANT WORKERS (1).png" height={150} />
-                            <h5 className='text-bold mt-3'>CLIENT SATISFACTORY MEASUREMENT</h5>
+                            <h5 className='text-bold mt-3'>CLIENT SATISFACTION MEASUREMENT</h5>
                         </div>
 
                         <div className='border mb-3 mt-4'>

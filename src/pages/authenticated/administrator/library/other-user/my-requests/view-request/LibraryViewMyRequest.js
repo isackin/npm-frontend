@@ -10,6 +10,8 @@ import BookCard from '../../request-book/components/BookCard';
 import { Tooltip } from '@mui/material';
 import useShowSubmitLoader from '../../../../../../../hooks/useShowSubmitLoader';
 import useShowToaster from '../../../../../../../hooks/useShowToaster';
+import AModalSubmitCSM from '../../../../components/AModalSubmitCSM';
+import AModalViewCSM from '../../../../components/AModalViewCSM';
 
 const LibraryViewMyRequest = () => {
     const [reservation, setReservation] = useState([]);
@@ -22,6 +24,11 @@ const LibraryViewMyRequest = () => {
 
     const { SubmitLoadingAnim, setShowLoader, setProgress, setMethod } = useShowSubmitLoader();
     const { setOpenToast, Toast, setToastMessage, setToastStatus, setToastId } = useShowToaster();
+
+    const [modalOpenId, setModalOpenId] = useState(0);
+    const [modalIndex, setModalIndex] = useState(null);
+    const [isModalOpen, setIsModalOpen] = useState('NO');
+    const [modalData, setModalData] = useState(null);
 
     const GetRequestInfo = async (isInitialLoad) => {
         try {
@@ -36,16 +43,12 @@ const LibraryViewMyRequest = () => {
                 }
             });
 
-            console.log(response.data.reservations);
-
             const processedReservationData = {
                 ...response.data.reservations,
                 borrowed_books: response.data.reservations.borrowed_books.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item)
             };
             setReservation(processedReservationData);
         } catch (error) {
-            return console.log(error);
-            
             removeToken('csrf-token');
             navigate('/access-denied');
         } finally {
@@ -132,6 +135,34 @@ const LibraryViewMyRequest = () => {
             <section className="content">
                 <div className="container-fluid">
                     <div className="row fade-up">
+                        {
+                            modalIndex === 0 &&
+                            <AModalSubmitCSM 
+                                data={modalData} 
+                                id={modalOpenId}
+                                callbackFunction={() => {
+                                    setIsModalOpen('NO');
+                                    GetRequestInfo(false);
+                                    setModalData(null);
+                                    setModalIndex(null);
+                                }}
+                            />
+                        }
+
+                        {
+                            modalIndex === 1 &&
+                            <AModalViewCSM
+                                data={modalData} 
+                                id={modalOpenId}
+                                callbackFunction={() => {
+                                    setIsModalOpen('NO');
+                                    GetRequestInfo(false);
+                                    setModalData(null);
+                                    setModalIndex(null);
+                                }}
+                            />
+                        }
+
                         <div className="col-xl-12">
                             <div className="card border-0 shadow-none">
                                 <div className="card-body">
@@ -172,10 +203,23 @@ const LibraryViewMyRequest = () => {
                                                             {
                                                                 reservation.csm 
                                                                 ? <Tooltip title="View Client Satisfactory Measurement">
-                                                                    <Link to="#" data-toggle="modal" data-target="#view_csm_0" className='text-underline'>
+                                                                    <Link to="#" data-toggle="modal" data-target="#view_csm_1" onClick={() => {
+                                                                        setIsModalOpen("YES");
+                                                                        setModalOpenId(1);
+                                                                        setModalIndex(1);
+                                                                        setModalData(reservation.csm);
+                                                                    }} className='text-underline'>
                                                                         <i className='fas fa-eye mr-2'></i>View Now
                                                                     </Link>
-                                                                </Tooltip> : ['FOR CSM'].includes(reservation.status) && !reservation.csm ? <Link to="#">Answer Now</Link>: <i className='text-muted'>-- Complete request first to answer --</i>
+                                                                </Tooltip> : ['FOR CSM'].includes(reservation.status) && !reservation.csm ? <Link to="#" data-toggle="modal" data-target={`#submit_csm_0`} onClick={() => {
+                                                                    setIsModalOpen("YES");
+                                                                    setModalOpenId(0);
+                                                                    setModalIndex(0);
+                                                                    setModalData({
+                                                                        service: 'LIBRARY',
+                                                                        refNumber: reservation.id
+                                                                    });
+                                                                }}>Answer Now</Link>: <i className='text-muted'>-- Complete request first to answer --</i>
                                                             } 
                                                         </div>
                                                     </div>
