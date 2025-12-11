@@ -99,8 +99,7 @@ const App = () => {
                         <Route path="/welcome/admin/library/books/list/:book_id" element={<AViewBook />} />
                         <Route path="/welcome/admin/library/book/new" element={<ANewBook />} />
                         <Route path="/welcome/admin/library/components/genre" element={<AGenre />} />
-
-                        <Route path="/welcome/admin/library/components/pdf" element={<AViewPDF />} />
+                        
                         <Route path="/welcome/admin/library/my-requests" element={<LibraryOtherUserMyRequests />} />
                         <Route path="/welcome/admin/library/my-requests/view/:trace_number" element={<LMVR />} />
                         <Route path="/welcome/admin/library/request-book" element={<LibraryOtherUserRequestBook />} />

@@ -48,11 +48,6 @@ const AViewDormitory = () => {
                                         icon: "meeting_room",
                                         label: "Rooms",
                                         index: 1
-                                    },
-                                    {
-                                        icon: "people",
-                                        label: "Tenants",
-                                        index: 2
                                     }
                                 ]}
                                 callbackFunction={(e) => setTabId(e)}
@@ -66,10 +61,6 @@ const AViewDormitory = () => {
 
                                     <div role="tabpanel" hidden={tabId !== 1} id={`simple-tabpanel-1`} aria-labelledby={`simple-tab-1`}>
                                         { tabId === 1 && <ARooms room_id={room_id} /> }
-                                    </div>
-
-                                    <div role="tabpanel" hidden={tabId !== 2} id={`simple-tabpanel-2`} aria-labelledby={`simple-tab-2`}>
-                                        Tenants Content
                                     </div>
                                 </div>
                             </div>

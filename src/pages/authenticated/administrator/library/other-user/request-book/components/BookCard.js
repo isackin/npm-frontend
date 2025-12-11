@@ -13,7 +13,7 @@ const BookCard = ({ selectedBook, book, processType, callbackFunction, modalCall
 
     useEffect(() => {
         setBookDetails(['CHOOSE', 'VIEW'].includes(processType)  ? book : book.books);
-    }, []);
+    }, [book]);
 
     return (
         <>
@@ -34,9 +34,7 @@ const BookCard = ({ selectedBook, book, processType, callbackFunction, modalCall
                                     {
                                         bookDetails?.availabilityStatus === "RECOMMENDED" &&
                                         <Tooltip title="Recommended">
-                                            <img src="/system-images/a6d3d699-d750-44ae-9374-3f5db399757c_removalai_preview.png" height={40} className='mt-2' alt="" style={{ 
-                                                filter: 'drop-shadow(0 10px 20px rgb(0, 0, 0))'
-                                            }} /> 
+                                            <img src="/system-images/a6d3d699-d750-44ae-9374-3f5db399757c_removalai_preview.png" height={40} className='mt-2 recommendedImage' alt="" /> 
                                         </Tooltip>
                                     }
                                 </div>

@@ -47,7 +47,7 @@ const LRBModalRequestBook = ({ id, data, modalTitle, callbackFunction }) => {
 
     const handleClose = () => {
         setShowMore([]);
-        callbackFunction(toastStatus ? (toastStatus === "success" && true) : false);
+        callbackFunction(toastStatus && toastStatus === "success");
         setFromDate(null);
         setToDate(null);
         setPurpose('');

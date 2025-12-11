@@ -34,7 +34,7 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
     const [isFetchingBooks, setIsFetchingBooks] = useState(false);
     const [showBorrowerDetails, setShowBorrowerDetails] = useState(false);
     const { SubmitLoadingAnim, setShowLoader, setProgress, setMethod } = useShowSubmitLoader();
-    const { setOpenToast, Toast, setToastMessage, setToastStatus, setToastId } = useShowToaster();
+    const { setOpenToast, Toast, setToastMessage, setToastStatus, setToastId, toastStatus } = useShowToaster();
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -114,6 +114,8 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
             setToastStatus('success');
             setToastMessage(response.data.message);
         } catch (error) {
+            return console.log(error);
+
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');
@@ -142,9 +144,13 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                 }
             });
 
+            console.log(response.data.books);
+            
             const processedData = response.data.books.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
             setBooks(processedData);
         } catch (error) {
+            return console.log(error);
+            
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');
@@ -205,7 +211,7 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
             selector: row => row.availabilityStatus,
             cell: (row) => (
                <div className='text-center'>
-                    <Chip size="small" className="px-2 elevation-1" label={row.availabilityStatus} color={row.availabilityStatus === 'RESERVED' ? 'warning' : row.availabilityStatus === 'AVAILABLE' ? 'success' : 'error'} />
+                    <Chip size="small" className="px-2 elevation-1" label={row.availabilityStatus} color={row.availabilityStatus === 'RESERVED' ? 'warning' : ['AVAILABLE', 'RECOMMENDED'].includes(row.availabilityStatus) ? 'success' : 'error'} />
                </div> 
             ),
             sortable: true,
@@ -235,7 +241,7 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
 
     return (
         <>
-            <Toast callbackFunction={() => callbackFunction()} />
+            <Toast callbackFunction={() => toastStatus === 'success' ? navigate('/welcome/admin/library/requests') : {}} />
             <SubmitLoadingAnim cls='loader' isLoading={true} />
 
             <PageName pageName={[ 
@@ -269,7 +275,10 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                                                 getOptionLabel={(option) => `#${option.id}` + ' - ' + option.fname + ' ' + (option.mname ?? '') + ' ' + (option.lname ?? '') + ' ' + (option.suffix ?? '')}
                                                                 onChange={(e, value) => {
                                                                     setBorrower(value ? value.id : '');
-                                                                    if(value && value.id) GetUserAvailableBook(value.id);
+                                                                    if(value && value.id) {
+                                                                        setSelectedRow([]);
+                                                                        GetUserAvailableBook(value.id);
+                                                                    }
                                                                 }}
                                                                 fullWidth
                                                                 renderOption={(props, option) => (
@@ -329,6 +338,7 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                                             <DemoContainer components={['DatePicker']}>
                                                                 <DatePicker 
                                                                     minDate={fromDate}
+                                                                    maxDate={fromDate && fromDate.add(7, 'day')}
                                                                     value={toDate} 
                                                                     onChange={(e) => setToDate(e)} 
                                                                     label={<p>To <span className='text-danger'>*</span></p>} sx={{ width: '100%' }} 
@@ -402,7 +412,7 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                                                                 columns={tableColumns} 
                                                                                 data={books}
                                                                                 isRowDisabled={(row) => { 
-                                                                                    return row.availabilityStatus !== 'AVAILABLE';
+                                                                                    return !['AVAILABLE', 'RECOMMENDED'].includes(row.availabilityStatus);
                                                                                 }}
                                                                                 selectableRows={true}
                                                                                 selectedRows={selectedRow}

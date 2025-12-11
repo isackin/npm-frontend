@@ -373,13 +373,6 @@ const Menu = ({ setTheme, callbackFunction }) => {
                                                                     <p>Genre</p>
                                                                 </Link>
                                                             </li>
-
-                                                            <li className="nav-item">
-                                                                <Link to="/welcome/admin/library/components/pdf" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library/components/pdf') ? 'active' : ''}`}>
-                                                                    <span className="nav-icon material-icons-outlined">picture_as_pdf</span>
-                                                                    <p>View PDF</p>
-                                                                </Link>
-                                                            </li>
                                                         </ul>
                                                     </li>
                                                 </>

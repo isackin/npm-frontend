@@ -102,15 +102,12 @@ const LibraryOtherUserRequestBook = () => {
                 }
             });
 
-            console.log(response.data.books);
-            
-
             const processedData = response.data.books.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
             setBooks(processedData);
             setFilteredBooks(processedData);
+
+            console.log("processedData: ..... ", processedData);
         } catch (error) {
-            return console.log(error);
-            
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');
@@ -150,7 +147,6 @@ const LibraryOtherUserRequestBook = () => {
                                                 <button onClick={() => {
                                                     if(selectedBook.length > 0) {
                                                         setIsModalOpen('YES');
-                                                        !searchText && GetUserAvailableBook(userData?.id, false);
                                                         setModalData(selectedBook);
                                                         setModalIndex(1);
                                                         setModalOpenId(0);
@@ -186,11 +182,14 @@ const LibraryOtherUserRequestBook = () => {
                                         modalTitle={"Request Selected"}
                                         callbackFunction={(e) => {
                                             setIsModalOpen('NO');
-                                            !searchText && GetUserAvailableBook(userData?.id, false);
                                             setModalData(null);
                                             setModalIndex(null);
 
-                                            if(e) setSelectedBook([]);
+                                            if(e) {
+                                                handleReset();
+                                                setSearchText('');
+                                                GetUserAvailableBook(userData?.id, false);
+                                            }
                                         }}
                                     />
                                 }
@@ -199,7 +198,7 @@ const LibraryOtherUserRequestBook = () => {
                                     {
                                         isFetchingBooks 
                                             ? <SkeletonLoader onViewMode="update" />
-                                            : books.length > 0
+                                            : filteredBooks.length > 0
                                                 ?  <div className='pt-3'>
                                                     <div className='row'>
                                                         {
@@ -212,7 +211,7 @@ const LibraryOtherUserRequestBook = () => {
                                                                         callbackFunction={(e) => setSelectedBook(e)}
                                                                         modalCallbackFunction={() => {
                                                                             setIsModalOpen('NO');
-                                                                            !searchText && GetUserAvailableBook(userData?.id, false);
+                                                                            GetUserAvailableBook(userData?.id, false);
                                                                             setModalData(null);
                                                                             setModalIndex(null);
                                                                         }}                                      

@@ -86,9 +86,11 @@ const AModalUpdateBookRequest = ({ data, id, modalTitle, callbackFunction }) => 
                         <strong>{ modalTitle }</strong>
                     </span>
                 }
-                bodyClassName={'px-4 pt-3 bg-light'}
+                bodyClassName={'px-4 pt-3'}
                 body={
-                    <>
+                    <>  
+                        { data.book && <div className='mb-2 text-muted'><strong>Book Copy ID#:</strong> { data.book.unique_identifier }</div> }
+
                         <FormControl fullWidth margin='dense' variant="outlined">
                             <InputLabel id="demo-simple-status">Status <span className='text-danger'>*</span> </InputLabel>
                             <Select
@@ -132,7 +134,7 @@ const AModalUpdateBookRequest = ({ data, id, modalTitle, callbackFunction }) => 
                 }
                 footer={
                     <>
-                        <button type='button' className='btn btn-default elevation-1 mr-2' onClick={() => handleClose()}>
+                        <button type='button' className='btn btn-default elevation-1 mr-1' onClick={() => handleClose()}>
                             <i className='fas fa-times text-danger mr-2'></i> Close
                         </button>
 

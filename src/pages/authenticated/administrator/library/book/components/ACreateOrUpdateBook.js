@@ -53,6 +53,7 @@ const ACreateOrUpdateBook = ({ data, id, httpMethod, callbackFunction }) => {
             setBibliography(data.catalog.bibliography);
             setPublicationYear(data.catalog.publication_year);
             setEdition(data.catalog.edition);
+            setType(!data.pdf_copy);
 
             data.related.forEach((r, _) => setSelectedRow(row => [...row, r.training_id]));
         }
