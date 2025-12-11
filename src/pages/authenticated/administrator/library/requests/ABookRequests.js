@@ -94,7 +94,7 @@ const ABookRequests = ({ type }) => {
             selector: row => row.status,
             cell: (row) => (
                <div className='text-center'>
-                    <Chip size="small" className="px-2 elevation-1" label={row.status} color={['ACTIVE'].includes(row.status) ? 'primary' : ['COMPLETED'].includes(row.status) ? 'success' : ['FOR CSM'].includes(row.status) ? 'warning' : 'error'} />
+                    <Chip size="small" className="px-2 elevation-1" label={row.status} color={['ACTIVE'].includes(row.status) ? 'primary' : ['COMPLETED'].includes(row.status) ? 'success' : ['FOR', 'CSM', 'RECEIVED'].includes(row.status) ? 'warning' : 'error'} />
                </div> 
             ),
             sortable: true,

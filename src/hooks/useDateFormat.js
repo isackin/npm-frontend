@@ -15,12 +15,12 @@ const useDateFormat = () => {
         }
     };
 
-    const countDays = (from, to) => {
+    const countDays = (from, to, suffix = '') => {
         const fromDate = dayjs(from);
         const toDate = dayjs(to);
         const count = toDate.diff(fromDate, 'day');
 
-        return `(${ count > 0 ? count : 1 } day${ count > 1 ? 's' : '' })`;
+        return `(${ count > 0 ? count : 1 } day${ count > 1 ? 's' : '' }${suffix})`;
     }
 
     const calculateAge = (date) => {

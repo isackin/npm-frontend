@@ -184,9 +184,9 @@ const LRBModalRequestBook = ({ id, data, modalTitle, callbackFunction }) => {
                                         label={<><span>Other Purpose <span className='text-danger'>*</span></span></>}
                                         multiline
                                         value={otherPurpose}
+                                        placeholder='Aa.'
                                         onChange={(e) => setOtherPurpose(e.target.value)}
                                         rows={3}
-                                        slotProps={{ htmlInput: { maxLength: 200 } }}
                                     />
                                 </div>
                             }

@@ -50,7 +50,11 @@ const LibraryViewMyRequest = ({ trace_number, callbackFunction }) => {
             setReservation(processedReservationData);
             callbackFunction({
                 libraryId: response.data.reservations.id,
-                canRequest: response.data.reservations.borrowed_books.find((b) => b.status === "APPROVED") 
+                mainData: {
+                    'fromDate': response.data.reservations.from_date,
+                    'toDate': response.data.reservations.to_date
+                },
+                canRequest: response.data.reservations.borrowed_books.find((b) => b.status === "RECEIVED") 
                             && dayjs(response.data.reservations.to_date).diff(dayjs(), 'day') > 0
             });
         } catch (error) {

@@ -46,8 +46,12 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
                 ...response.data.reservations,
                 borrowed_books: response.data.reservations.borrowed_books.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item)
             };
+
             setReservation(processedReservationData);
-            callbackFunction(response.data.reservations.trainee.id);
+            callbackFunction({
+                userId: response.data.reservations.trainee.id,
+                libraryId: response.data.reservations.id
+            });
         } catch (error) {
             removeToken('csrf-token');
             navigate('/access-denied');
@@ -96,7 +100,7 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
             selector: row => row.status,
             cell: (row) => (
                <div className='text-center'>
-                    <Chip size="small" className="px-2 elevation-1" label={row.status} color={['CANCELLED', 'LOST', 'REJECTED'].includes(row.status) ? 'error' : ['APPROVED'].includes(row.status) ? 'warning' : 'primary'} />
+                    <Chip size="small" className="px-2 elevation-1" label={row.status} color={['CANCELLED', 'LOST', 'REJECTED'].includes(row.status) ? 'error' : ['APPROVED', 'RECEIVED'].includes(row.status) ? 'warning' : 'primary'} />
                </div> 
             ),
             sortable: true,

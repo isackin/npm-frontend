@@ -8,6 +8,8 @@ import LibraryViewMyRequestExtension from './LibraryViewMyRequestExtension';
 const LMVR = () => {
     const { trace_number } = useParams();
     const [tabId, setTabId] = useState(0);
+
+    const [mainData, setMainData] = useState(null);
     const [libraryId, setLibraryId] = useState(null);
     const [canRequest, setCanRequest] = useState(false);
 
@@ -71,6 +73,7 @@ const LMVR = () => {
                                                 callbackFunction={(e) => {
                                                     setLibraryId(e.libraryId);
                                                     setCanRequest(e.canRequest);
+                                                    setMainData(e.mainData);
                                                 }} 
                                             />
                                         }
@@ -81,6 +84,7 @@ const LMVR = () => {
                                             (tabId === 1 && libraryId) && 
                                             <LibraryViewMyRequestExtension 
                                                 libraryId={libraryId} 
+                                                mainData={mainData}
                                                 canRequest={canRequest}
                                             />
                                         }
