@@ -11,6 +11,7 @@ import LRBModalRequestBook from './components/LRBModalRequestBook';
 import axios from 'axios';
 import BookCard from './components/BookCard';
 import TablePaginationTemplate from '../../../../components/TablePaginationTemplate';
+import LRBModalBookPolicies from './components/LRBModalBookPolicies';
 
 const LibraryOtherUserRequestBook = () => {
     const { getToken, removeToken } = useGetToken();
@@ -81,8 +82,6 @@ const LibraryOtherUserRequestBook = () => {
     useEffect(() => {
         if(userData) {
             GetUserAvailableBook(userData?.id, true);
-        } else {
-            refreshUser();
         }
 
         return () => {};
@@ -102,11 +101,11 @@ const LibraryOtherUserRequestBook = () => {
                 }
             });
 
-            const processedData = response.data.books.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
+            const processedData = response.data.books.map((item, index) => item.id ? { ...item, 'index': index } : item);
+            console.log(processedData);
+            
             setBooks(processedData);
             setFilteredBooks(processedData);
-
-            console.log("processedData: ..... ", processedData);
         } catch (error) {
             if(error.response.status === 500) {
                 removeToken('csrf-token');
@@ -132,6 +131,8 @@ const LibraryOtherUserRequestBook = () => {
                     'address' : '/welcome/admin/library/request-book'
                 }
             ]} />
+
+            <LRBModalBookPolicies id={0} callbackFunction={() => {}} />
 
             <section className="content">
                 <div className="container-fluid">

@@ -31,9 +31,11 @@ const ADormitories = () => {
     }, []);
     
     useEffect(() => {
-        const channelName = "initialize-dormitory-updates"; 
-        echoInstance.private(channelName).listen('BEDormitory', (_) => isModalOpen === "NO" && GetDormitories(false));
-        return () => echoInstance.leave(channelName);
+        if(echoInstance) {
+            const channelName = "initialize-dormitory-updates"; 
+            echoInstance.private(channelName).listen('BEDormitory', (_) => isModalOpen === "NO" && GetDormitories(false));
+            return () => echoInstance.leave(channelName);
+        }
     }, [echoInstance, isModalOpen]);
 
     const GetDormitories = async (isInitialLoad) => {

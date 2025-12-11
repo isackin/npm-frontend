@@ -17,7 +17,7 @@ const BookCard = ({ selectedBook, book, processType, callbackFunction, modalCall
 
     return (
         <>
-            <div className={`card bookCard tableRow ${selectedBook.some((b) => b.id === bookDetails?.id) && processType === "CHOOSE" && 'selectedBook'}`} style={{ animationDelay: `0.${book.index}s` }}>
+            <div className={`card bookCard tableRow ${selectedBook.some((b) => b.id === bookDetails?.id) && processType === "CHOOSE" && 'selectedBook'}`} style={{ animationDelay: `${book.index * 100}ms` }}>
                 { (!["AVAILABLE", "RECOMMENDED"].includes(bookDetails?.availabilityStatus) && processType === "CHOOSE") && <div className='bookInvalidCover text-center rounded'>
                     { bookDetails?.availabilityStatus }
                 </div> }
@@ -76,8 +76,7 @@ const BookCard = ({ selectedBook, book, processType, callbackFunction, modalCall
                                             }
                                         </>
                                     }
-                                </div>
-                                
+                                </div>                 
                             </div>
                         </div>
 

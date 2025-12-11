@@ -31,9 +31,11 @@ const AViewBookCopy = ({ book_id }) => {
     }, []);
     
     useEffect(() => {
-        const channelName = "initialize-library-updates"; 
-        echoInstance.private(channelName).listen('BELibrary', (_) => isModalOpen === "NO" && GetBookCopy(false));
-        return () => echoInstance.leave(channelName);
+        if(echoInstance) {
+            const channelName = "initialize-library-updates"; 
+            echoInstance.private(channelName).listen('BELibrary', (_) => isModalOpen === "NO" && GetBookCopy(false));
+            return () => echoInstance.leave(channelName);
+        }
     }, [echoInstance, isModalOpen]);
 
     const GetBookCopy = async (isInitialLoad) => {

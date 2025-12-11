@@ -62,10 +62,6 @@ const ACreateOrUpdateBook = ({ data, id, httpMethod, callbackFunction }) => {
     }, [data]);
 
     useEffect(() => {
-        console.log("selectedRow: ", selectedRow);  
-    }, [selectedRow]);
-
-    useEffect(() => {
         if($('.result') && window.initializeCropper) {
             window.initializeCropper();
         }

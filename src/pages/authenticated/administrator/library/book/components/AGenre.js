@@ -32,9 +32,11 @@ const AGenre = () => {
     }, []);
 
     useEffect(() => {
-        const channelName = "initialize-library-updates"; 
-        echoInstance.private(channelName).listen('BELibrary', (_) => isModalOpen === "NO" && GetGenres(false));
-        return () => echoInstance.leave(channelName);
+        if(echoInstance) {
+            const channelName = "initialize-library-updates"; 
+            echoInstance.private(channelName).listen('BELibrary', (_) => isModalOpen === "NO" && GetGenres(false));
+            return () => echoInstance.leave(channelName);
+        }
     }, [echoInstance, isModalOpen]);
 
     const GetGenres = async (isInitialLoad) => {

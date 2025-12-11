@@ -9,9 +9,17 @@ window.Pusher = Pusher;
 const useEchoBroadcast = () => {
     const { url } = useSystemURLCon();
     const { getToken } = useGetToken();
+    const pusherStatus = process.env.REACT_APP_ENABLE_PUSHER;
 
     const echoInstance = useMemo(() => {
         const token = getToken('csrf-token');
+
+        const isEnabled = pusherStatus && pusherStatus.toLowerCase() !== 'false';
+
+        if (!isEnabled) {
+            console.log("Pusher/Echo is disabled by config (REACT_APP_ENABLE_PUSHER=false).");
+            return false;
+        }
 
         return new Echo({
             broadcaster: 'pusher',

@@ -32,9 +32,11 @@ const ABooks = () => {
     }, []);
 
     useEffect(() => {
-        const channelName = "initialize-library-updates"; 
-        echoInstance.private(channelName).listen('BELibrary', (_) => isModalOpen === "NO" && GetBooks(false));
-        return () => echoInstance.leave(channelName);
+        if(echoInstance) {
+            const channelName = "initialize-library-updates"; 
+            echoInstance.private(channelName).listen('BELibrary', (_) => isModalOpen === "NO" && GetBooks(false));
+            return () => echoInstance.leave(channelName);
+        }
     }, [echoInstance, isModalOpen]);
 
     const GetBooks = async (isInitialLoad) => {
@@ -51,6 +53,8 @@ const ABooks = () => {
             const processedData = response.data.books.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
             setBooks(processedData);
         } catch (error) {
+            console.log(error);
+            
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');

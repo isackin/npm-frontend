@@ -28,18 +28,16 @@ const LMRContent = ({ type }) => {
     const [rowsPerPage, setRowsPerPage] = useState(12);
 
     useEffect(() => {
-        if(userData) {
-            GetBookReservations(true);
-            return () => {};
-        } else {
-            refreshUser();
-        }
-    }, [userData, type]);
+        GetBookReservations(true);
+        return () => {};
+    }, [type]);
 
     useEffect(() => {
-        const channelName = "initialize-library-updates"; 
-        echoInstance.private(channelName).listen('BELibrary', (_) => GetBookReservations(false));
-        return () => echoInstance.leave(channelName);
+        if(echoInstance) {
+            const channelName = "initialize-library-updates"; 
+            echoInstance.private(channelName).listen('BELibrary', (_) => GetBookReservations(false));
+            return () => echoInstance.leave(channelName);
+        }
     }, [echoInstance]);
 
     const GetBookReservations = async (isInitialLoad) => {

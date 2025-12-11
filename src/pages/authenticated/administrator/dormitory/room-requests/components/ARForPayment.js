@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import useGetToken from '../../../../../../hooks/useGetToken';
 import { useNavigate } from 'react-router-dom';
 import useSystemURLCon from '../../../../../../hooks/useSystemURLCon';
@@ -24,20 +24,7 @@ const ARForPayment = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const { echoInstance } = useEchoBroadcast();
 
-    useEffect(() => {
-        GetRoomRequests(true);
-        return () => {};
-    }, []);
-
-    useEffect(() => {
-        if(!isModalOpen) {
-            const channelName = "initialize-dormitory-updates"; 
-            echoInstance.private(channelName).listen('BEDormitory', (_) => GetRoomRequests(false));
-            return () => echoInstance.leave(channelName);
-        }
-    }, [isModalOpen]);
-
-    const GetRoomRequests = async (isInitialLoad) => {
+    const GetRoomRequests = useCallback(async (isInitialLoad) => { 
         try {
             setIsFetching(isInitialLoad);
 
@@ -54,14 +41,34 @@ const ARForPayment = () => {
                 setRoomRequest(response.data.room_requests);
             }
         } catch (error) {
-            if(error.response.status === 500) {
+            if(error.response?.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');
             }
         } finally {
             setIsFetching(false);
         }
-    }
+    }, [url, getToken, removeToken, navigate]);
+
+    useEffect(() => {
+        GetRoomRequests(true);
+    }, [GetRoomRequests]);
+
+    useEffect(() => {
+        if(echoInstance) {
+            const channelName = "initialize-dormitory-updates"; 
+            
+            const eventHandler = (_) => {
+                if (isModalOpen === "NO") {
+                    GetRoomRequests(false);
+                }
+            };
+            
+            const channel = echoInstance.private(channelName);
+            channel.listen('BEDormitory', eventHandler);
+            return () => channel.stopListening('BEDormitory', eventHandler); 
+        }
+    }, [isModalOpen, echoInstance, GetRoomRequests]);
 
     const tableColumns = [
         {

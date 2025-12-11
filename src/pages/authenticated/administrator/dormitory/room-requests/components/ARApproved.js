@@ -30,12 +30,12 @@ const ARApproved = () => {
     }, []);
 
     useEffect(() => {
-        if(!isModalOpen) {
+        if(echoInstance) {
             const channelName = "initialize-dormitory-updates"; 
-            echoInstance.private(channelName).listen('BEDormitory', (_) => GetRoomRequests(false));
+            echoInstance.private(channelName).listen('BEDormitory', (_) => isModalOpen === "NO" && GetRoomRequests(false));
             return () => echoInstance.leave(channelName);
         }
-    }, [isModalOpen]);
+    }, [echoInstance, isModalOpen]);
 
     const GetRoomRequests = async (isInitialLoad) => {
         try {
