@@ -28,10 +28,13 @@ const LibraryViewEbook = () => {
             }, {
                 headers: {
                     Authorization: `Bearer ${token}`
-                }
+                },
+                responseType: 'arraybuffer'
             });
 
             if(response.status === 200) {
+                console.log(response.data);
+
                 const blob = new Blob([response.data], { type: 'application/pdf' });
                 const objectURL = URL.createObjectURL(blob);
                 setPdfData(objectURL); 
@@ -61,7 +64,7 @@ const LibraryViewEbook = () => {
                 <div className="container-fluid">
                     <div className="row d-flex align-items-center justify-content-center">
                         <div className="col-xl-7 m-3">
-                            <div className="card rounded elevation-2">
+                            <div className="card rounded elevation-0 bg-transparent">
                                 <div className="card-body p-0">
                                     {
                                         isFetching

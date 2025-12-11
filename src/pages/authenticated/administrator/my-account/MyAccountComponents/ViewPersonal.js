@@ -4,14 +4,13 @@ import SkeletonLoader from "../../../components/SkeletonLoader/SkeletonLoader";
 import TraineeInfo from "../../components/TraineeInfo";
 
 const ViewPersonal = () => {
-    const { userData, refreshUser } = useGetCurrentUser();
+    const { userData } = useGetCurrentUser();
     const [isFetchingPersonal, setIsFetchingPersonal] = useState(true);
 
     useEffect(() => {
-        refreshUser();   
         if(userData) setIsFetchingPersonal(false);
         return () => {};
-    }, [userData, isFetchingPersonal]);
+    }, [userData]);
 
     return (
         <>

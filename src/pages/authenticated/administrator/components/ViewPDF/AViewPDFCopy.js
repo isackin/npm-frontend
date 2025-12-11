@@ -49,13 +49,16 @@ const AViewPDFCopy = ({ url }) => {
                         <div className="A0001_20020711">
                             {
                                 Array.from(Array(numPages), (_, index) => (
-                                    <Page 
-                                        renderTextLayer={false} 
-                                        key={`page_${index + 1}`} 
-                                        pageNumber={index + 1} 
-                                        renderAnnotationLayer={false}
-                                        style={{ marginBottom: '-100px' }}
-                                    />
+                                    <div className="card bg-white">
+                                        <div className="card-body p-0">
+                                            <Page 
+                                                renderTextLayer={false} 
+                                                key={`page_${index + 1}`} 
+                                                pageNumber={index + 1} 
+                                                renderAnnotationLayer={false}
+                                            />
+                                        </div>
+                                    </div>
                                 ))
                             }
                         </div>

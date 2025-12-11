@@ -123,11 +123,11 @@ const Menu = ({ setTheme, callbackFunction }) => {
         }
     }
 
-    useEffect(() => {
-        const channelName = "initialize-account-updates"; 
-        echoInstance.private(channelName).listen('BEAccount', (_) => refreshUser());
-        return () => echoInstance.leave(channelName);
-    }, []);
+    // useEffect(() => {
+    //     const channelName = "initialize-account-updates"; 
+    //     echoInstance.private(channelName).listen('BEAccount', (_) => refreshUser());
+    //     return () => echoInstance.leave(channelName);
+    // }, []);
 
     return (
         <div>

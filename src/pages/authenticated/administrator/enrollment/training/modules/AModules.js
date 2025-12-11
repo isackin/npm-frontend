@@ -48,7 +48,6 @@ const AModules = () => {
             });
 
             const processedData = response.data.modules.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
-            console.log(response.data.modules);
             setModules(processedData);
         } catch(error) {
             if(error.response.status === 500) {
