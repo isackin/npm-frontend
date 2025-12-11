@@ -46,6 +46,11 @@ const ALR = () => {
                                         icon: "done",
                                         label: "completed",
                                         index: 3
+                                    },
+                                    {
+                                        icon: "more_time",
+                                        label: "extending",
+                                        index: 4
                                     }
                                 ]}
                                 callbackFunction={(e) => setTabId(e)}
@@ -67,6 +72,10 @@ const ALR = () => {
 
                                     <div role="tabpanel" hidden={tabId !== 3} id={`simple-tabpanel-3`} aria-labelledby={`simple-tab-3`}>
                                         { tabId === 3 && <ABookRequests type="COMPLETED" /> }
+                                    </div>
+
+                                    <div role="tabpanel" hidden={tabId !== 4} id={`simple-tabpanel-4`} aria-labelledby={`simple-tab-4`}>
+                                        { tabId === 4 && <ABookRequests type="EXTENDING" /> }
                                     </div>
                                 </div>
                             </div>

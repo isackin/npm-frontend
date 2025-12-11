@@ -26,10 +26,12 @@ const ViewActivities = () => {
     }, []);
 
     useEffect(() => {
-        const channelName = "initialize-audit-trail-updates"; 
-        echoInstance.private(channelName).listen('BEAuditTrail', (_) => GetActivities(false));
-        return () => echoInstance.leave(channelName);
-    }, []);
+        if(echoInstance) {
+            const channelName = "initialize-audit-trail-updates"; 
+            echoInstance.private(channelName).listen('BEAuditTrail', (_) => GetActivities(false));
+            return () => echoInstance.leave(channelName);
+        }
+    }, [echoInstance]);
 
     const tableColumns = [
         {

@@ -1,6 +1,7 @@
 .bookCard:hover {   
     cursor: pointer;
     transform: scale(1.02) !important;
+    user-select: none;
 }
 
 .bookInvalidCover {

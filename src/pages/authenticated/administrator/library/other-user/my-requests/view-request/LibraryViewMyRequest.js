@@ -11,8 +11,9 @@ import useShowSubmitLoader from '../../../../../../../hooks/useShowSubmitLoader'
 import useShowToaster from '../../../../../../../hooks/useShowToaster';
 import AModalSubmitCSM from '../../../../components/AModalSubmitCSM';
 import AModalViewCSM from '../../../../components/AModalViewCSM';
+import dayjs from 'dayjs';
 
-const LibraryViewMyRequest = ({ trace_number }) => {
+const LibraryViewMyRequest = ({ trace_number, callbackFunction }) => {
     const [reservation, setReservation] = useState([]);
     const [isFetching, setIsFetching] = useState(true);
     const { getToken, removeToken } = useGetToken();
@@ -45,7 +46,13 @@ const LibraryViewMyRequest = ({ trace_number }) => {
                 ...response.data.reservations,
                 borrowed_books: response.data.reservations.borrowed_books.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item)
             };
+
             setReservation(processedReservationData);
+            callbackFunction({
+                libraryId: response.data.reservations.id,
+                canRequest: response.data.reservations.borrowed_books.find((b) => b.status === "APPROVED") 
+                            && dayjs(response.data.reservations.to_date).diff(dayjs(), 'day') > 0
+            });
         } catch (error) {
             removeToken('csrf-token');
             navigate('/access-denied');
@@ -135,7 +142,7 @@ const LibraryViewMyRequest = ({ trace_number }) => {
                 />
             }
 
-            <div className="card border-0 shadow-none m-0 bg-transparent">
+            <div className="card border-0 shadow-none m-0 bg-white">
                 <div className="card-body">
                     {
                         isFetching
@@ -222,6 +229,7 @@ const LibraryViewMyRequest = ({ trace_number }) => {
                                                     }}
                                                     modalCallbackFunction={() => {}}
                                                     traceNumber={trace_number}
+                                                    index={index}
                                                 />
                                             </div>
                                         ))

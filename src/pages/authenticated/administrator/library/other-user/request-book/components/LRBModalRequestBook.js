@@ -203,7 +203,8 @@ const LRBModalRequestBook = ({ id, data, modalTitle, callbackFunction }) => {
                                             book={book}
                                             processType={'VIEW'}
                                             callbackFunction={(e) => {}}
-                                            modalCallbackFunction={() => null}                                      
+                                            modalCallbackFunction={() => null}  
+                                            index={index}                                    
                                         />
                                     </div>
                                 )) 

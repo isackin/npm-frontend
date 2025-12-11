@@ -13,11 +13,11 @@ const BookCard = ({ selectedBook, book, processType, callbackFunction, modalCall
 
     useEffect(() => {
         setBookDetails(['CHOOSE', 'VIEW'].includes(processType)  ? book : book.books);
-    }, [book]);
+    }, [book, selectedBook]);
 
     return (
         <>
-            <div className={`card bookCard tableRow ${selectedBook.some((b) => b.id === bookDetails?.id) && processType === "CHOOSE" && 'selectedBook'}`} style={{ animationDelay: `${book.index * 100}ms` }}>
+            <div className={`card bookCard tableRow ${selectedBook.some((b) => b.id === bookDetails?.id) && processType === "CHOOSE" && 'selectedBook'}`} style={{ animationDelay: `${props.index * 100}ms` }}>
                 { (!["AVAILABLE", "RECOMMENDED"].includes(bookDetails?.availabilityStatus) && processType === "CHOOSE") && <div className='bookInvalidCover text-center rounded'>
                     { bookDetails?.availabilityStatus }
                 </div> }

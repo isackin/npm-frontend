@@ -5,7 +5,7 @@ import useGetToken from '../../../../../../hooks/useGetToken';
 import useSystemURLCon from '../../../../../../hooks/useSystemURLCon';
 import { useNavigate } from 'react-router-dom';
 import SkeletonLoader from '../../../../components/SkeletonLoader/SkeletonLoader';
-import { FormControl, InputLabel, OutlinedInput } from '@mui/material';
+import { FormControl, InputLabel, OutlinedInput, Tooltip } from '@mui/material';
 import NoDataFound from '../../../../components/NoDataFound';
 import LRBModalRequestBook from './components/LRBModalRequestBook';
 import axios from 'axios';
@@ -87,6 +87,31 @@ const LibraryOtherUserRequestBook = () => {
         return () => {};
     }, [userData]);
 
+    useEffect(() => {
+        const handleKeyDown = (event) => {
+            const isCtrlOrCmd = event.ctrlKey || event.metaKey;
+            const isAKey = event.key === 'a' || event.key === 'A';
+            const isRKey = event.key === 'r' || event.key === 'R';
+
+            if (isCtrlOrCmd) {
+                event.preventDefault();
+                
+                (isAKey || isRKey) && handleReset();
+
+                if(isAKey) {
+                    filteredBooks.forEach((book, _) => {
+                        if(['AVAILABLE', 'RECOMMENDED'].includes(book.availabilityStatus)) {
+                            setSelectedBook(prev => [...prev, book]);
+                        }
+                    });
+                }
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [filteredBooks]);
+
     const GetUserAvailableBook = async (borrowerId, isInitialLoad) => {
         try {
             setIsFetchingBooks(isInitialLoad);
@@ -101,11 +126,8 @@ const LibraryOtherUserRequestBook = () => {
                 }
             });
 
-            const processedData = response.data.books.map((item, index) => item.id ? { ...item, 'index': index } : item);
-            console.log(processedData);
-            
-            setBooks(processedData);
-            setFilteredBooks(processedData);
+            setBooks(response.data.books);
+            setFilteredBooks(response.data.books);
         } catch (error) {
             if(error.response.status === 500) {
                 removeToken('csrf-token');
@@ -156,9 +178,11 @@ const LibraryOtherUserRequestBook = () => {
                                                     <i className="fas fa-paper-plane mr-1"></i> Request Selected
                                                 </button>
 
-                                                <button onClick={() => handleReset()} className='btn btn-sm btn-default ml-1'>
-                                                    <i className="fas fa-history text-danger mr-1"></i> Reset Selection
-                                                </button>
+                                                <Tooltip title="CTRL + R">
+                                                    <button onClick={() => handleReset()} className='btn btn-sm btn-default ml-1'>
+                                                        <i className="fas fa-history text-danger mr-1"></i> Reset Selection
+                                                    </button>
+                                                </Tooltip>
                                             </span>
                                         </div>
 
@@ -215,7 +239,8 @@ const LibraryOtherUserRequestBook = () => {
                                                                             GetUserAvailableBook(userData?.id, false);
                                                                             setModalData(null);
                                                                             setModalIndex(null);
-                                                                        }}                                      
+                                                                        }}          
+                                                                        index={index}                            
                                                                     />
                                                                 </div>
                                                             ))

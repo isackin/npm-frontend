@@ -124,8 +124,12 @@ const AModalUpdateBookRequest = ({ data, id, modalTitle, callbackFunction }) => 
                                     [
                                         <MenuItem disabled={ status === "RECEIVED" } value="RECEIVED">RECEIVED</MenuItem>,
                                         <MenuItem disabled={ status === "RETURNED" } value="RETURNED">RETURNED</MenuItem>,
-                                        <MenuItem disabled={ status === "DAMAGED" } value="DAMAGED">RETURNED DAMAGE</MenuItem>,
-                                        <MenuItem disabled={ status === "LOST" } value="LOST">LOST</MenuItem>
+                                        
+                                        !data.books.pdf_copy && [
+                                            <MenuItem disabled={ status === "RETURNED" } value="RETURNED">RETURNED</MenuItem>,
+                                            <MenuItem disabled={ status === "DAMAGED" } value="DAMAGED">RETURNED DAMAGE</MenuItem>,
+                                            <MenuItem disabled={ status === "LOST" } value="LOST">LOST</MenuItem>
+                                        ]
                                     ]
                                 }
                             </Select>

@@ -42,8 +42,6 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
                 }
             });
             
-            console.log("response.data.reservations: .... ", response.data.reservations);
-
             const processedReservationData = {
                 ...response.data.reservations,
                 borrowed_books: response.data.reservations.borrowed_books.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item)
@@ -51,8 +49,6 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
             setReservation(processedReservationData);
             callbackFunction(response.data.reservations.trainee.id);
         } catch (error) {
-            return console.log(error);
-            
             removeToken('csrf-token');
             navigate('/access-denied');
         } finally {
@@ -66,9 +62,11 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
     }, []);
 
     useEffect(() => {
-        const channelName = "initialize-library-updates"; 
-        echoInstance.private(channelName).listen('BELibrary', (_) => isModalOpen === "NO" && GetRequestInfo(false));
-        return () => echoInstance.leave(channelName);
+        if(echoInstance) {
+            const channelName = "initialize-library-updates"; 
+            echoInstance.private(channelName).listen('BELibrary', (_) => isModalOpen === "NO" && GetRequestInfo(false));
+            return () => echoInstance.leave(channelName);
+        }
     }, [echoInstance, isModalOpen]);
 
     const tableColumns = [
