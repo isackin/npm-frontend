@@ -75,17 +75,12 @@ const ModalSponsor = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
             }
         } finally {
             setShowLoader(false);
-            setName('');
-            setShortName('');
             $(`#sponsor_${id}`).modal('hide');
         }
     }
 
     const handleClose = () => {
         callbackFunction(false);
-        setName('');
-        setShortName('');
-        setStatus('');
         $(`#sponsor_${id}`).modal('hide');
     }
 
@@ -98,17 +93,12 @@ const ModalSponsor = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
                 id={`sponsor_${id}`}
                 header={
                     <span className="modal-title">
-                        <div style={{ lineHeight: '20px' }} className='text-left'>
-                            <strong>{ modalTitle }</strong>
-                            { id > 0 && 
-                                <><br />ID#: { id }</> 
-                            }
-                        </div>
+                        <strong>{ modalTitle }</strong>
                     </span>
                 }
-                bodyClassName={'px-4 pt-2'}
+                bodyClassName={'px-4 pt-1 pb-2'}
                 body={
-                    <form method="POST" onSubmit={ProcessModalFunc}>
+                    <>
                         <FormControl fullWidth margin='dense' variant="outlined">
                             <InputLabel htmlFor="name">Name <span className='text-danger'>*</span></InputLabel>
                             <OutlinedInput
@@ -150,17 +140,18 @@ const ModalSponsor = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
                                 </FormControl>
                             </>
                         }
+                    </>
+                }
+                footer={
+                    <>
+                        <button type='button' className='btn btn-default elevation-1 mr-1' onClick={() => handleClose()}>
+                            <i className='fas fa-times text-danger mr-2'></i> Close
+                        </button>
 
-                        <div className='text-right mt-3'>
-                            <button type='button' className='btn btn-default elevation-1 mr-1' onClick={() => handleClose()}>
-                                <i className='fas fa-times text-danger mr-2'></i> Close
-                            </button>
-
-                            <button type="submit" disabled={!name || !shortName} className={`btn btn-${ httpMethod === 'POST' ? 'primary' : 'warning' } elevation-1`}>
-                                <i className='fas fa-save mr-2'></i> { httpMethod === 'POST' ? 'Submit' : 'Save Changes' }
-                            </button>
-                        </div>
-                    </form>
+                        <button type="button" onClick={() => ProcessModalFunc()} disabled={!name || !shortName} className={`btn btn-${ httpMethod === 'POST' ? 'primary' : 'warning' } elevation-1`}>
+                            <i className='fas fa-save mr-2'></i> { httpMethod === 'POST' ? 'Submit' : 'Save Changes' }
+                        </button>
+                    </>
                 }
             />
         </>

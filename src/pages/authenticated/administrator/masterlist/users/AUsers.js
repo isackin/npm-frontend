@@ -179,7 +179,7 @@ const AUsers = () => {
                             data={modalData} 
                             httpMethod={modalData ? 'UPDATE' : "POST"}
                             id={modalOpenId}
-                            modalTitle="Create New User"
+                            modalTitle={`${modalData ? 'Update' : "Create"} User`}
                             callbackFunction={() => {
                                 setIsModalOpen('NO');
                                 GetUsers(false);
