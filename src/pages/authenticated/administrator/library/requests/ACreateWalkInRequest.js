@@ -18,6 +18,7 @@ import ProfilePictureWithOnLoad from "../../components/ProfilePictureWithOnLoad"
 import useShowSubmitLoader from "../../../../../hooks/useShowSubmitLoader";
 import useShowToaster from "../../../../../hooks/useShowToaster";
 import PageName from "../../../components/PageName";
+import QRScannerTemplate from "../../../components/QRScannerTemplate/QRScannerTemplate";
 
 const ACreateWalkInRequest = ({ callbackFunction }) => {
     const { getToken, removeToken } = useGetToken();
@@ -36,6 +37,11 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
     const { SubmitLoadingAnim, setShowLoader, setProgress, setMethod } = useShowSubmitLoader();
     const { setOpenToast, Toast, setToastMessage, setToastStatus, setToastId, toastStatus } = useShowToaster();
     const navigate = useNavigate();
+
+    const [modalOpenId, setModalOpenId] = useState(0);
+    const [modalIndex, setModalIndex] = useState(null);
+    const [isModalOpen, setIsModalOpen] = useState('NO');
+    const [modalData, setModalData] = useState(null);
 
     useEffect(() => {
         GetUsers(true);
@@ -258,6 +264,24 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                 <div className="container-fluid">
                     <div className="row fade-up">
                         <div className="col-xl-12">
+                            {
+                                modalIndex === 0 &&
+                                <QRScannerTemplate 
+                                    id={modalOpenId}
+                                    callbackFunction={(e) => {
+                                        if(e) {
+                                            setBorrower(e);
+                                            setSelectedRow([]);
+                                            GetUserAvailableBook(e);
+                                        }
+
+                                        setIsModalOpen('NO');
+                                        setModalData(null);
+                                        setModalIndex(null);
+                                    }}
+                                />
+                            }
+
                             <div className="card border-0 shadow-0 elevation-0 rounded-0 bg-white">
                                 <div className="card-body">
                                     {
@@ -270,7 +294,8 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                                             <Autocomplete
                                                                 disablePortal
                                                                 options={borrowers}
-                                                                getOptionLabel={(option) => `#${option.id}` + ' - ' + option.fname + ' ' + (option.mname ?? '') + ' ' + (option.lname ?? '') + ' ' + (option.suffix ?? '')}
+                                                                value={borrower && borrowers.find((m) => Number(m.id) === Number(borrower))}
+                                                                getOptionLabel={(option) => borrower ? `#${option.id}` + ' - ' + option.fname + ' ' + (option.mname ?? '') + ' ' + (option.lname ?? '') + ' ' + (option.suffix ?? '') : ''}
                                                                 onChange={(e, value) => {
                                                                     setBorrower(value ? value.id : '');
                                                                     if(value && value.id) {
@@ -305,7 +330,12 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                                                                     { params.InputProps.endAdornment }
 
                                                                                     <Tooltip title="Find in QR">
-                                                                                        <IconButton onClick={() => {}}>
+                                                                                        <IconButton data-toggle="modal" data-target={`#qr_code_scanner_0`} onClick={() => {
+                                                                                            setIsModalOpen('YES');
+                                                                                            setModalOpenId(0);
+                                                                                            setModalIndex(0);
+                                                                                            setModalData(null);
+                                                                                        }}>
                                                                                             <span className="material-icons-outlined">qr_code</span>
                                                                                         </IconButton>
                                                                                     </Tooltip>

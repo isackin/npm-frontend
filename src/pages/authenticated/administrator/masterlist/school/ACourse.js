@@ -32,9 +32,11 @@ const ACourse = () => {
     }, []);
 
     useEffect(() => {
-        const channelName = "initialize-masterlist-updates"; 
-        echoInstance.private(channelName).listen('BEMasterlist', (_) => isModalOpen === "NO" && GetCourses(false));
-        return () => echoInstance.leave(channelName);
+        if(echoInstance) {
+            const channelName = "initialize-masterlist-updates"; 
+            echoInstance.private(channelName).listen('BEMasterlist', (_) => isModalOpen === "NO" && GetCourses(false));
+            return () => echoInstance.leave(channelName);
+        }
     }, [echoInstance, isModalOpen]);
 
     const GetCourses = async (isInitialLoad) => {
@@ -166,7 +168,7 @@ const ACourse = () => {
                             data={modalData} 
                             httpMethod={modalData ? 'UPDATE' : "POST"}
                             id={modalOpenId}
-                            modalTitle="Create New Course"
+                            modalTitle={`${modalData ? 'Update' : "Create"} Course`}
                             callbackFunction={() => {
                                 setIsModalOpen('NO');
                                 GetCourses(false);

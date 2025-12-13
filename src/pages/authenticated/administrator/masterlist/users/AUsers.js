@@ -33,9 +33,11 @@ const AUsers = () => {
     }, []);
 
     useEffect(() => {
-        const channelName = "initialize-masterlist-updates"; 
-        echoInstance.private(channelName).listen('BEMasterlist', (_) => isModalOpen === "NO" && GetUsers(false));
-        return () => echoInstance.leave(channelName);
+        if(echoInstance) {
+            const channelName = "initialize-masterlist-updates"; 
+            echoInstance.private(channelName).listen('BEMasterlist', (_) => isModalOpen === "NO" && GetUsers(false));
+            return () => echoInstance.leave(channelName);
+        }
     }, [echoInstance, isModalOpen]);
 
     const GetUsers = async (isInitialLoad) => {

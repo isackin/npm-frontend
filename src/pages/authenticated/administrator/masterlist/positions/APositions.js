@@ -32,9 +32,11 @@ const APositions = () => {
     }, []);
 
     useEffect(() => {
-        const channelName = "initialize-masterlist-updates"; 
-        echoInstance.private(channelName).listen('BEMasterlist', (_) => isModalOpen === "NO" && GetPositions(false));
-        return () => echoInstance.leave(channelName);
+        if(echoInstance) {
+            const channelName = "initialize-masterlist-updates"; 
+            echoInstance.private(channelName).listen('BEMasterlist', (_) => isModalOpen === "NO" && GetPositions(false));
+            return () => echoInstance.leave(channelName);
+        }
     }, [echoInstance, isModalOpen]);
 
     const GetPositions = async (isInitialLoad) => {
@@ -168,7 +170,7 @@ const APositions = () => {
                             data={modalData} 
                             httpMethod={modalData ? 'UPDATE' : "POST"}
                             id={modalOpenId}
-                            modalTitle="Create New Position"
+                            modalTitle={`${modalData ? 'Update' : "Create"} Position`}
                             callbackFunction={() => {
                                 setIsModalOpen('YES');
                                 GetPositions(false);

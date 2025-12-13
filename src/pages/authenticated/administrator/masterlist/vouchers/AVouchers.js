@@ -32,9 +32,11 @@ const AVouchers = () => {
     }, []);
 
     useEffect(() => {
-        const channelName = "initialize-masterlist-updates"; 
-        echoInstance.private(channelName).listen('BEMasterlist', (_) => isModalOpen === "NO" && GetVouchers(false));
-        return () => echoInstance.leave(channelName);
+        if(echoInstance) {
+            const channelName = "initialize-masterlist-updates"; 
+            echoInstance.private(channelName).listen('BEMasterlist', (_) => isModalOpen === "NO" && GetVouchers(false));
+            return () => echoInstance.leave(channelName);
+        }
     }, [echoInstance, isModalOpen]);
 
     const GetVouchers = async (isInitialLoad) => {
@@ -168,7 +170,7 @@ const AVouchers = () => {
                             data={modalData} 
                             httpMethod={modalData ? 'UPDATE' : "POST"}
                             id={modalOpenId}
-                            modalTitle="Create New Voucher"
+                            modalTitle={`${modalData ? 'Update' : "Create"} Voucher`}
                             callbackFunction={() => {
                                 setIsModalOpen('NO');
                                 GetVouchers(false);

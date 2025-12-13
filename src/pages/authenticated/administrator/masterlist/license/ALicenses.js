@@ -31,9 +31,11 @@ const ALicenses = () => {
     }, []);
 
     useEffect(() => {
-        const channelName = "initialize-masterlist-updates"; 
-        echoInstance.private(channelName).listen('BEMasterlist', (_) => isModalOpen === "NO" && GetLicenses(false));
-        return () => echoInstance.leave(channelName);
+        if(echoInstance) {
+            const channelName = "initialize-masterlist-updates"; 
+            echoInstance.private(channelName).listen('BEMasterlist', (_) => isModalOpen === "NO" && GetLicenses(false));
+            return () => echoInstance.leave(channelName);
+        }
     }, [echoInstance, isModalOpen]);
 
     const GetLicenses = async (isInitialLoad) => {
@@ -157,7 +159,7 @@ const ALicenses = () => {
                             data={modalData} 
                             httpMethod={modalData ? 'UPDATE' : "POST"}
                             id={modalOpenId}
-                            modalTitle="Create New License"
+                            modalTitle={`${modalData ? 'Update' : "Create"} License`}
                             callbackFunction={() => {
                                 setIsModalOpen('YES');
                                 GetLicenses(false);

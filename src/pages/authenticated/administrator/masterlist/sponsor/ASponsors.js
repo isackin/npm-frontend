@@ -32,9 +32,11 @@ const ASponsors = () => {
     }, []);
 
     useEffect(() => {
-        const channelName = "initialize-masterlist-updates"; 
-        echoInstance.private(channelName).listen('BEMasterlist', (_) => isModalOpen === "NO" && GetSponsors(false));
-        return () => echoInstance.leave(channelName);
+        if(echoInstance) {
+            const channelName = "initialize-masterlist-updates"; 
+            echoInstance.private(channelName).listen('BEMasterlist', (_) => isModalOpen === "NO" && GetSponsors(false));
+            return () => echoInstance.leave(channelName);
+        }
     }, [echoInstance, isModalOpen]);
 
     const GetSponsors = async (isInitialLoad) => {
@@ -168,7 +170,7 @@ const ASponsors = () => {
                             data={modalData} 
                             httpMethod={modalData ? 'UPDATE' : "POST"}
                             id={modalOpenId}
-                            modalTitle="Create New Sponsor"
+                            modalTitle={`${modalData ? 'Update' : "Create"} Sponsor`}
                             callbackFunction={() => {
                                 setIsModalOpen('NO');
                                 GetSponsors(false);

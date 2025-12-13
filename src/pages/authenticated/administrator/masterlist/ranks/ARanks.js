@@ -31,9 +31,11 @@ const ARanks = () => {
     }, []);
 
     useEffect(() => {
-        const channelName = "initialize-masterlist-updates"; 
-        echoInstance.private(channelName).listen('BEMasterlist', (_) => isModalOpen === "NO" && GetRanks(false));
-        return () => echoInstance.leave(channelName);
+        if(echoInstance) {
+            const channelName = "initialize-masterlist-updates"; 
+            echoInstance.private(channelName).listen('BEMasterlist', (_) => isModalOpen === "NO" && GetRanks(false));
+            return () => echoInstance.leave(channelName);
+        }
     }, [echoInstance, isModalOpen]);
 
     const GetRanks = async (isInitialLoad) => {
@@ -162,7 +164,7 @@ const ARanks = () => {
                             data={modalData} 
                             httpMethod={modalData ? 'UPDATE' : "POST"}
                             id={modalOpenId}
-                            modalTitle="Create New Rank"
+                            modalTitle={`${modalData ? 'Update' : "Create"} Rank`}
                             callbackFunction={() => {
                                 setIsModalOpen('NO');
                                 GetRanks(false);

@@ -18,8 +18,8 @@ import ReactPasswordChecklist from 'react-password-checklist';
 const ACreateOrUpdateUserForm = ({ data, httpMethod, id, callbackFunction }) => {
     const { getToken, removeToken } = useGetToken();
     const navigate = useNavigate();
-    const { setOpenToast, Toast, setToastMessage, setToastStatus, setToastId, setMethod } = useShowToaster();
-    const { SubmitLoadingAnim, setShowLoader, setProgress } = useShowSubmitLoader();
+    const { setOpenToast, Toast, setToastMessage, setToastStatus, setToastId } = useShowToaster();
+    const { SubmitLoadingAnim, setShowLoader, setProgress, setMethod } = useShowSubmitLoader();
     const { url } = useSystemURLCon();
     const { EndAdornment, inputType } = useToggleShowHidePass();
 
@@ -55,7 +55,6 @@ const ACreateOrUpdateUserForm = ({ data, httpMethod, id, callbackFunction }) => 
             setProgress(0);
             setOpenToast(false);
             setToastMessage("");
-            setToastId(`user_toast_${id}`);
             setMethod(httpMethod === "POST" ? 'POSTING...' : 'UPDATING...');
 
             const formData = new FormData();
@@ -98,17 +97,6 @@ const ACreateOrUpdateUserForm = ({ data, httpMethod, id, callbackFunction }) => 
             }
         } finally {
             setShowLoader(false);
-            if(httpMethod === 'POST') {
-                setFname("");
-                setMname("");
-                setLname("");
-                setBirthday(null);
-                setSuffix("");
-                setRole("");
-                setEmail("");
-                setPassword("");
-                setConfirmPassword("");
-            }
             $(`#user_${id}`).modal('hide');
         }
     }
@@ -201,6 +189,7 @@ const ACreateOrUpdateUserForm = ({ data, httpMethod, id, callbackFunction }) => 
                                 <MenuItem value="ADMIN-ENROLLMENT">ADMIN-ENROLLMENT</MenuItem>
                                 <MenuItem value="ADMIN-DORMITORY">ADMIN-DORMITORY</MenuItem>
                                 <MenuItem value="ADMIN-LIBRARY">ADMIN-LIBRARY</MenuItem>
+                                <MenuItem value="TRAINER">TRAINER</MenuItem>
                             </Select>
                         </FormControl>
                     </div>

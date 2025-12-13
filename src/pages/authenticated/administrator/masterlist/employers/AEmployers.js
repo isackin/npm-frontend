@@ -32,9 +32,11 @@ const AEmployers = () => {
     }, []);
 
     useEffect(() => {
-        const channelName = "initialize-masterlist-updates"; 
-        echoInstance.private(channelName).listen('BEMasterlist', (_) => isModalOpen === "NO" && GetEmployers(false));
-        return () => echoInstance.leave(channelName);
+        if(echoInstance) {
+            const channelName = "initialize-masterlist-updates"; 
+            echoInstance.private(channelName).listen('BEMasterlist', (_) => isModalOpen === "NO" && GetEmployers(false));
+            return () => echoInstance.leave(channelName);
+        }
     }, [echoInstance, isModalOpen]);
 
     const GetEmployers = async (isInitialLoad) => {
@@ -168,7 +170,7 @@ const AEmployers = () => {
                             data={modalData} 
                             httpMethod={modalData ? 'UPDATE' : "POST"}
                             id={modalOpenId}
-                            modalTitle="Create New Employer"
+                            modalTitle={`${modalData ? 'Update' : "Create"} Employer`}
                             callbackFunction={() => {
                                 setIsModalOpen('NO');
                                 GetEmployers(false);

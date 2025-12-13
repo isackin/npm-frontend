@@ -30,9 +30,7 @@ const ModalEmployer = ({ data, httpMethod, id, modalTitle, callbackFunction }) =
         return () => {};
     }, [data]);
 
-    const ProcessModalFunc = async (e) => {
-        e.preventDefault();
-
+    const ProcessModalFunc = async () => {
         try {
             setShowLoader(true);
             setProgress(0);
@@ -46,8 +44,11 @@ const ModalEmployer = ({ data, httpMethod, id, modalTitle, callbackFunction }) =
             formData.append('name', name);
             formData.append('address', address);
             formData.append('httpMethod', httpMethod);
-            if(id > 0) formData.append('documentId', id);
-            if(id > 0) formData.append('status', status);
+
+            if(data) {
+                formData.append('documentId', id);
+                formData.append('status', status);
+            }
 
             const response = await axios.post(`${url}/admin/masterlist/employer/create_or_update_employer`, formData, {
                 onUploadProgress: (progressEvent) => {
@@ -75,17 +76,12 @@ const ModalEmployer = ({ data, httpMethod, id, modalTitle, callbackFunction }) =
             }
         } finally {
             setShowLoader(false);
-            setName('');
-            setAddress('');
             $(`#employer_${id}`).modal('hide');
         }
     }
 
     const handleClose = () => {
         callbackFunction(false);
-        setName('');
-        setAddress('');
-        setStatus('');
         $(`#employer_${id}`).modal('hide');
     }
 
@@ -98,17 +94,12 @@ const ModalEmployer = ({ data, httpMethod, id, modalTitle, callbackFunction }) =
                 id={`employer_${id}`}
                 header={
                     <span className="modal-title">
-                        <div style={{ lineHeight: '20px' }} className='text-left'>
-                            <strong>{ modalTitle }</strong>
-                            { id > 0 && 
-                                <><br />ID#: { id }</> 
-                            }
-                        </div>
+                        <strong>{ modalTitle }</strong>
                     </span>
                 }
-                bodyClassName={'px-4 pt-2'}
+                bodyClassName={'px-4 pt-1 pb-2'}
                 body={
-                    <form method="POST" onSubmit={ProcessModalFunc}>
+                    <>
                         <FormControl fullWidth margin='dense' variant="outlined">
                             <InputLabel htmlFor="name">Name <span className='text-danger'>*</span></InputLabel>
                             <OutlinedInput
@@ -149,17 +140,18 @@ const ModalEmployer = ({ data, httpMethod, id, modalTitle, callbackFunction }) =
                                 </FormControl>
                             </>
                         }
+                    </>
+                }
+                footer={
+                    <>
+                        <button type='button' className='btn btn-default elevation-1 mr-1' onClick={() => handleClose()}>
+                            <i className='fas fa-times text-danger mr-2'></i> Close
+                        </button>
 
-                        <div className='text-right mt-3'>
-                            <button type='button' className='btn btn-default elevation-1 mr-1' onClick={() => handleClose()}>
-                                <i className='fas fa-times text-danger mr-2'></i> Close
-                            </button>
-
-                            <button type="submit" disabled={!name || !address} className={`btn btn-${ httpMethod === 'POST' ? 'primary' : 'warning' } elevation-1`}>
-                                <i className='fas fa-save mr-2'></i> { httpMethod === 'POST' ? 'Submit' : 'Save Changes' }
-                            </button>
-                        </div>
-                    </form>
+                        <button type="button" onClick={() => ProcessModalFunc()} disabled={!name || !address} className={`btn btn-${ httpMethod === 'POST' ? 'primary' : 'warning' } elevation-1`}>
+                            <i className='fas fa-save mr-2'></i> { httpMethod === 'POST' ? 'Submit' : 'Save Changes' }
+                        </button>
+                    </>
                 }
             />
         </>

@@ -29,9 +29,7 @@ const ModalRank = ({ data, httpMethod, id, modalTitle, callbackFunction }) => {
         return () => {};
     }, [data]);
 
-    const ProcessModalFunc = async (e) => {
-        e.preventDefault();
-
+    const ProcessModalFunc = async () => {
         try {
             setShowLoader(true);
             setProgress(0);
@@ -46,7 +44,7 @@ const ModalRank = ({ data, httpMethod, id, modalTitle, callbackFunction }) => {
             formData.append('short_name', shortName);
             formData.append('type', type);
             formData.append('httpMethod', httpMethod);
-            if(id > 0) formData.append('documentId', id);
+            if(data) formData.append('documentId', id);
 
             const response = await axios.post(`${url}/admin/masterlist/rank/create_or_update_rank`, formData, {
                 onUploadProgress: (progressEvent) => {
@@ -74,18 +72,12 @@ const ModalRank = ({ data, httpMethod, id, modalTitle, callbackFunction }) => {
             }
         } finally {
             setShowLoader(false);
-            setName('');
-            setShortName('');
-            setType('');
             $(`#rank_${id}`).modal('hide');
         }
     }
 
     const handleClose = () => {
         callbackFunction(false);
-        setType('');
-        setName('');
-        setShortName('');
         $(`#rank_${id}`).modal('hide');
     }
 
@@ -98,16 +90,12 @@ const ModalRank = ({ data, httpMethod, id, modalTitle, callbackFunction }) => {
                 id={`rank_${id}`}
                 header={
                     <span className="modal-title">
-                        <div style={{ lineHeight: '20px' }} className='text-left'>
-                            <strong>{ modalTitle }</strong>
-                            { id > 0 && 
-                                <><br />RID#: { id }</> 
-                            }
-                        </div>
+                        <strong>{ modalTitle }</strong>
                     </span>
                 }
+                bodyClassName={'px-4 pt-1 pb-2'}
                 body={
-                    <form method="POST" onSubmit={ProcessModalFunc}>
+                    <>
                         <FormControl fullWidth margin='dense' variant="outlined">
                             <InputLabel htmlFor="name">Name <span className='text-danger'>*</span></InputLabel>
                             <OutlinedInput
@@ -143,21 +131,22 @@ const ModalRank = ({ data, httpMethod, id, modalTitle, callbackFunction }) => {
                                 label="Type"
                             />
                         </FormControl>
+                    </>
+                }
+                footer={
+                    <>
+                        <button type='button' className='btn btn-default elevation-1 mr-1' onClick={() => handleClose()}>
+                            <i className='fas fa-times text-danger mr-2'></i> Close
+                        </button>
 
-                        <div className='text-right mt-3'>
-                            <button type='button' className='btn btn-default elevation-1 mr-1' onClick={() => handleClose()}>
-                                <i className='fas fa-times text-danger mr-2'></i> Close
-                            </button>
-
-                            <button type="submit" disabled={
-                                !name ||
-                                !shortName ||
-                                !type
-                            } className={`btn btn-${ httpMethod === 'POST' ? 'primary' : 'warning' } elevation-1`}>
-                                <i className='fas fa-save mr-2'></i> { httpMethod === 'POST' ? 'Submit' : 'Save Changes' }
-                            </button>
-                        </div>
-                    </form>
+                        <button type="button" onClick={() => ProcessModalFunc()} disabled={
+                            !name ||
+                            !shortName ||
+                            !type
+                        } className={`btn btn-${ httpMethod === 'POST' ? 'primary' : 'warning' } elevation-1`}>
+                            <i className='fas fa-save mr-2'></i> { httpMethod === 'POST' ? 'Submit' : 'Save Changes' }
+                        </button>
+                    </>
                 }
             />
         </>
