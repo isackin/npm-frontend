@@ -19,8 +19,8 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
     const [reservation, setReservation] = useState([]);
     const [isFetching, setIsFetching] = useState(true);
     const { getToken, removeToken } = useGetToken();
-    const { formatDateToReadable } = useDateFormat();
-    const { url, urlWithoutToken } = useSystemURLCon();
+    const { formatDateToReadable, countDays } = useDateFormat();
+    const { url } = useSystemURLCon();
     const navigate = useNavigate();
     const { echoInstance } = useEchoBroadcast();
 
@@ -80,6 +80,11 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
             sortable: true,
         },
         {
+            name: "Date Range",
+            selector: row => `${formatDateToReadable(row.from_date)} to ${formatDateToReadable(row.to_date)} ${countDays(row.from_date, row.to_date)}`,
+            width: '360px'
+        },
+        {
             name: "Copy ID#",
             selector: row => row.book ? row.book.unique_identifier : <i className='text-muted'>-- None --</i>,
             sortable: true
@@ -125,7 +130,7 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
                     }
                 ];
 
-                if(!['CANCELLED', 'RETURNED', 'DAMAGED', 'LOST'].includes(row.status)) {
+                if(!['CANCELLED', 'RETURNED', 'DAMAGED', 'LOST', 'EXTENDING'].includes(row.status)) {
                     menuItems.push({
                         'icon' : 'create',
                         'textColor' : '',
@@ -184,31 +189,29 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
                                 <div className='py-1 col-xl-2 pl-3 border-bottom'>
                                     {reservation.status ?? '--'} 
                                 </div>
-                            </div>
-                            <div className='row w-100 mx-0'> 
-                                <div className='py-1 col-xl-2 text-bold bg-light border-right border-bottom'>Date Range</div>
+
+                                <div className='py-1 col-xl-2 text-bold bg-light border-right border-bottom'>Requested on</div>
                                 <div className='py-1 col-xl-4 pl-3 border-right border-bottom'>
-                                    {formatDateToReadable(reservation.from_date)} - {formatDateToReadable(reservation.to_date)} ({dayjs(reservation.to_date).diff(reservation.from_date, 'day')} days)
-                                </div>
-                                
-                                <div className='py-1 col-xl-1 text-bold bg-light border-right border-bottom'>Requested on</div>
-                                <div className='py-1 col-xl-2 pl-3 border-right border-bottom'>
                                     { formatDateToReadable(reservation.created_at, true) }
                                 </div>
 
                                 <div className='py-1 col-xl-1 text-bold bg-light border-right border-bottom'>CSM</div>
-                                <div className={`py-1 col-xl-2 pl-3 border-bottom`}>
+                                <div className={`py-1 col-xl-5 pl-3 border-bottom`}>
                                     {
                                         reservation.csm 
-                                        ? <Tooltip title="View Client Satisfactory Measurement">
-                                            <Link to="#" onClick={() => {
-                                                setModalData(reservation.csm);
-                                                setModalIndex(2);
-                                                setModalOpenId(0);
-                                            }} data-toggle="modal" data-target="#view_csm_0" className='text-underline'>
-                                                <i className='fas fa-eye mr-2'></i>View Now
-                                            </Link>
-                                        </Tooltip> : <i className='text-muted'>-- Not yet answered --</i>
+                                        ? <>
+                                            <span className='text-muted'>{`Submitted on ${formatDateToReadable(reservation.csm.created_at, true)} • `}</span>
+
+                                            <Tooltip title="View Client Satisfactory Measurement">
+                                                <Link to="#" onClick={() => {
+                                                    setModalData(reservation.csm);
+                                                    setModalIndex(2);
+                                                    setModalOpenId(0);
+                                                }} data-toggle="modal" data-target="#view_csm_0" className='text-underline'>
+                                                    View
+                                                </Link>
+                                            </Tooltip>
+                                        </> : <i className='text-muted'>-- Not yet answered --</i>
                                     } 
                                 </div>
                             </div>

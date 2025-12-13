@@ -7,11 +7,8 @@ import axios from 'axios';
 import SkeletonLoader from '../../../../../components/SkeletonLoader/SkeletonLoader';
 import BookCard from '../../request-book/components/BookCard';
 import { Tooltip } from '@mui/material';
-import useShowSubmitLoader from '../../../../../../../hooks/useShowSubmitLoader';
-import useShowToaster from '../../../../../../../hooks/useShowToaster';
 import AModalSubmitCSM from '../../../../components/AModalSubmitCSM';
 import AModalViewCSM from '../../../../components/AModalViewCSM';
-import dayjs from 'dayjs';
 
 const LibraryViewMyRequest = ({ trace_number, callbackFunction }) => {
     const [reservation, setReservation] = useState([]);
@@ -20,9 +17,6 @@ const LibraryViewMyRequest = ({ trace_number, callbackFunction }) => {
     const { formatDateToReadable, countDays } = useDateFormat();
     const { url } = useSystemURLCon();
     const navigate = useNavigate();
-
-    const { SubmitLoadingAnim, setShowLoader, setProgress, setMethod } = useShowSubmitLoader();
-    const { setOpenToast, Toast, setToastMessage, setToastStatus, setToastId } = useShowToaster();
 
     const [modalOpenId, setModalOpenId] = useState(0);
     const [modalIndex, setModalIndex] = useState(null);
@@ -49,62 +43,13 @@ const LibraryViewMyRequest = ({ trace_number, callbackFunction }) => {
 
             setReservation(processedReservationData);
             callbackFunction({
-                libraryId: response.data.reservations.id,
-                mainData: {
-                    'fromDate': response.data.reservations.from_date,
-                    'toDate': response.data.reservations.to_date
-                },
-                canRequest: response.data.reservations.borrowed_books.find((b) => b.status === "RECEIVED") 
-                            && dayjs(response.data.reservations.to_date).diff(dayjs(), 'day') > 0
+                libraryId: response.data.reservations.id
             });
         } catch (error) {
             removeToken('csrf-token');
             navigate('/access-denied');
         } finally {
             setIsFetching(false);
-        }
-    }
-
-    const CancelBook = async (bookId) => {
-        try {
-            setShowLoader(true);
-            setProgress(0);
-            setOpenToast(false);
-            setToastMessage("");
-            setToastId(`book_request_toast_${bookId}`);
-            setMethod('UPDATING...');
-
-            const token = getToken('csrf-token');
-            const formData = new FormData();
-            formData.append('status', "CANCELLED");
-            formData.append('documentId', bookId);
-
-            const response = await axios.post(`${url}/admin/books/update_reservation`, formData, {
-                onUploadProgress: (progressEvent) => {
-                    if (progressEvent.total) {
-                        const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-                        setProgress(percent);
-                    }
-                },
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            });
-
-            setOpenToast(true);
-            setToastStatus('success');
-            setToastMessage(response.data.message);
-        } catch(error) {
-            if(error.response.status === 500) {
-                removeToken('csrf-token');
-                navigate('/access-denied');
-            } else {
-                setOpenToast(true);
-                setToastStatus('danger');
-                setToastMessage(error.response.data.message);
-            }
-        } finally {
-            setShowLoader(false);
         }
     }
 
@@ -115,9 +60,6 @@ const LibraryViewMyRequest = ({ trace_number, callbackFunction }) => {
 
     return (
         <>
-            <Toast callbackFunction={() => GetRequestInfo(false)} />
-            <SubmitLoadingAnim cls='loader' place='IN' />
-            
             {
                 modalIndex === 0 &&
                 <AModalSubmitCSM 
@@ -171,18 +113,13 @@ const LibraryViewMyRequest = ({ trace_number, callbackFunction }) => {
                                         </div>
                                     </div>
                                     <div className='row w-100 mx-0'> 
-                                        <div className='py-1 col-xl-2 text-bold bg-light border-right border-bottom'>Date Range</div>
+                                        <div className='py-1 col-xl-2 text-bold bg-light border-right border-bottom'>Requested on</div>
                                         <div className='py-1 col-xl-4 pl-3 border-right border-bottom'>
-                                            {`${formatDateToReadable(reservation.from_date)} to ${formatDateToReadable(reservation.to_date)} ${countDays(reservation.from_date, reservation.to_date)}`}
-                                        </div>
-                                        
-                                        <div className='py-1 col-xl-1 text-bold bg-light border-right border-bottom'>Requested on</div>
-                                        <div className='py-1 col-xl-2 pl-3 border-right border-bottom'>
                                             { formatDateToReadable(reservation.created_at, true) }
                                         </div>
 
                                         <div className='py-1 col-xl-1 text-bold bg-light border-right border-bottom'>CSM</div>
-                                        <div className={`py-1 col-xl-2 pl-3 border-bottom`}>
+                                        <div className={`py-1 col-xl-5 pl-3 border-bottom`}>
                                             {
                                                 reservation.csm 
                                                 ? <Tooltip title="View Client Satisfactory Measurement">
@@ -206,7 +143,7 @@ const LibraryViewMyRequest = ({ trace_number, callbackFunction }) => {
                                             } 
                                         </div>
                                     </div>
-                                    
+                                            
                                     <div className='row w-100 mx-0'>
                                         <div className='py-1 col-xl-2 text-bold bg-light border-right'>Purpose</div>
                                         <div className='py-1 col-xl-10 pl-3'>
@@ -215,25 +152,24 @@ const LibraryViewMyRequest = ({ trace_number, callbackFunction }) => {
                                     </div>
                                 </div>
 
-                                <label className='text-muted'>Requested Book{reservation.borrowed_books.length > 1 ? 's' : ''}:</label>
+                                <label>Requested Book{reservation.borrowed_books.length > 1 ? 's' : ''}:</label>
 
                                 <div className="row">
                                     {
                                         reservation.borrowed_books.map((book, index) => (
-                                            <div className="col-xl-2" key={index}>
+                                            <div className="col-xl-3" key={index}>
+                                                <div className='text-bold text-muted' style={{ lineHeight: '10px' }}>Current Date</div>
+                                                <div className='mb-2' style={{ fontSize: '12px' }}>{`${formatDateToReadable(book.from_date)} to ${formatDateToReadable(book.to_date)} ${countDays(book.from_date, book.to_date)}`}</div>
+
                                                 <BookCard 
                                                     selectedBook={[book]}
                                                     book={book}
                                                     processType={"REMOVE"}
-                                                    callbackFunction={() => {
-                                                        const ask = window.confirm("Are you sure you want to cancel this book?");
-                                                        if(ask === true) {
-                                                            CancelBook(book.id);
-                                                        }
-                                                    }}
+                                                    callbackFunction={() => {}}
                                                     modalCallbackFunction={() => {}}
                                                     traceNumber={trace_number}
                                                     index={index}
+                                                    status={book.status}
                                                 />
                                             </div>
                                         ))

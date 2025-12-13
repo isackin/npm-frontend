@@ -240,7 +240,7 @@ const LibraryOtherUserRequestBook = () => {
                                                                             setModalData(null);
                                                                             setModalIndex(null);
                                                                         }}          
-                                                                        index={index}                            
+                                                                        index={index}         
                                                                     />
                                                                 </div>
                                                             ))
@@ -249,6 +249,9 @@ const LibraryOtherUserRequestBook = () => {
 
                                                     <TablePaginationTemplate 
                                                         dataset={filteredBooks} 
+                                                        rowsPerPage={rowsPerPage}
+                                                        rowsPerPageOptions={[12, 24, 36, 60]}
+                                                        page={page}
                                                         labelRowsPerPage={"Books per page:"} 
                                                         callbackFunction={(e) => {
                                                             setRowsPerPage(e.rows);

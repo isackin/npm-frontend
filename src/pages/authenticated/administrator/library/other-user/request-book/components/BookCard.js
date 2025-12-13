@@ -62,10 +62,10 @@ const BookCard = ({ selectedBook, book, processType, callbackFunction, modalCall
                                                                 return alert(`ALREADY ${bookDetails?.availabilityStatus}`);
                                                             }
                                                         }} 
-                                                    /> : ["PENDING", "APPROVED"].includes(book.status) 
+                                                    /> : ["PENDING", "APPROVED"].includes(bookDetails?.status) 
                                                         ? <Link className='d-flex align-items-center p-1' onClick={() => callbackFunction()}>
                                                             <span title='Cancel Book' className="material-icons-outlined text-danger">cancel</span>
-                                                        </Link> : (book.status === "RECEIVED" && bookDetails?.pdf_copy) 
+                                                        </Link> : (bookDetails?.status === "RECEIVED" && bookDetails?.pdf_copy) 
                                                             ? <Link 
                                                                 className='d-flex align-items-center p-1' 
                                                                 target='_blank' 
@@ -98,13 +98,13 @@ const BookCard = ({ selectedBook, book, processType, callbackFunction, modalCall
                                 { bookDetails?.catalog.description }
 
                                 {
-                                    processType === "REMOVE" &&
+                                    props.status &&
                                     <div className="w-100 text-bold d-flex align-items-center text-muted">
                                         <img className='mr-2' src='/system-images/15d4793a-150f-47e0-9a61-b8d0557d7ae5_removalai_preview.png' height={20} style={{ 
                                             transform: 'rotate(-5deg)',
                                             opacity: '0.5'
                                         }} /> 
-                                        <span className='mt-2'>{ book.status }</span>
+                                        <span className='mt-2'>{ props.status }</span>
                                     </div>
                                 }
                             </div>

@@ -28,9 +28,11 @@ const LMRContent = ({ type }) => {
     const [rowsPerPage, setRowsPerPage] = useState(12);
 
     useEffect(() => {
-        GetBookReservations(true);
-        return () => {};
-    }, [type]);
+        if(userData) {
+            GetBookReservations(true);
+            return () => {};
+        }
+    }, [type, userData]);
 
     useEffect(() => {
         if(echoInstance) {
@@ -80,8 +82,7 @@ const LMRContent = ({ type }) => {
             return String(br.status).toLowerCase().includes(value) ||
                    String(br.trace_number).toLowerCase().includes(value) ||
                    String(br.type).toLowerCase().includes(value) ||
-                   String(formatDateToReadable(br.from_date)).includes(value) ||
-                   String(formatDateToReadable(br.to_date)).includes(value)
+                   String(formatDateToReadable(br.created_at, true)).toLowerCase().includes(value)
         });
         
         setFilteredReservation(filterData);
@@ -158,7 +159,7 @@ const LMRContent = ({ type }) => {
                                                         }
                                                     </div>
 
-                                                    <div className="text-muted">{`${formatDateToReadable(book.from_date)} to ${formatDateToReadable(book.to_date)} ${countDays(book.from_date, book.to_date)}`}</div>
+                                                    <div className="text-muted">{`Requested on ${formatDateToReadable(book.created_at, true)}`}</div>
                                                 </div>
                                             </div>
                                         </div>
@@ -168,6 +169,8 @@ const LMRContent = ({ type }) => {
 
                             <TablePaginationTemplate 
                                 dataset={filteredReservation} 
+                                rowsPerPage={rowsPerPage}
+                                page={page}
                                 labelRowsPerPage={"Requests per page:"} 
                                 callbackFunction={(e) => {
                                     setRowsPerPage(e.rows);

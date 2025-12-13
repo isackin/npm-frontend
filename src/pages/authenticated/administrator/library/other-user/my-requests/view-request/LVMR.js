@@ -8,10 +8,7 @@ import LibraryViewMyRequestExtension from './LibraryViewMyRequestExtension';
 const LMVR = () => {
     const { trace_number } = useParams();
     const [tabId, setTabId] = useState(0);
-
     const [mainData, setMainData] = useState(null);
-    const [libraryId, setLibraryId] = useState(null);
-    const [canRequest, setCanRequest] = useState(false);
 
     return (
         <>
@@ -70,23 +67,15 @@ const LMVR = () => {
                                             tabId === 0 && 
                                             <LibraryViewMyRequest 
                                                 trace_number={trace_number} 
-                                                callbackFunction={(e) => {
-                                                    setLibraryId(e.libraryId);
-                                                    setCanRequest(e.canRequest);
-                                                    setMainData(e.mainData);
-                                                }} 
+                                                callbackFunction={(e) => setMainData(e.libraryId)} 
                                             />
                                         }
                                     </div>
 
                                     <div role="tabpanel" hidden={tabId !== 1} id={`simple-tabpanel-1`} aria-labelledby={`simple-tab-1`}>
                                         { 
-                                            (tabId === 1 && libraryId) && 
-                                            <LibraryViewMyRequestExtension 
-                                                libraryId={libraryId} 
-                                                mainData={mainData}
-                                                canRequest={canRequest}
-                                            />
+                                            (tabId === 1 && mainData) && 
+                                            <LibraryViewMyRequestExtension mainData={mainData} />
                                         }
                                     </div>
 

@@ -8,10 +8,13 @@ import { useNavigate } from 'react-router-dom';
 import useShowSubmitLoader from '../../../../../../../hooks/useShowSubmitLoader';
 import useShowToaster from '../../../../../../../hooks/useShowToaster';
 import axios from 'axios';
+import BookCard from '../../../other-user/request-book/components/BookCard';
+import useDateFormat from '../../../../../../../hooks/useDateFormat';
 
 const AModalUpdateBooKExtensionRequest = ({ data, id, modalTitle, callbackFunction }) => {
+    const { formatDateToReadable, countDays } = useDateFormat();
     const { url } = useSystemURLCon();
-    const [status, setStatus] = useState('');
+    const [status, setStatus] = useState([]);
 
     const { removeToken, getToken } = useGetToken();
     const navigate = useNavigate();
@@ -19,22 +22,23 @@ const AModalUpdateBooKExtensionRequest = ({ data, id, modalTitle, callbackFuncti
     const { setOpenToast, Toast, setToastMessage, setToastStatus, setToastId } = useShowToaster();
 
     useEffect(() => {
-        setStatus(data.status);
+        data.extending_books.forEach((d, i) => setStatus(prev => [...prev, d.status]));
     }, [data]);
 
-    const SaveChanges = async () => {
+    const SaveChanges = async (status, documentId) => {
         try {
             setShowLoader(true);
             setProgress(0);
             setOpenToast(false);
             setToastMessage("");
-            setToastId(`update_book_reservation_request_toast_${id}`);
+            setToastId(`book_request_toast_${0}`);
             setMethod('UPDATING...');
 
             const token = getToken('csrf-token');
             const formData = new FormData();
             formData.append('status', status);
-            formData.append('documentId', id);
+            formData.append('documentId', documentId);
+            formData.append('extensionReqId', data.id);
 
             const response = await axios.post(`${url}/admin/books/get_book_reservation/update_extension_request`, formData, {
                 onUploadProgress: (progressEvent) => {
@@ -52,6 +56,8 @@ const AModalUpdateBooKExtensionRequest = ({ data, id, modalTitle, callbackFuncti
             setToastStatus('success');
             setToastMessage(response.data.message);
         } catch(error) {
+            return console.log(error);
+            
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');
@@ -62,7 +68,6 @@ const AModalUpdateBooKExtensionRequest = ({ data, id, modalTitle, callbackFuncti
             }
         } finally {
             setShowLoader(false);
-            $(`#update_book_reservation_request_${id}`).modal('hide');
         }
     }
 
@@ -74,12 +79,11 @@ const AModalUpdateBooKExtensionRequest = ({ data, id, modalTitle, callbackFuncti
 
     return (
         <>
-            <Toast callbackFunction={() => handleClose()} />
             <SubmitLoadingAnim cls='loader' place='IN' />
 
             <ModalTemplate 
                 id={`update_book_reservation_request_${id}`}
-                size={'md'}
+                size={'lg'}
                 header={
                     <span className="modal-title">
                         <strong>Update Reservation</strong>
@@ -87,42 +91,75 @@ const AModalUpdateBooKExtensionRequest = ({ data, id, modalTitle, callbackFuncti
                 }
                 bodyClassName={'px-4 pt-3'}
                 body={
-                    <>  
-                        <FormControl fullWidth margin='dense' variant="outlined">
-                            <InputLabel id="demo-simple-status">Status <span className='text-danger'>*</span> </InputLabel>
-                            <Select
-                                required
-                                labelId="demo-simple-status"
-                                id="demo-simple-select"
-                                value={status}
-                                label="Status"
-                                onChange={(e) => setStatus(e.target.value)}
-                            >
-                                {
-                                    ['PENDING'].includes(data.status) &&
-                                    [
-                                        <MenuItem disabled={ status === "PENDING" } value="PENDING">PENDING</MenuItem>,
-                                        <MenuItem disabled={ status === "APPROVED" } value="APPROVED">APPROVE</MenuItem>,
-                                        <MenuItem disabled={ status === "REJECTED" } value="REJECTED">REJECT</MenuItem>,
-                                        <MenuItem disabled={ status === "CANCELLED" } value="CANCELLED">CANCEL</MenuItem>
-                                    ]
-                                }
+                    <>
+                        <Toast callbackFunction={() => {}} />
 
-                                {
-                                    ['APPROVED'].includes(data.status) &&
-                                    [
-                                        <MenuItem disabled={true} value="APPROVED">APPROVED</MenuItem>
-                                    ]
-                                }
+                        <div className='row'>  
+                            {
+                                status.length === data.extending_books.length && data.extending_books.map((books, index) => (
+                                    <div className='col-xl-6'>
+                                        <div className='text-bold text-muted' style={{ lineHeight: '10px' }}>Before Date</div>
+                                        <span style={{ fontSize: '12px' }}>{`${formatDateToReadable(books.book_reservation.from_date)} to ${formatDateToReadable(books.current_to_date)} ${countDays(books.book_reservation.from_date, books.current_to_date)}`}</span>
 
-                                {
-                                    ['REJECTED'].includes(data.status) &&
-                                    [
-                                        <MenuItem disabled={true} value="REJECTED">REJECTED</MenuItem>
-                                    ]
-                                }
-                            </Select>
-                        </FormControl>        
+                                        <div className='text-bold text-muted mt-2' style={{ lineHeight: '10px' }}>Target Date</div>
+                                        <div className='mb-2' style={{ fontSize: '12px' }}>{`${formatDateToReadable(books.date_of_extension)} ${countDays( books.current_to_date, books.date_of_extension, ' additional')}`}</div>
+
+                                        <FormControl className='mb-2' fullWidth margin='dense' variant="outlined">
+                                            <InputLabel id="demo-simple-status">Status <span className='text-danger'>*</span> </InputLabel>
+                                            <Select
+                                                required
+                                                labelId="demo-simple-status"
+                                                id="demo-simple-select"
+                                                value={status[index]}
+                                                label="Status"
+                                                onChange={(e) => {
+                                                    let c = window.confirm(`Are you sure you want to set this as ${e.target.value}?`);
+                                                    
+                                                    if(c === true) {
+                                                        setStatus(status.map((s, i) => i === index ? e.target.value : s));
+                                                        SaveChanges(e.target.value, books.id);
+                                                    } else return;
+                                                }}
+                                            >
+                                                {
+                                                    ['PENDING'].includes(status[index]) &&
+                                                    [
+                                                        <MenuItem disabled={ status[index] === "PENDING" } value="PENDING">PENDING</MenuItem>,
+                                                        <MenuItem disabled={ status[index] === "APPROVED" } value="APPROVED">APPROVE</MenuItem>,
+                                                        <MenuItem disabled={ status[index] === "REJECTED" } value="REJECTED">REJECT</MenuItem>,
+                                                        <MenuItem disabled={ status[index] === "CANCELLED" } value="CANCELLED">CANCEL</MenuItem>
+                                                    ]
+                                                }
+
+                                                {
+                                                    ['APPROVED'].includes(status[index]) &&
+                                                    [ <MenuItem disabled={true} value="APPROVED">APPROVED</MenuItem> ]
+                                                }
+
+                                                {
+                                                    ['REJECTED'].includes(status[index]) &&
+                                                    [ <MenuItem disabled={true} value="REJECTED">REJECTED</MenuItem> ]
+                                                }
+
+                                                {
+                                                    ['CANCELLED'].includes(status[index]) &&
+                                                    [ <MenuItem disabled={true} value="CANCELLED">CANCELLED</MenuItem> ]
+                                                }
+                                            </Select>
+                                        </FormControl> 
+
+                                        <BookCard 
+                                            selectedBook={Array(books)}
+                                            book={books.book_reservation.books} 
+                                            processType={'VIEW'}
+                                            callbackFunction={(e) => {}}
+                                            modalCallbackFunction={() => null}  
+                                            index={index}                                    
+                                        />
+                                    </div>
+                                ))
+                            } 
+                        </div>
                     </>
                 }
                 footer={
@@ -130,13 +167,6 @@ const AModalUpdateBooKExtensionRequest = ({ data, id, modalTitle, callbackFuncti
                         <button type='button' className='btn btn-default elevation-1 mr-1' onClick={() => handleClose()}>
                             <i className='fas fa-times text-danger mr-2'></i> Close
                         </button>
-
-                        {
-                            !["CANCELLED", "RETURNED", "REJECTED"].includes(data.status) &&
-                            <button disabled={status === data.status} className='btn btn-primary elevation-1' onClick={() => SaveChanges()} >
-                                <i className='fas fa-save mr-2'></i> Save Changes
-                            </button>
-                        }
                     </>
                 }
             />

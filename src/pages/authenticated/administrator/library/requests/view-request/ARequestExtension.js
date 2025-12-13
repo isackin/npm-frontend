@@ -11,14 +11,16 @@ import DropdownMenu from "../../../../components/DropdowMenu";
 import NMPDataTable from "../../../../components/NMPDataTable/NMPDataTable";
 import dayjs from "dayjs";
 import AModalUpdateBooKExtensionRequest from "./components/AModalUpdateBooKExtensionRequest";
+import AModalSubmitExtensionRequest from "../../other-user/my-requests/view-request/components/AModalSubmitExtensionRequest";
 
 const ARequestExtension = ({ mainData }) => {
     const [isFetching, setIsFetching] = useState(true);
     const { getToken, removeToken } = useGetToken();
-    const { formatDateToReadable, countDays } = useDateFormat();
+    const { formatDateToReadable } = useDateFormat();
     const { url } = useSystemURLCon();
     const navigate = useNavigate();
     const [filteredRequests, setFilteredRequests] = useState([]);
+    const [booksThatCanExtend, setBooksThatCanExtend] = useState([]);
 
     const [modalOpenId, setModalOpenId] = useState(0);
     const [modalIndex, setModalIndex] = useState(null);
@@ -29,18 +31,44 @@ const ARequestExtension = ({ mainData }) => {
         try {
             setIsFetching(isInitialLoad);
 
+            console.log(mainData); 
+
             const token = getToken('csrf-token');
             const response = await axios.post(`${url}/admin/books/get_book_reservation/get_extension_request`, {
-                'libraryId': mainData.libraryId,
-                'userId': mainData.userId
+                'libraryId': mainData?.libraryId,
+                'userId': mainData?.userId
             }, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
             });
 
+            console.log(response.data.extensionRequests);
+            
             const processedData = response.data.extensionRequests.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
             setFilteredRequests(processedData);
+        } catch (error) {
+            removeToken('csrf-token');
+            navigate('/access-denied');
+        } finally {
+            await GetBooksThatCanExtend();
+        }
+    }
+
+    const GetBooksThatCanExtend = async () => {
+        try {
+
+            const token = getToken('csrf-token');
+            const response = await axios.post(`${url}/admin/books/get_book_reservation/get_books_that_can_extend`, {
+                'libraryId': mainData?.libraryId,
+                'userId': mainData?.userId
+            }, {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            setBooksThatCanExtend(response.data.booksThatCanExtend);
         } catch (error) {
             removeToken('csrf-token');
             navigate('/access-denied');
@@ -63,31 +91,14 @@ const ARequestExtension = ({ mainData }) => {
             style: { whiteSpace: "nowrap" },
         },
         {
-            name: "Current Date",
-            selector: row => `${formatDateToReadable(row.library.from_date)} ${formatDateToReadable(row.last_main_date)} ${countDays(row.library.from_date, row.last_main_date)}`,
-            sortable: true
-        },
-        {
-            name: "Target Date",
-            selector: row => `${formatDateToReadable(row.date_of_extension)} ${countDays(row.last_main_date, row.date_of_extension, ' additional')}`,
-            sortable: true
-        },
-        {
             name: "Purpose",
             selector: row => row.purpose,
             sortable: true,
-            width: "330px",
+            width: "500px",
         },
         {
-            name: "Status",
-            selector: row => row.status,
-            cell: (row) => (
-               <div className='text-center'>
-                    <Chip size="small" className="px-2 elevation-1" label={row.status} color={row.status === 'PENDING' ? 'primary' : 'error'} />
-               </div> 
-            ),
-            sortable: true,
-            width: "150px",
+            name: "Requested on",
+            selector: row => formatDateToReadable(row.created_at, true),
         },
         {
             name: "Actions",
@@ -133,6 +144,29 @@ const ARequestExtension = ({ mainData }) => {
                     }}
                 />
             }
+
+            {
+                modalIndex === 1 &&
+                <AModalSubmitExtensionRequest 
+                    data={modalData} 
+                    id={modalOpenId}
+                    callbackFunction={() => {
+                        setIsModalOpen('NO');
+                        GetExtensionRequest(false);
+                        setModalData(null);
+                        setModalIndex(null);
+                    }}
+                />
+            }
+
+            <button data-toggle="modal" data-target={`#submit_library_extension_0`} onClick={() => {
+                setIsModalOpen('YES');
+                setModalData(booksThatCanExtend);
+                setModalIndex(1);
+                setModalOpenId(0);
+            }} className="btn btn-primary btn-sm elevation-1 mb-2" disabled={isFetching || booksThatCanExtend.length <= 0}>
+                Walk-in Extension Request
+            </button>
 
             {
                 isFetching

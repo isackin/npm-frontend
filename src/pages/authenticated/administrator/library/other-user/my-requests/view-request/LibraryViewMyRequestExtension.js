@@ -9,17 +9,17 @@ import SkeletonLoader from "../../../../../components/SkeletonLoader/SkeletonLoa
 import NoDataFound from "../../../../../components/NoDataFound";
 import useGetCurrentUser from "../../../../../../../hooks/useGetCurrentUser";
 import AModalSubmitExtensionRequest from "./components/AModalSubmitExtensionRequest";
-import useShowSubmitLoader from "../../../../../../../hooks/useShowSubmitLoader";
-import useShowToaster from "../../../../../../../hooks/useShowToaster";
+import AModalViewExtensionRequest from "./components/AModalViewExtensionRequest";
 
-const LibraryViewMyRequestExtension = ({ libraryId, canRequest, mainData }) => {
+const LibraryViewMyRequestExtension = ({ mainData }) => {
     const [isFetching, setIsFetching] = useState(true);
     const { getToken, removeToken } = useGetToken();
-    const { formatDateToReadable, countDays } = useDateFormat();
+    const { formatDateToReadable } = useDateFormat();
     const { url } = useSystemURLCon();
     const navigate = useNavigate();
 
     const [filteredRequests, setFilteredRequests] = useState([]);
+    const [booksThatCanExtend, setBooksThatCanExtend] = useState([]);
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(12);
     const { userData } = useGetCurrentUser();
@@ -29,52 +29,6 @@ const LibraryViewMyRequestExtension = ({ libraryId, canRequest, mainData }) => {
     const [isModalOpen, setIsModalOpen] = useState('NO');
     const [modalData, setModalData] = useState(null);
 
-    const { SubmitLoadingAnim, setShowLoader, setProgress, setMethod } = useShowSubmitLoader();
-    const { setOpenToast, Toast, setToastMessage, setToastStatus, setToastId } = useShowToaster();
-    
-    const SaveChanges = async (id) => {
-        try {
-            setShowLoader(true);
-            setProgress(0);
-            setOpenToast(false);
-            setToastMessage("");
-            setToastId(`update_book_reservation_request_toast_${id}`);
-            setMethod('UPDATING...');
-
-            const token = getToken('csrf-token');
-            const formData = new FormData();
-            formData.append('status', "CANCELLED");
-            formData.append('documentId', id);
-
-            const response = await axios.post(`${url}/admin/books/get_book_reservation/update_extension_request`, formData, {
-                onUploadProgress: (progressEvent) => {
-                    if (progressEvent.total) {
-                        const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-                        setProgress(percent);
-                    }
-                },
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            });
-
-            setOpenToast(true);
-            setToastStatus('success');
-            setToastMessage(response.data.message);
-        } catch(error) {
-            if(error.response.status === 500) {
-                removeToken('csrf-token');
-                navigate('/access-denied');
-            } else {
-                setOpenToast(true);
-                setToastStatus('danger');
-                setToastMessage(error.response.data.message);
-            }
-        } finally {
-            setShowLoader(false);
-        }
-    }
-
     const ExtensionCard = (content, index) => {
         return <>
             <div className="card tableRow" style={{ animationDelay: `${index * 100}ms` }}>
@@ -82,43 +36,19 @@ const LibraryViewMyRequestExtension = ({ libraryId, canRequest, mainData }) => {
                     <div className="d-flex align-items-center justify-content-between">
                         CTRL#: { content.id }
 
-                        { 
-                            content.status === "PENDING" &&
-                            <Link to="#" className="border rounded-circle shadow-sm d-flex p-1 mt-4 middle" onClick={() => {
-                                let conf = window.confirm("Are you sure you want to cancel this extension request? This cannot be undone.");
-
-                                if(conf === true) {
-                                    SaveChanges(content.id);
-                                }
-                            }}>
-                                <span className="material-icons-outlined text-danger">cancel</span>
-                            </Link>
-                        }
+                        <Link to="#" data-toggle="modal" data-target={`#view_library_extension_${index}`} onClick={() => {
+                            setIsModalOpen('YES');
+                            setModalData(content);
+                            setModalIndex(1);
+                            setModalOpenId(index);
+                        }} className="border rounded-circle shadow-sm d-flex p-1 mt-4 middle">
+                            <span className="material-icons-outlined">launch</span>
+                        </Link>
                     </div>
                 </div>
 
                 <div className="card-body py-2">
                     <div className="row">
-                        <div className="col-xl-12">
-                            <div className="text-bold text-muted">Initial Date</div>
-                        </div>
-
-                        <div className="col-xl-12">
-                            <div>{`${formatDateToReadable(content.library.from_date)} to ${formatDateToReadable(content.last_main_date)} ${countDays(content.library.from_date, content.last_main_date)}`}</div>
-                        </div>
-                    </div>
-
-                    <div className="row mt-1">
-                        <div className="col-xl-12">
-                            <div className="text-bold text-muted">Target</div>
-                        </div>
-
-                        <div className="col-xl-12">
-                            <div>{`${formatDateToReadable(content.date_of_extension)} ${countDays(content.last_main_date, content.date_of_extension, ' additional')}`}</div>
-                        </div>
-                    </div>
-
-                    <div className="row mt-1">
                         <div className="col-xl-12">
                             <div className="text-bold text-muted">Purpose</div>
                         </div>
@@ -128,12 +58,14 @@ const LibraryViewMyRequestExtension = ({ libraryId, canRequest, mainData }) => {
                         </div>
                     </div>
 
-                    <div className="w-100 text-bold d-flex align-items-center text-muted">
-                        <img className='mr-2' src='/system-images/15d4793a-150f-47e0-9a61-b8d0557d7ae5_removalai_preview.png' height={20} style={{ 
-                            transform: 'rotate(-5deg)',
-                            opacity: '0.5'
-                        }} /> 
-                        <span className='mt-2'>{ content.status }</span>
+                    <div className="row mt-1">
+                        <div className="col-xl-12">
+                            <div className="text-bold text-muted">Requested on</div>
+                        </div>
+
+                        <div className="col-xl-12">
+                            <div className="text-truncate">{ formatDateToReadable(content.created_at, true) }</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -146,7 +78,7 @@ const LibraryViewMyRequestExtension = ({ libraryId, canRequest, mainData }) => {
 
             const token = getToken('csrf-token');
             const response = await axios.post(`${url}/admin/books/get_book_reservation/get_extension_request`, {
-                'libraryId': libraryId,
+                'libraryId': mainData,
                 'userId': userData?.id
             }, {
                 headers: {
@@ -155,6 +87,28 @@ const LibraryViewMyRequestExtension = ({ libraryId, canRequest, mainData }) => {
             });
 
             setFilteredRequests(response.data.extensionRequests);
+        } catch (error) {
+            removeToken('csrf-token');
+            navigate('/access-denied');
+        } finally {
+            await GetBooksThatCanExtend();
+        }
+    }
+
+    const GetBooksThatCanExtend = async () => {
+        try {
+
+            const token = getToken('csrf-token');
+            const response = await axios.post(`${url}/admin/books/get_book_reservation/get_books_that_can_extend`, {
+                'libraryId': mainData,
+                'userId': userData?.id
+            }, {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            setBooksThatCanExtend(response.data.booksThatCanExtend);
         } catch (error) {
             removeToken('csrf-token');
             navigate('/access-denied');
@@ -168,13 +122,10 @@ const LibraryViewMyRequestExtension = ({ libraryId, canRequest, mainData }) => {
             GetExtensionRequest(true);
             return () => {};
         }
-    }, [libraryId, userData]);
+    }, [userData]);
 
     return (
         <>
-            <Toast callbackFunction={() => GetExtensionRequest(false)} />
-            <SubmitLoadingAnim cls='loader' place='IN' />
-
             {
                 modalIndex === 0 &&
                 <AModalSubmitExtensionRequest 
@@ -189,14 +140,28 @@ const LibraryViewMyRequestExtension = ({ libraryId, canRequest, mainData }) => {
                 />
             }
 
+            {
+                modalIndex === 1 &&
+                <AModalViewExtensionRequest 
+                    data={modalData} 
+                    id={modalOpenId}
+                    callbackFunction={() => {
+                        setIsModalOpen('NO');
+                        GetExtensionRequest(false);
+                        setModalData(null);
+                        setModalIndex(null);
+                    }}
+                />
+            }
+
             <div className="card border-0 shadow-none m-0 bg-transparent">
                 <div className="card-header border-0 bg-white rounded-bottom shadow-sm">
-                    <button data-toggle="modal" data-target={`#submit_library_extension_${libraryId}`} onClick={() => {
+                    <button data-toggle="modal" data-target={`#submit_library_extension_0`} onClick={() => {
                         setIsModalOpen('YES');
-                        setModalData(mainData);
+                        setModalData(booksThatCanExtend);
                         setModalIndex(0);
-                        setModalOpenId(libraryId);
-                    }} className="btn btn-primary btn-sm elevation-1" disabled={isFetching || !canRequest || filteredRequests.find((request) => request.status === "PENDING")}>
+                        setModalOpenId(0);
+                    }} className="btn btn-primary btn-sm elevation-1" disabled={isFetching || booksThatCanExtend.length <= 0}>
                         Request Extension
                     </button>
                 </div>
@@ -216,9 +181,11 @@ const LibraryViewMyRequestExtension = ({ libraryId, canRequest, mainData }) => {
                                             ))
                                         }
                                     </div>
-
+                                    
                                     <TablePaginationTemplate 
                                         dataset={filteredRequests} 
+                                        rowsPerPage={rowsPerPage}
+                                        page={page}
                                         labelRowsPerPage={"Requests per page:"} 
                                         callbackFunction={(e) => {
                                             setRowsPerPage(e.rows);

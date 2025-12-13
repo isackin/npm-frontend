@@ -9,8 +9,6 @@ import ARequestExtension from './ARequestExtension';
 const AVR = () => {
     const { trace_number } = useParams();
     const [tabId, setTabId] = useState(0);
-    const [userId, setUserId] = useState(null);
-
     const [mainData, setMainData] = useState(null);
     
     return (
@@ -37,7 +35,7 @@ const AVR = () => {
                     <div className="row fade-up">
                         <div className="col-xl-12">
                             <TabTemplate 
-                                disabled={!userId}
+                                disabled={!mainData?.userId}
                                 tabId={tabId}
                                 tabs={[
                                     {
@@ -67,9 +65,8 @@ const AVR = () => {
                                             <ARequestInfo 
                                                 traceNumber={trace_number} 
                                                 callbackFunction={(e) => {
-                                                    setUserId(e.userId);
                                                     setMainData({
-                                                        userId: userId,
+                                                        userId: e.userId,
                                                         libraryId: e.libraryId
                                                     });
                                                 }}
@@ -82,7 +79,7 @@ const AVR = () => {
                                     </div>
 
                                     <div role="tabpanel" hidden={tabId !== 2} id={`simple-tabpanel-2`} aria-labelledby={`simple-tab-2`}>
-                                        { tabId === 2 && <AViewBorrower userId={userId} /> }
+                                        { tabId === 2 && <AViewBorrower mainData={mainData} /> }
                                     </div>
                                 </div>
                             </div>

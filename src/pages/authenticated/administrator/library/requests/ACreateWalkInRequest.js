@@ -95,7 +95,7 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
             formData.append('type', 'WALK-IN');
             formData.append('fromDate', fromDate.format('YYYY-MM-DD'));
             formData.append('toDate', toDate.format('YYYY-MM-DD'));
-            formData.append('purpose', purpose !== 'reason13' ? purposeList.filter((p) => p.id === purpose)?.text : otherPurpose);
+            formData.append('purpose', purpose !== 'reason13' ? purposeList.find((p) => p.id === purpose)?.text : otherPurpose);
             selectedRow.forEach((id) => formData.append('bookId[]', id));
 
             const response = await axios.post(`${url}/admin/books/create_walkin_request`, formData, {
@@ -114,8 +114,6 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
             setToastStatus('success');
             setToastMessage(response.data.message);
         } catch (error) {
-            return console.log(error);
-
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');
@@ -338,7 +336,7 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                                             <DemoContainer components={['DatePicker']}>
                                                                 <DatePicker 
                                                                     minDate={fromDate}
-                                                                    maxDate={fromDate && fromDate.add(7, 'day')}
+                                                                    maxDate={fromDate && fromDate.add(12, 'day')}
                                                                     value={toDate} 
                                                                     onChange={(e) => setToDate(e)} 
                                                                     label={<p>To <span className='text-danger'>*</span></p>} sx={{ width: '100%' }} 
@@ -412,7 +410,7 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                                                                 columns={tableColumns} 
                                                                                 data={books}
                                                                                 isRowDisabled={(row) => { 
-                                                                                    return !['AVAILABLE', 'RECOMMENDED'].includes(row.availabilityStatus);
+                                                                                    return !['AVAILABLE', 'RECOMMENDED'].includes(row.availabilityStatus) || (!row.pdf_copy && row.copies_count <= 0);
                                                                                 }}
                                                                                 selectableRows={true}
                                                                                 selectedRows={selectedRow}

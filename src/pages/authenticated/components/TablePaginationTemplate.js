@@ -1,18 +1,18 @@
 import { TablePagination } from '@mui/material';
-import React, { useState } from 'react'
 
-const TablePaginationTemplate = ({ dataset, labelRowsPerPage, callbackFunction }) => {
-    const [page, setPage] = useState(0);
-    const [rowsPerPage, setRowsPerPage] = useState(12);
+const TablePaginationTemplate = ({ dataset, rowsPerPage = 12, page = 0, rowsPerPageOptions = [12, 24, 36, 60], labelRowsPerPage, callbackFunction }) => {
+    const handleChangePage = (_, newPage) => {
+        callbackFunction({
+            rows: rowsPerPage,
+            page: newPage
+        });
+    };
 
-    const handleChangePage = (_, newPage) => setPage(newPage);
     const handleChangeRowsPerPage = (event) => {
         callbackFunction({
             rows: event.target.value,
             page: 0
         });
-        setRowsPerPage(event.target.value);
-        setPage(0);
     };
 
     return (
@@ -46,7 +46,7 @@ const TablePaginationTemplate = ({ dataset, labelRowsPerPage, callbackFunction }
                 onPageChange={handleChangePage}
                 onRowsPerPageChange={handleChangeRowsPerPage}
                 rowsPerPage={rowsPerPage}
-                rowsPerPageOptions={[12, 24, 36, 60]}
+                rowsPerPageOptions={rowsPerPageOptions}
                 labelRowsPerPage={labelRowsPerPage}
             />
         </>

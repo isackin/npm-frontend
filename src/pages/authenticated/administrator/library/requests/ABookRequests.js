@@ -48,6 +48,7 @@ const ABookRequests = ({ type }) => {
             });
             
             const processedData = response.data.reservations.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
+            console.log(processedData);
             setBookReservation(processedData);
         } catch (error) {
             if(error.response.status === 500) {
@@ -72,14 +73,6 @@ const ABookRequests = ({ type }) => {
             sortable: true,
         },
         {
-            name: "Date Range",
-            selector: row => {
-                return `${formatDateToReadable(row.from_date)} to ${formatDateToReadable(row.to_date)} ${countDays(row.from_date, row.to_date)}`;
-            },
-            sortable: true,
-            width: "370px"
-        },
-        {
             name: "Books",
             selector: row => `${String(row.borrowed_books[0].books.catalog.title).substring(0, 30)}${String(row.borrowed_books[0].books.catalog.title).length > 30 ? '...' : ''} ${row.borrowed_books.length > 1 ? `+${row.borrowed_books.length - 1} more` : ''}`,
             width: '230px'
@@ -87,7 +80,7 @@ const ABookRequests = ({ type }) => {
         {
             name: "Date of Request",
             selector: row => formatDateToReadable(row.created_at, true),
-            width: '220px'
+            width: '270px'
         },
         {
             name: "Status",
@@ -142,12 +135,6 @@ const ABookRequests = ({ type }) => {
                             data={bookReservation}
                             selectableRows={false}
                             selectedRows={null}
-                            // conditionalStyle={[
-                            //     {
-                            //         when: row => dayjs(row.to_date).diff(dayjs()) <= 2 && row.borrowed_books.find((dd) => !["CANCELLED", "LOST", "RETURNED", "REJECTED"].includes(dd.status)),
-                            //         classNames: ['bg-danger']
-                            //     }
-                            // ]}
                         /> : <NoDataFound message="No book request yet." />
             }
         </>
