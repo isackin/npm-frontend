@@ -290,7 +290,7 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                                 let c = books.find((m) => m.copies.some((b) => { return b.unique_identifier === e; }));
 
                                                 if(c) {
-                                                    if(c.status === "AVAILABLE") {
+                                                    if(c.copies.find((b) => { return b.unique_identifier === e; }).status === "AVAILABLE") {
                                                         if(!selectedRow.some((s) => s === c.id)) {
                                                             setSelectedRow(prev => [...prev, {
                                                                 id: c.id,

@@ -56,8 +56,6 @@ const AModalUpdateBooKExtensionRequest = ({ data, id, modalTitle, callbackFuncti
             setToastStatus('success');
             setToastMessage(response.data.message);
         } catch(error) {
-            return console.log(error);
-            
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');

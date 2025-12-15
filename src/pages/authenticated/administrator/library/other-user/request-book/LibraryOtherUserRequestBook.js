@@ -5,13 +5,14 @@ import useGetToken from '../../../../../../hooks/useGetToken';
 import useSystemURLCon from '../../../../../../hooks/useSystemURLCon';
 import { useNavigate } from 'react-router-dom';
 import SkeletonLoader from '../../../../components/SkeletonLoader/SkeletonLoader';
-import { FormControl, InputLabel, OutlinedInput, Tooltip } from '@mui/material';
+import { FormControl, IconButton, InputLabel, OutlinedInput, Tooltip } from '@mui/material';
 import NoDataFound from '../../../../components/NoDataFound';
 import LRBModalRequestBook from './components/LRBModalRequestBook';
 import axios from 'axios';
 import BookCard from './components/BookCard';
 import TablePaginationTemplate from '../../../../components/TablePaginationTemplate';
 import LRBModalBookPolicies from './components/LRBModalBookPolicies';
+import QRScannerTemplate from '../../../../components/QRScannerTemplate/QRScannerTemplate';
 
 const LibraryOtherUserRequestBook = () => {
     const { getToken, removeToken } = useGetToken();
@@ -138,6 +139,11 @@ const LibraryOtherUserRequestBook = () => {
         }
     }
 
+    useEffect(() => {
+        console.log('selectedBook: .... ', selectedBook);
+        
+    }, [selectedBook]);
+
     const handleReset = () => setSelectedBook([]);
 
     return (
@@ -160,6 +166,38 @@ const LibraryOtherUserRequestBook = () => {
                 <div className="container-fluid">
                     <div className="row">
                         <div className="col-xl-12">
+                            {
+                                modalIndex === 0 &&
+                                <QRScannerTemplate 
+                                    id={modalOpenId}
+                                    callbackFunction={(e) => {
+                                        console.log(e);
+                                        
+                                        setIsModalOpen('NO');
+                                        setModalData(null);
+                                        setModalIndex(null);
+
+                                        if(e) {
+                                            let c = filteredBooks.find((m) => m.copies.some((b) => { return b.unique_identifier === e; }));
+
+                                            if(c) {
+                                                if(c.copies.find((b) => { return b.unique_identifier === e; }).status === "AVAILABLE") {
+                                                    if(!filteredBooks.some((s) => s === c.id)) {
+                                                        
+                                                        setSelectedBook(prev => [...prev, {
+                                                            ...c,
+                                                            preferredBookCopy: e
+                                                        }]);
+                                                    }
+                                                } else alert("Book is unavailable. Please try again.");
+
+                                                return;
+                                            } else alert(`The QR code data provided does not correspond to an existing book.`);
+                                        }
+                                    }}
+                                />
+                            }
+
                             <div className="card border-0 shadow-0 elevation-0 rounded-0 bg-transparent">
                                 {
                                     !isFetchingBooks &&
@@ -194,6 +232,16 @@ const LibraryOtherUserRequestBook = () => {
                                                 id="requestBookSearch"
                                                 type="text"
                                                 label={<p>Search</p>}
+                                                endAdornment={
+                                                    <IconButton data-toggle="modal" data-target={`#qr_code_scanner_0`} onClick={() => {
+                                                        setIsModalOpen('YES');
+                                                        setModalOpenId(0);
+                                                        setModalIndex(0);
+                                                        setModalData(null);
+                                                    }}>
+                                                        <span className="material-icons-outlined">qr_code</span>
+                                                    </IconButton>
+                                                }
                                             />
                                         </FormControl>
                                     </div>

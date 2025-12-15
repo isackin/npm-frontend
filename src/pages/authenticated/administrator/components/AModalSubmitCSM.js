@@ -127,8 +127,6 @@ const AModalSubmitCSM = ({ data, id, callbackFunction }) => {
             setToastStatus('success');
             setToastMessage(response.data.message);
         } catch(error) {
-            return console.log(error);
-
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');

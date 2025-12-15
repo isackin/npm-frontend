@@ -37,8 +37,6 @@ const ABD = ({ book_id }) => {
                 setBookInfo(response.data.book);
             }
         } catch (error) {
-            return console.log(error);
-            
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');

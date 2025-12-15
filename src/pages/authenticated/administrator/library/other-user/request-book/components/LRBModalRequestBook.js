@@ -74,7 +74,11 @@ const LRBModalRequestBook = ({ id, data, modalTitle, callbackFunction }) => {
             formData.append('fromDate', fromDate.format('YYYY-MM-DD'));
             formData.append('toDate', toDate.format('YYYY-MM-DD'));
             formData.append('purpose', purpose !== 'reason13' ? purposeList.find((p) => p.id === purpose)?.text : otherPurpose);
-            data.forEach((book) => formData.append('bookId[]', book.id));
+    
+            data.forEach((s, index) => {
+                formData.append(`data[${index}][bookId]`, s.id)
+                formData.append(`data[${index}][preferredBookCopy]`, s.preferredBookCopy)
+            });
 
             const response = await axios.post(`${url}/admin/books/create_walkin_request`, formData, {
                 onUploadProgress: (progressEvent) => {
@@ -128,7 +132,7 @@ const LRBModalRequestBook = ({ id, data, modalTitle, callbackFunction }) => {
                                     <DemoContainer components={['DatePicker']}>
                                         <DatePicker 
                                             className='bg-white'
-                                            minDate={dayjs()}
+                                            minDate={dayjs().add(1, 'day')}
                                             value={fromDate} 
                                             onChange={(e) => setFromDate(e)} 
                                             label={<p>From <span className='text-danger'>*</span></p>} 

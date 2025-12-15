@@ -69,8 +69,6 @@ const ModalShowUploadedRequirements = ({ data, id, modalTitle, callbackFunction 
             } : l);
             setLocked(a);
         } catch (error) {
-            return console.log(error);
-            
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');
