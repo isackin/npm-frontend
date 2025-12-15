@@ -1,15 +1,28 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import PageName from '../../../../components/PageName';
 import TabTemplate from '../../../../components/TabTemplate';
 import ARequestInfo from './ARequestInfo';
 import AViewBorrower from './AViewBorrower';
 import ARequestExtension from './ARequestExtension';
+import useBookExtensionRequestCheck from '../../../../../../hooks/useBookExtensionRequestCheck';
+import useEchoBroadcast from '../../../../../../hooks/useEchoBroadCast';
 
 const AVR = () => {
     const { trace_number } = useParams();
     const [tabId, setTabId] = useState(0);
     const [mainData, setMainData] = useState(null);
+
+    const { echoInstance } = useEchoBroadcast();
+    const { hasPendingBookExtension, refreshCheck } = useBookExtensionRequestCheck('admin/books/get_book_reservation/check_for_pending_extension', mainData);
+    
+    useEffect(() => {
+        if(echoInstance) {
+            const channelName = "initialize-library-updates"; 
+            echoInstance.private(channelName).listen('BELibrary', (_) => refreshCheck());
+            return () => echoInstance.leave(channelName);
+        }
+    }, [echoInstance]);
     
     return (
         <>
@@ -35,7 +48,7 @@ const AVR = () => {
                     <div className="row fade-up">
                         <div className="col-xl-12">
                             <TabTemplate 
-                                disabled={!mainData?.userId}
+                                disabled={!mainData}
                                 tabId={tabId}
                                 tabs={[
                                     {
@@ -45,7 +58,9 @@ const AVR = () => {
                                     },
                                     {
                                         icon: "date_range",
-                                        label: "Extension",
+                                        label: <>
+                                            Extension {(mainData && hasPendingBookExtension) ? <span className='material-icons-outlined ml-1 text-danger'>priority_high</span> : ''}
+                                        </>,
                                         index: 1
                                     },
                                     {
@@ -75,7 +90,7 @@ const AVR = () => {
                                     </div>
 
                                     <div role="tabpanel" hidden={tabId !== 1} className='pt-4' id={`simple-tabpanel-1`} aria-labelledby={`simple-tab-1`}>
-                                        { tabId === 1 && <ARequestExtension mainData={mainData} /> }
+                                        { (tabId === 1 && mainData) && <ARequestExtension mainData={mainData} /> }
                                     </div>
 
                                     <div role="tabpanel" hidden={tabId !== 2} id={`simple-tabpanel-2`} aria-labelledby={`simple-tab-2`}>

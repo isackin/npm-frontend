@@ -9,6 +9,7 @@ const TabTemplate = ({ tabs, tabId, callbackFunction, centered = false, variant 
         return (
             <div className={`d-flex align-items-center ${tabId === index && 'text-bold'}`}>
                 <span className='material-icons-outlined mr-2' style={{ fontSize: "18px" }}>{icon}</span>
+                {/* <div className='d-flex align-items-center' style={{ paddingTop: '2px' }} dangerouslySetInnerHTML={{ __html: label  }} /> */}
                 { label }
             </div>
         );
