@@ -102,7 +102,11 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
             formData.append('fromDate', fromDate.format('YYYY-MM-DD'));
             formData.append('toDate', toDate.format('YYYY-MM-DD'));
             formData.append('purpose', purpose !== 'reason13' ? purposeList.find((p) => p.id === purpose)?.text : otherPurpose);
-            selectedRow.forEach((id) => formData.append('bookId[]', id));
+            
+            selectedRow.forEach((s, index) => {
+                formData.append(`data[${index}][bookId]`, s.id)
+                formData.append(`data[${index}][preferredBookCopy]`, s.preferredBookCopy)
+            });
 
             const response = await axios.post(`${url}/admin/books/create_walkin_request`, formData, {
                 onUploadProgress: (progressEvent) => {
@@ -148,6 +152,8 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                 }
             });
 
+            console.log(response.data.books);
+            
             const processedData = response.data.books.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
             setBooks(processedData);
         } catch (error) {
@@ -192,7 +198,7 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
         },
         {
             name: "Available Copies",
-            selector: row => row.copies_count > 0 ? row.copies_count : <i className='text-muted'>-- None --</i>,
+            selector: row => row.copies.length > 0 ? row.copies.length : <i className='text-muted'>-- None --</i>,
             sortable: true,
         },
         {
@@ -270,14 +276,34 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                         setModalIndex(null);
 
                                         if(e) {
-                                            let c = borrowers.some((m) => Number(m.id) === Number(e));
-                                            if(c) {
-                                                setBorrower(e);
-                                                setSelectedRow([]);
-                                                GetUserAvailableBook(e);
+                                            let error = false;
+
+                                            if(modalOpenId === 0) {
+                                                let c = borrowers.some((m) => Number(m.id) === Number(e));
+                                                if(c) {
+                                                    setBorrower(e);
+                                                    setSelectedRow([]);
+                                                    GetUserAvailableBook(e);
+                                                    return;
+                                                } error = true;
                                             } else {
-                                                alert("The QR code data provided does not correspond to an existing user record.");
+                                                let c = books.find((m) => m.copies.some((b) => { return b.unique_identifier === e; }));
+
+                                                if(c) {
+                                                    if(c.status === "AVAILABLE") {
+                                                        if(!selectedRow.some((s) => s === c.id)) {
+                                                            setSelectedRow(prev => [...prev, {
+                                                                id: c.id,
+                                                                preferredBookCopy: e
+                                                            }]);
+                                                        }
+                                                    } else alert("Book is unavailable. Please try again.");
+
+                                                    return;
+                                                } error = true;
                                             }
+
+                                            if(error) alert(`The QR code data provided does not correspond to an existing ${modalOpenId === 0 ? 'user' : 'book'}.`);
                                         }
                                     }}
                                 />
@@ -440,9 +466,9 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                                                                 progressPending={isFetchingBooks}
                                                                                 columns={tableColumns} 
                                                                                 searchEndAdornment={
-                                                                                    <IconButton data-toggle="modal" data-target={`#qr_code_scanner_0`} onClick={() => {
+                                                                                    <IconButton data-toggle="modal" data-target={`#qr_code_scanner_1`} onClick={() => {
                                                                                         setIsModalOpen('YES');
-                                                                                        setModalOpenId(0);
+                                                                                        setModalOpenId(1);
                                                                                         setModalIndex(0);
                                                                                         setModalData(null);
                                                                                     }}>
@@ -454,10 +480,14 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                                                                     return !['AVAILABLE', 'RECOMMENDED'].includes(row.availabilityStatus) || (!row.pdf_copy && row.copies_count <= 0);
                                                                                 }}
                                                                                 selectableRows={true}
-                                                                                selectedRows={selectedRow}
+                                                                                selectedRows={selectedRow.map(row => row.id)}
                                                                                 onSelectedRowsChange={(ids) => {
                                                                                     const normalized = Array.isArray(ids) ? ids.map(Number) : [];
-                                                                                    setSelectedRow(normalized);
+                                                                                    const keptObjects = selectedRow.filter(obj => normalized.includes(obj.id));
+                                                                                    const existingIds = keptObjects.map(obj => obj.id);
+                                                                                    const newIds = normalized.filter(id => !existingIds.includes(id));
+                                                                                    const newObjects = newIds.map(id => ({ id }));
+                                                                                    setSelectedRow([...keptObjects, ...newObjects]);
                                                                                 }}
                                                                             /> : <NoDataFound message="No books yet." />
                                                                 }

@@ -28,9 +28,7 @@ const useBookReservationCheck = (customUrl, mainData) => {
     };
 
     useEffect(() => {
-        if(mainData) {
-            console.log("mainData: ", mainData);
-            
+        if(mainData !== null) {
             BookReservationCheck();
         }    
     }, [mainData, customUrl]);
