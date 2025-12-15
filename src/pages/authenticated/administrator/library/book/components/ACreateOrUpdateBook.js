@@ -63,7 +63,7 @@ const ACreateOrUpdateBook = ({ data, id, httpMethod, callbackFunction }) => {
 
     useEffect(() => {
         if($('.result') && window.initializeCropper) {
-            window.initializeCropper();
+            window.initializeCropper(1);
         }
 
         if ($(".basicwizard").length > 0) {

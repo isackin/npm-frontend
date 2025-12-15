@@ -233,6 +233,18 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
                             data={reservation.borrowed_books}
                             selectableRows={false}
                             selectedRows={null}
+                            conditionalStyle={[ 
+                                {
+                                    when: (row) => row.id > 0,
+                                    style: (row) => { 
+                                        return {
+                                            opacity: 0,
+                                            '--row-animation-delay': `${row.index * 0.2}s`,
+                                            backgroundColor: (dayjs().diff(row.to_date) >= 0 && row.status === "EXPIRED") ? '#FFFF8F' : 'white'
+                                        };
+                                    },
+                                },
+                            ]}
                         />
 
                         {

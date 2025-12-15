@@ -19,7 +19,8 @@ const NMPDataTable = ({
     withExport = false,
     conditionalStyle = [],
     isDense = false,
-    isSingleChoose = false
+    isSingleChoose = false,
+    searchEndAdornment = null
 }) => {
     const [searchText, setSearchText] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
@@ -174,6 +175,7 @@ const NMPDataTable = ({
                             id="NMPDatatableSearch"
                             type="text"
                             label={<p>Search</p>}
+                            endAdornment={searchEndAdornment}
                         />
                     </FormControl>
                 </div>

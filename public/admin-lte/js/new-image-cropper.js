@@ -1,4 +1,4 @@
-function initializeCropper() {
+function initializeCropper(aspectRatio = 1) {
     let result  = document.querySelector('.result');
     let upload  = document.querySelector('#file-input');
     let done    = document.querySelector('#done_adjust');
@@ -19,7 +19,7 @@ function initializeCropper() {
                         result.appendChild(img);
 
                         cropper = new Cropper(img, {
-                            aspectRatio: 1,
+                            aspectRatio: aspectRatio,
                             viewMode: 1,
                             minCropBoxWidth: 200,
                             minCropBoxHeight: 200
@@ -45,7 +45,7 @@ function initializeCropper() {
 
                 reader.onloadend = function() {
                     var base64data = reader.result;
-                    let receiver = $('#image_data').val(base64data);
+                    $('#image_data').val(base64data);
                 }
             });
         });

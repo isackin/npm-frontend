@@ -5,7 +5,7 @@ function initializeCropper() {
 
     if(result) {
         let cropper = '';
-
+        
         upload.addEventListener('change', e => {
             if (e.target.files.length) {
                 const reader = new FileReader();

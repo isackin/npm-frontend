@@ -4,13 +4,13 @@ import axios from 'axios';
 import useGetToken from './useGetToken';
 import { useNavigate } from 'react-router-dom';
 
-const useBookExtensionRequestCheck = (customUrl, mainData) => {
+const useBookReservationCheck = (customUrl, mainData) => {
     const { getToken, removeToken } = useGetToken();
     const navigate = useNavigate();
     const { url } = useSystemURLCon();
-    const [hasPendingBookExtension, setHasPendingBookExtension] = useState(false);
+    const [bookReservationCheck, setBookReservationCheck] = useState(null);
 
-    const BookExtensionRequestCheck = async () => {
+    const BookReservationCheck = async () => {
         try {
             const token = getToken('csrf-token');
             const response = await axios.post(`${url}/${customUrl}`, {
@@ -20,7 +20,7 @@ const useBookExtensionRequestCheck = (customUrl, mainData) => {
                 headers: { Authorization: `Bearer ${token}` }
             });
             
-            setHasPendingBookExtension(response.data.pendingExtensionCheck);
+            setBookReservationCheck(response.data.bookReservationCheck);
         } catch (error) {
             removeToken('csrf-token');
             navigate('/access-denied');
@@ -31,11 +31,11 @@ const useBookExtensionRequestCheck = (customUrl, mainData) => {
         if(mainData) {
             console.log("mainData: ", mainData);
             
-            BookExtensionRequestCheck();
+            BookReservationCheck();
         }    
     }, [mainData, customUrl]);
 
-    return { hasPendingBookExtension, refreshCheck: BookExtensionRequestCheck };
+    return { bookReservationCheck, refreshCheck: BookReservationCheck };
 }
 
-export default useBookExtensionRequestCheck;
+export default useBookReservationCheck;

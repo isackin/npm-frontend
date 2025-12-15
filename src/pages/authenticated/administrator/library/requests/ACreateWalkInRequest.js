@@ -439,6 +439,16 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                                                                 withExport
                                                                                 progressPending={isFetchingBooks}
                                                                                 columns={tableColumns} 
+                                                                                searchEndAdornment={
+                                                                                    <IconButton data-toggle="modal" data-target={`#qr_code_scanner_0`} onClick={() => {
+                                                                                        setIsModalOpen('YES');
+                                                                                        setModalOpenId(0);
+                                                                                        setModalIndex(0);
+                                                                                        setModalData(null);
+                                                                                    }}>
+                                                                                        <span className="material-icons-outlined">qr_code</span>
+                                                                                    </IconButton>
+                                                                                }
                                                                                 data={books}
                                                                                 isRowDisabled={(row) => { 
                                                                                     return !['AVAILABLE', 'RECOMMENDED'].includes(row.availabilityStatus) || (!row.pdf_copy && row.copies_count <= 0);

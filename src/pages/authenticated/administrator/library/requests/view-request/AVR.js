@@ -5,8 +5,8 @@ import TabTemplate from '../../../../components/TabTemplate';
 import ARequestInfo from './ARequestInfo';
 import AViewBorrower from './AViewBorrower';
 import ARequestExtension from './ARequestExtension';
-import useBookExtensionRequestCheck from '../../../../../../hooks/useBookExtensionRequestCheck';
 import useEchoBroadcast from '../../../../../../hooks/useEchoBroadCast';
+import useBookReservationCheck from '../../../../../../hooks/useBookReservationCheck';
 
 const AVR = () => {
     const { trace_number } = useParams();
@@ -14,7 +14,7 @@ const AVR = () => {
     const [mainData, setMainData] = useState(null);
 
     const { echoInstance } = useEchoBroadcast();
-    const { hasPendingBookExtension, refreshCheck } = useBookExtensionRequestCheck('admin/books/get_book_reservation/check_for_pending_extension', mainData);
+    const { bookReservationCheck, refreshCheck } = useBookReservationCheck('admin/books/get_book_reservation/check_for_book_reservation', mainData);
     
     useEffect(() => {
         if(echoInstance) {
@@ -53,13 +53,15 @@ const AVR = () => {
                                 tabs={[
                                     {
                                         icon: "info",
-                                        label: "Request Details",
+                                        label: <>
+                                            Request Details {(mainData && bookReservationCheck?.hasBooksNeedAction) ? <span className='material-icons-outlined ml-1 text-danger'>priority_high</span> : ''}
+                                        </>,
                                         index: 0
                                     },
                                     {
                                         icon: "date_range",
                                         label: <>
-                                            Extension {(mainData && hasPendingBookExtension) ? <span className='material-icons-outlined ml-1 text-danger'>priority_high</span> : ''}
+                                            Extension {(mainData && bookReservationCheck?.hasPendingReservation) ? <span className='material-icons-outlined ml-1 text-danger'>priority_high</span> : ''}
                                         </>,
                                         index: 1
                                     },

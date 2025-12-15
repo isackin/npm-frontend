@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import PageName from '../../../components/PageName';
 import useGetToken from '../../../../../hooks/useGetToken';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import useSystemURLCon from '../../../../../hooks/useSystemURLCon';
 import axios from 'axios';
 import ProfilePictureWithOnLoad from '../../components/ProfilePictureWithOnLoad';
@@ -12,6 +12,7 @@ import NMPDataTable from '../../../components/NMPDataTable/NMPDataTable';
 import NoDataFound from '../../../components/NoDataFound';
 import useEchoBroadcast from '../../../../../hooks/useEchoBroadCast';
 import { Chip } from '@mui/material';
+import { QRCodeSVG } from 'qrcode.react';
 
 const ABooks = () => {
     const { getToken, removeToken } = useGetToken();
@@ -72,6 +73,13 @@ const ABooks = () => {
             selector: row => row.id,
             sortable: true,
             width: "120px"
+        },
+        {
+            name: "QR",
+            cell: (row) => <ProfilePictureWithOnLoad src={`${urlWithoutToken}/qr/book/${row.qr}`} alt={`book_alt_${row.id}`} isRounded={false} />,
+            ignoreRowClick: true,
+            width: "80px",
+            style: { whiteSpace: "nowrap" },
         },
         {
             name: "Photo",
