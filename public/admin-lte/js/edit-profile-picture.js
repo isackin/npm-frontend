@@ -6,13 +6,6 @@ function initializeCropper() {
     if(result) {
         let cropper = '';
 
-        // cropper = new Cropper(image, {
-        //     aspectRatio: 1,
-        //     viewMode: 1,
-        //     minCropBoxWidth: 200,
-        //     minCropBoxHeight: 200
-        // });
-
         upload.addEventListener('change', e => {
             if (e.target.files.length) {
                 const reader = new FileReader();
