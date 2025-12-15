@@ -10,7 +10,7 @@ const QRScannerTemplate = ({ callbackFunction, id }) => {
         detectedCodes.forEach(code => {
             setIsPaused(true);
             callbackFunction(code.rawValue);
-            $(`#qr_code_scanner_${id}`).modal('hide');
+            return $(`#qr_code_scanner_${id}`).modal('hide');
         });
     };
 

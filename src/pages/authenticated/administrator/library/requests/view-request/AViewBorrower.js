@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import SkeletonLoader from '../../../../components/SkeletonLoader/SkeletonLoader';
 import axios from 'axios';
 
-const AViewBorrower = ({ mainData }) => {
+const AViewBorrower = ({ userId }) => {
     const [trainee, setTrainee] = useState(null);
     const [isFetching, setIsFetching] = useState(true);
     const { getToken, removeToken } = useGetToken();
@@ -18,7 +18,7 @@ const AViewBorrower = ({ mainData }) => {
             setIsFetching(true);
 
             const token = getToken('csrf-token');
-            const response = await axios.get(`${url}/admin/trainee-info/${mainData.userId}`, {
+            const response = await axios.get(`${url}/admin/trainee-info/${userId}`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             
@@ -34,7 +34,7 @@ const AViewBorrower = ({ mainData }) => {
     useEffect(() => {
         GetTraineeFromRequest();
         return () => {};
-    }, [mainData]);
+    }, [userId]);
 
     return (
         <>

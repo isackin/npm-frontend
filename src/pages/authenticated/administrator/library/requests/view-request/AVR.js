@@ -79,7 +79,7 @@ const AVR = () => {
                                     </div>
 
                                     <div role="tabpanel" hidden={tabId !== 2} id={`simple-tabpanel-2`} aria-labelledby={`simple-tab-2`}>
-                                        { tabId === 2 && <AViewBorrower mainData={mainData} /> }
+                                        { tabId === 2 && <AViewBorrower userId={mainData.userId} /> }
                                     </div>
                                 </div>
                             </div>

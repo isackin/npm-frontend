@@ -148,13 +148,9 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                 }
             });
 
-            console.log(response.data.books);
-            
             const processedData = response.data.books.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
             setBooks(processedData);
         } catch (error) {
-            return console.log(error);
-            
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');
@@ -269,15 +265,20 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                 <QRScannerTemplate 
                                     id={modalOpenId}
                                     callbackFunction={(e) => {
-                                        if(e) {
-                                            setBorrower(e);
-                                            setSelectedRow([]);
-                                            GetUserAvailableBook(e);
-                                        }
-
                                         setIsModalOpen('NO');
                                         setModalData(null);
                                         setModalIndex(null);
+
+                                        if(e) {
+                                            let c = borrowers.some((m) => Number(m.id) === Number(e));
+                                            if(c) {
+                                                setBorrower(e);
+                                                setSelectedRow([]);
+                                                GetUserAvailableBook(e);
+                                            } else {
+                                                alert("The QR code data provided does not correspond to an existing user record.");
+                                            }
+                                        }
                                     }}
                                 />
                             }

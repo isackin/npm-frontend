@@ -179,6 +179,18 @@ const ARequestExtension = ({ mainData }) => {
                             data={filteredRequests}
                             selectableRows={false}
                             selectedRows={null}
+                            conditionalStyle={[ 
+                                {
+                                    when: (row) => row.id > 0,
+                                    style: (row) => { 
+                                        return {
+                                            opacity: 0,
+                                            '--row-animation-delay': `${row.index * 0.2}s`,
+                                            backgroundColor: row.extending_books.some((r) => r.status === "PENDING") ? '#FFFF8F' : 'white'
+                                        };
+                                    },
+                                },
+                            ]}
                         /> : <NoDataFound message="No data found." />
             }
         </>

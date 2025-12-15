@@ -36,6 +36,8 @@ const LibraryViewMyRequest = ({ trace_number, callbackFunction }) => {
                 }
             });
 
+            console.log(response.data.reservations);
+            
             const processedReservationData = {
                 ...response.data.reservations,
                 borrowed_books: response.data.reservations.borrowed_books.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item)
@@ -169,7 +171,7 @@ const LibraryViewMyRequest = ({ trace_number, callbackFunction }) => {
                                                     modalCallbackFunction={() => {}}
                                                     traceNumber={trace_number}
                                                     index={index}
-                                                    status={book.status}
+                                                    status={`${book.status}${book.book && ` • ${book.book.unique_identifier}`}`}
                                                 />
                                             </div>
                                         ))
