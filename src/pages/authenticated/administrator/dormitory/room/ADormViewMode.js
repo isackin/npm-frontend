@@ -80,7 +80,7 @@ const ADormViewMode = ({ data }) => {
 
                                     <div className="row border-bottom py-2">
                                         <div className="col-xl-3 text-bold">Type:</div>
-                                        <div className="col-xl-9">{type}</div>
+                                        <div className="col-xl-9">{type === 'YES' ? 'AIR-CONDITIONED' : 'NOT AIR-CONDITIONED'}</div>
                                     </div>
 
                                     <div className="row border-bottom py-2">

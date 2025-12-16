@@ -160,7 +160,6 @@ const LibraryViewMyRequest = ({ trace_number, callbackFunction }) => {
                                             <div className="col-xl-3" key={index}>
                                                 <div className='text-bold text-muted' style={{ lineHeight: '10px' }}>Current Date</div>
                                                 <div className='mb-2' style={{ fontSize: '12px' }}>{`${formatDateToReadable(book.from_date)} to ${formatDateToReadable(book.to_date)} ${countDays(book.from_date, book.to_date)}`}</div>
-
                                                 <BookCard 
                                                     selectedBook={[book]}
                                                     book={book}
@@ -169,7 +168,7 @@ const LibraryViewMyRequest = ({ trace_number, callbackFunction }) => {
                                                     modalCallbackFunction={() => {}}
                                                     traceNumber={trace_number}
                                                     index={index}
-                                                    status={`${book.status}${book.book && ` • ${book.book.unique_identifier}`}`}
+                                                    status={`${book.status} ${book.book_copy_id ? ` • ${book.book.unique_identifier}` : ''}`}
                                                 />
                                             </div>
                                         ))

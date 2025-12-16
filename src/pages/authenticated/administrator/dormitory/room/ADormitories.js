@@ -78,7 +78,7 @@ const ADormitories = () => {
         },
         {
             name: "Type",
-            selector: row => row.room_type,
+            selector: row => row.is_air_conditioned === 'YES' ? 'AIR-CONDITIONED' : 'NOT AIR-CONDITIONED',
             sortable: true,
         },
         {

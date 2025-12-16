@@ -65,11 +65,11 @@ const BookCard = ({ selectedBook, book, processType, callbackFunction, modalCall
                                                     /> : ["PENDING", "APPROVED"].includes(bookDetails?.status) 
                                                         ? <Link className='d-flex align-items-center p-1' onClick={() => callbackFunction()}>
                                                             <span title='Cancel Book' className="material-icons-outlined text-danger">cancel</span>
-                                                        </Link> : (bookDetails?.status === "RECEIVED" && bookDetails?.pdf_copy) 
+                                                        </Link> : (book.status === "RECEIVED" && book.books.pdf_copy) 
                                                             ? <Link 
                                                                 className='d-flex align-items-center p-1' 
                                                                 target='_blank' 
-                                                                to={`/welcome/admin/library/my-requests/view/${props.traceNumber}/view-ebook/${bookDetails?.id}`}
+                                                                to={`/welcome/admin/library/my-requests/view/${props.traceNumber}/view-ebook/${book.book_id}`}
                                                             >
                                                                 <span title='View Book' className="material-icons-outlined">launch</span>
                                                             </Link> : <></>

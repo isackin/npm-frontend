@@ -273,9 +273,6 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                         setModalData(null);
                                         setModalIndex(null);
 
-                                        console.log(e);
-                                        
-
                                         if(e) {
                                             let error = false;
 

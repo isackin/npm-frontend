@@ -29,7 +29,7 @@ const ACreateRoom = () => {
                                         data={null}
                                         httpMethod="POST"
                                         id={0}
-                                        callbackFunction={() => navigate('/welcome/admin/dormitory/rooms')}
+                                        callbackFunction={() => navigate('/welcome/admin/dormitory/dormitories')}
                                     />
                                 </div>
                             </div>

@@ -39,7 +39,7 @@ const ACreateOrUpdateRoom = ({ data, httpMethod, id, callbackFunction }) => {
             setName(data.room_name);
             setCost(data.room_cost);
             setFeeType(data.room_fee_type);
-            setRoomType(data.room_type);
+            setRoomType(data.is_air_conditioned);
             setForType(data.room_for_type);
             setDescription(data.room_description);
 
@@ -70,17 +70,15 @@ const ACreateOrUpdateRoom = ({ data, httpMethod, id, callbackFunction }) => {
             formData.append('room_fee_type', feeType);
             formData.append('room_type', roomType);
             formData.append('room_for_type', forType);
-
-            if(httpMethod !== "POST") {
-                formData.append('room_slot', slot);
-                formData.append('room_count', roomCount);
-                if(id > 0) formData.append('documentId', id);
-            }
-
+            formData.append('room_slot', slot);
+            formData.append('room_count', roomCount);
             formData.append('room_description', description);
+            formData.append('httpMethod', httpMethod);
+
             images.forEach((img, _) => formData.append('room_image[]', img));
             dataImages.forEach((img, _) => formData.append('data_room_image[]', img.id));
-            formData.append('httpMethod', httpMethod);
+            
+            if(data) formData.append('documentId', id);
 
             const response = await axios.post(`${url}/admin/dormitory/create_or_update_dormitory`, formData, {
                 onUploadProgress: (progressEvent) => {
@@ -188,25 +186,14 @@ const ACreateOrUpdateRoom = ({ data, httpMethod, id, callbackFunction }) => {
                                         required
                                         onChange={(e) => setRoomType(e.target.value)}
                                     >
-                                        <MenuItem value="TRAINEES ENROLLED AIR-CONDITIONED">
+                                        <MenuItem value="YES">
                                             <div className='d-flex align-items-center'>
-                                                <span className='material-icons-outlined mr-2 text-primary'>air</span>TRAINEES ENROLLED AIR-CONDITIONED
+                                                <span className='material-icons-outlined mr-2 text-primary'>air</span>AIR-CONDITIONED
                                             </div>
                                         </MenuItem>
-                                        <MenuItem value="TRAINEES ENROLLED NON-AIRCON">
+                                        <MenuItem value="NO">
                                             <div className='d-flex align-items-center'>
-                                                <span className='material-icons-outlined mr-2 text-danger'>mode_fan_off</span>TRAINEES ENROLLED NON-AIRCON
-                                            </div>
-                                        </MenuItem>
-
-                                        <MenuItem value="GUESTS AIR-CONDITIONED">
-                                            <div className='d-flex align-items-center'>
-                                                <span className='material-icons-outlined mr-2 text-primary'>air</span>GUESTS AIR-CONDITIONED
-                                            </div>
-                                        </MenuItem>
-                                        <MenuItem value="GUESTS NON-AIRCON">
-                                            <div className='d-flex align-items-center'>
-                                                <span className='material-icons-outlined mr-2 text-danger'>mode_fan_off</span>GUESTS NON-AIRCON
+                                                <span className='material-icons-outlined mr-2 text-danger'>mode_fan_off</span>NOT AIR-CONDITIONED
                                             </div>
                                         </MenuItem>
                                     </Select>

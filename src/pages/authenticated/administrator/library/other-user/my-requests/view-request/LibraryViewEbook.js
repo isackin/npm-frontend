@@ -1,8 +1,5 @@
-import PageName from '../../../../../components/PageName';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import SkeletonLoader from '../../../../../components/SkeletonLoader/SkeletonLoader';
-import BookCard from '../../request-book/components/BookCard';
-import { Tooltip } from '@mui/material';
 import AViewPDFCopy from '../../../../components/ViewPDF/AViewPDFCopy';
 import { useEffect, useState } from 'react';
 import useSystemURLCon from '../../../../../../../hooks/useSystemURLCon';
@@ -16,6 +13,7 @@ const LibraryViewEbook = () => {
     const navigate = useNavigate();
     const [pdfData, setPdfData] = useState(null);
     const [isFetching, setIsFetching] = useState(true);
+    const [timeBomb, setTimeBomb] = useState('');
 
     const GetBookInfo = async () => {
         try {
@@ -23,8 +21,8 @@ const LibraryViewEbook = () => {
 
             const token = getToken('csrf-token');
             const response = await axios.post(`${url}/admin/books/get_book_info/${bookId}`, {
-                'getFileAsBlob' : true,
-                'traceNumber' : trace_number
+                getFileAsBlob : true,
+                traceNumber : trace_number
             }, {
                 headers: {
                     Authorization: `Bearer ${token}`
@@ -33,12 +31,16 @@ const LibraryViewEbook = () => {
             });
 
             if(response.status === 200) {
+                setTimeBomb(response.headers['created-at']);
+                
                 const blob = new Blob([response.data], { type: 'application/pdf' });
                 const objectURL = URL.createObjectURL(blob);
                 setPdfData(objectURL); 
             }
 
         } catch (error) {
+            return console.log(error);
+            
             removeToken('csrf-token');
             navigate('/access-denied');
         } finally {
@@ -67,7 +69,7 @@ const LibraryViewEbook = () => {
                                     {
                                         isFetching
                                             ? <SkeletonLoader onViewMode={'update'} />
-                                            : <AViewPDFCopy url={pdfData} />
+                                            : <AViewPDFCopy url={pdfData} timeBomb={timeBomb} />
                                     }
                                 </div>
                             </div>
