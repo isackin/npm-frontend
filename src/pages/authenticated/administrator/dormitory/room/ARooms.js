@@ -11,6 +11,7 @@ import NoDataFound from '../../../components/NoDataFound';
 import ModalDeleteRow from '../../components/ModalDeleteRow';
 import { Chip } from '@mui/material';
 import '../style.css';
+import ModalAddDormitoryRoom from './components/ModalAddDormitoryRoom';
 
 const ARooms = ({ room_id }) => {
     const [rooms, setRooms] = useState([]);
@@ -105,7 +106,7 @@ const ARooms = ({ room_id }) => {
     ];
 
     return (
-        <div className='p-4'>
+        <div className='px-4 pt-3'>
             {
                 modalIndex === 1 &&
                 <ModalDeleteRow
@@ -121,6 +122,30 @@ const ARooms = ({ room_id }) => {
                     }}
                 />
             }
+
+            {
+                modalIndex === 2 &&
+                <ModalAddDormitoryRoom
+                    id={modalOpenId}
+                    modalTitle={`Add Room`}
+                    data={modalData}
+                    callbackFunction={() => {
+                        setIsModalOpen('NO');
+                        GetDormitoryRooms(false);
+                        setModalData(null);
+                        setModalIndex(null);
+                    }}
+                />
+            }
+
+            <button data-toggle="modal" data-target={`#add_dorm_room_0`} onClick={() => {
+                setIsModalOpen('YES');
+                setModalData(room_id);
+                setModalIndex(2);
+                setModalOpenId(0);
+            }} className="btn btn-primary btn-sm elevation-1 mb-2">
+                <i className="fas fa-plus mr-1"></i> Add Room
+            </button>
 
             {
                 isFetching

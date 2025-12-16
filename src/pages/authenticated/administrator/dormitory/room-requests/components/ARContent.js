@@ -10,11 +10,11 @@ import useDateFormat from '../../../../../../hooks/useDateFormat';
 import { Chip } from '@mui/material';
 import dayjs from 'dayjs';
 import DropdownMenu from '../../../../components/DropdowMenu';
-import AModalUpdateRequest from './../components/AModalUpdateRequest';
+import AModalUpdateRequest from './AModalUpdateRequest';
 import ModalShowTraineeInfo from '../../../enrollment/trainee/components/ModalShowTraineeInfo';
 import useEchoBroadcast from '../../../../../../hooks/useEchoBroadCast';
 
-const ARPaid = () => {
+const ARContent = ({ type }) => {
     const { getToken, removeToken } = useGetToken();
     const navigate = useNavigate();
     const { url, urlWithoutToken } = useSystemURLCon();
@@ -30,12 +30,12 @@ const ARPaid = () => {
     }, []);
 
     useEffect(() => {
-        if(!isModalOpen) {
+        if(echoInstance) {
             const channelName = "initialize-dormitory-updates"; 
-            echoInstance.private(channelName).listen('BEDormitory', (_) => GetRoomRequests(false));
+            echoInstance.private(channelName).listen('BEDormitory', (_) => !isModalOpen && GetRoomRequests(false));
             return () => echoInstance.leave(channelName);
         }
-    }, [isModalOpen]);
+    }, [echoInstance, isModalOpen]);
 
     const GetRoomRequests = async (isInitialLoad) => {
         try {
@@ -43,7 +43,7 @@ const ARPaid = () => {
 
             const token = getToken('csrf-token');
             const response = await axios.post(`${url}/admin/dormitory/get_all_requests`, {
-                tenantStatus: ['PAID', 'PROCESSING PAYMENT']
+                tenantStatus: type
             }, {
                 headers: {
                     Authorization: `Bearer ${token}`
@@ -54,6 +54,8 @@ const ARPaid = () => {
                 setRoomRequest(response.data.room_requests);
             }
         } catch (error) {
+            return console.log(error);
+            
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');
@@ -83,7 +85,7 @@ const ARPaid = () => {
                 </div> 
             ),
             sortable: true,
-            width: "200px"
+            width: "230px"
         },
         {
             name: "For",
@@ -108,7 +110,6 @@ const ARPaid = () => {
                 </>
             ),
             ignoreRowClick: true,
-            allowOverflow: true,
             width: "120px",
             style: { whiteSpace: "nowrap" },
         },
@@ -130,7 +131,7 @@ const ARPaid = () => {
                </div> 
             ),
             sortable: true,
-            width: "180px"
+            width: "150px"
         },
         {
             name: "Actions",
@@ -174,7 +175,8 @@ const ARPaid = () => {
                     <AModalUpdateRequest
                         id={row.id}
                         data={row}
-                        canUpdateRoom={false}
+                        canUpdateRoom={true}
+                        anUpdateRoom={true}
                         modalTitle="Update Request"
                         callbackFunction={(e) => {
                             GetRoomRequests(false);
@@ -183,7 +185,6 @@ const ARPaid = () => {
                     />
                 </>
             },
-            width: "100px",
             ignoreRowClick: true
         },
     ];
@@ -201,10 +202,10 @@ const ARPaid = () => {
                             data={roomRequests}
                             selectableRows={false}
                             selectedRows={null}
-                        /> : <NoDataFound message="No paid requests yet." />
+                        /> : <NoDataFound message="No requests yet." />
             }
         </>
     )
 }
 
-export default ARPaid;
+export default ARContent;

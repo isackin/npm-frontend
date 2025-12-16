@@ -7,7 +7,6 @@ import useDateFormat from '../../../../../hooks/useDateFormat';
 import SkeletonLoader from '../../../components/SkeletonLoader/SkeletonLoader';
 import NoDataFound from '../../../components/NoDataFound';
 import NMPDataTable from '../../../components/NMPDataTable/NMPDataTable';
-import useGetCurrentUser from '../../../../../hooks/useGetCurrentUser';
 import useEchoBroadcast from '../../../../../hooks/useEchoBroadCast';
 
 const ViewActivities = () => {
@@ -18,7 +17,6 @@ const ViewActivities = () => {
     const [isFetchingActivities, setIsFetchingActivities] = useState(true);
     const { formatDateToReadable } = useDateFormat();
     const { echoInstance } = useEchoBroadcast();
-    let ab = 0;
 
     useEffect(() => {
         GetActivities(true);

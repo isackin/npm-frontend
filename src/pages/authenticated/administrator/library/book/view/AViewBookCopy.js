@@ -172,7 +172,7 @@ const AViewBookCopy = ({ book_id, canAdd }) => {
                     setModalIndex(0);
                     setModalOpenId(0);
                 }} className="btn btn-primary btn-sm elevation-1 mb-2">
-                    Add Copies
+                    <i className="fas fa-plus mr-1"></i> Add Copies
                 </button>
             }
 

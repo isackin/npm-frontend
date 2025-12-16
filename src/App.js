@@ -55,6 +55,7 @@ import LibraryOtherUserMyRequests from "./pages/authenticated/administrator/libr
 import LibraryOtherUserRequestBook from "./pages/authenticated/administrator/library/other-user/request-book/LibraryOtherUserRequestBook";
 import LibraryViewEbook from "./pages/authenticated/administrator/library/other-user/my-requests/view-request/LibraryViewEbook";
 import LMVR from "./pages/authenticated/administrator/library/other-user/my-requests/view-request/LVMR";
+import ACreateWalkInDormRequest from "./pages/authenticated/administrator/dormitory/room-requests/ACreateWalkInDormRequest";
 
 const App = () => {
     const [isEnrolled, setIsEnrolled] = useState(true);
@@ -107,6 +108,7 @@ const App = () => {
                         {/* dormitory routes */}
                         <Route path="/welcome/admin/dormitory/dormitories" element={<ADormitories />} />
                         <Route path="/welcome/admin/dormitory/room-requests" element={<ARoomRequest />} />
+                        <Route path="/welcome/admin/dormitory/create-walk-in-request" element={<ACreateWalkInDormRequest />} />
                         <Route path="/welcome/admin/dormitory/dormitories/view/:room_id" element={<AViewDormitory />} />
                         <Route path="/welcome/admin/dormitory/new" element={<ACreateRoom />} />
                         {/* masterlist routes */}
