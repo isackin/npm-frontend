@@ -43,8 +43,6 @@ const ARequestExtension = ({ mainData }) => {
                 }
             });
 
-            console.log(response.data.extensionRequests);
-            
             const processedData = response.data.extensionRequests.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
             setFilteredRequests(processedData);
         } catch (error) {

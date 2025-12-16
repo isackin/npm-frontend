@@ -47,8 +47,6 @@ const AInvoiceFV = () => {
                 }
             });
 
-            console.log(response.data.invoices);
-            
             if(response.status === 200) {
                 setInvoices(response.data.invoices);
             }

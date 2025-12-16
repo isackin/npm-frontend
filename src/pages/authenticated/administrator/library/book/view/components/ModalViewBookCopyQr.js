@@ -6,6 +6,9 @@ import { QRCodeCanvas } from 'qrcode.react';
 const ModalViewBookCopyQr = ({ data, modalTitle, id, callbackFunction }) => {
     const qrCodeRef = useRef(null);
 
+    console.log(data);
+    
+
     const downloadQRCode = () => {
         const canvas = qrCodeRef.current?.querySelector('canvas');
         if (canvas) {
@@ -34,7 +37,7 @@ const ModalViewBookCopyQr = ({ data, modalTitle, id, callbackFunction }) => {
                         <strong>{ modalTitle }</strong>
                     </span>
                 }
-                bodyClassName={'p-0 text-center'}
+                bodyClassName={' text-center bg-light'}
                 body={
                     <>
                         <div ref={qrCodeRef}>

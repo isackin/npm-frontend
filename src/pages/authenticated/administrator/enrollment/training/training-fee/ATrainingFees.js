@@ -46,8 +46,6 @@ const ATrainingFees = () => {
                     Authorization: `Bearer ${token}`,
                 }
             });
-
-            console.log(response.data.training_fees);
             
             const processedData = response.data.training_fees.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
             setTrainingFee(processedData);

@@ -9,7 +9,6 @@ import { Chip } from '@mui/material';
 import NoDataFound from '../../../../components/NoDataFound';
 import NMPDataTable from '../../../../components/NMPDataTable/NMPDataTable';
 import useEchoBroadcast from '../../../../../../hooks/useEchoBroadCast';
-// import ProfilePictureWithOnLoad from '../../../components/ProfilePictureWithOnLoad';
 import ModalAddBookCopy from './components/ModalAddBookCopy';
 import {QRCodeSVG} from 'qrcode.react';
 import ModalViewBookCopyQr from './components/ModalViewBookCopyQr';
@@ -73,7 +72,6 @@ const AViewBookCopy = ({ book_id, canAdd }) => {
         },
         {
             name: "QR",
-            // cell: (row) => <ProfilePictureWithOnLoad src={`${urlWithoutToken}/qr/book/${row.qr}`} alt={`book_alt_${row.id}`} isRounded={false} />,
             cell: (row) => <div className='p-1 elevation-1' onClick={() => {
                 setIsModalOpen('YES');
                 setModalOpenId(row.id);

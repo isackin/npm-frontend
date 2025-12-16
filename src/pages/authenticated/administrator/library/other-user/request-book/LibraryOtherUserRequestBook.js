@@ -182,7 +182,7 @@ const LibraryOtherUserRequestBook = () => {
 
                                             if(c) {
                                                 if(c.copies.find((b) => { return b.unique_identifier === e; }).status === "AVAILABLE") {
-                                                    if(!filteredBooks.some((s) => s === c.id)) {
+                                                    if(!filteredBooks.some((s) => s.id === c.id)) {
                                                         
                                                         setSelectedBook(prev => [...prev, {
                                                             ...c,

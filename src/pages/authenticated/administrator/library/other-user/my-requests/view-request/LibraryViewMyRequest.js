@@ -36,8 +36,6 @@ const LibraryViewMyRequest = ({ trace_number, callbackFunction }) => {
                 }
             });
 
-            console.log(response.data.reservations);
-            
             const processedReservationData = {
                 ...response.data.reservations,
                 borrowed_books: response.data.reservations.borrowed_books.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item)

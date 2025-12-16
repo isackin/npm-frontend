@@ -102,7 +102,6 @@ const ModalModule = ({ data, httpMethod, modalOpenId, id, modalTitle, callbackFu
                 }
             });
 
-            console.log(response.data.moduleTypes);
             setModuleTypes(response.data.moduleTypes);
         } catch(error) {
             if(error.response.status === 500) {

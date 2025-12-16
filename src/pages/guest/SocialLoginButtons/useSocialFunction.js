@@ -29,7 +29,6 @@ const useSocialFunction = () => {
             formData.append('is_from_social_login', 'YES');
 
             const response = await axios.post(`${url}/register`, formData);
-            console.log(response);
             setToken('csrf-token', response.data.token);
             navigate("/welcome/trainee/dashboard");
         } catch(error) {

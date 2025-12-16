@@ -33,8 +33,6 @@ const LibraryViewEbook = () => {
             });
 
             if(response.status === 200) {
-                console.log(response.data);
-
                 const blob = new Blob([response.data], { type: 'application/pdf' });
                 const objectURL = URL.createObjectURL(blob);
                 setPdfData(objectURL); 

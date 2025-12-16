@@ -151,8 +151,6 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                     Authorization: `Bearer ${token}`
                 }
             });
-
-            console.log(response.data.books);
             
             const processedData = response.data.books.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
             setBooks(processedData);
@@ -275,6 +273,9 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                         setModalData(null);
                                         setModalIndex(null);
 
+                                        console.log(e);
+                                        
+
                                         if(e) {
                                             let error = false;
 
@@ -291,7 +292,7 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
 
                                                 if(c) {
                                                     if(c.copies.find((b) => { return b.unique_identifier === e; }).status === "AVAILABLE") {
-                                                        if(!selectedRow.some((s) => s === c.id)) {
+                                                        if(!selectedRow.some((s) => s.id === c.id)) {
                                                             setSelectedRow(prev => [...prev, {
                                                                 id: c.id,
                                                                 preferredBookCopy: e

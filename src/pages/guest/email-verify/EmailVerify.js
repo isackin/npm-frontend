@@ -21,8 +21,6 @@ const EmailVerify = () => {
             setLoading(true);
 
             const response = await axios.get(`${url}/email/verify?expires=${queryParams.get('expires')}&hash=${queryParams.get('hash')}&id=${queryParams.get('id')}&signature=${queryParams.get('signature')}`);
-            console.log(response.data);
-
             setMessageStatus('success');
             setMessage(response.data.message);
         } catch(error) {
