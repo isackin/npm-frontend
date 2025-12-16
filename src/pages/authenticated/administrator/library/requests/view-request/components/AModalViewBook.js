@@ -92,7 +92,7 @@ const AModalViewBook = ({ data, id, modalTitle, callbackFunction }) => {
                                 </div>   
 
                                 <div className="row pb-1">
-                                    <div className="col-xl-3 text-bold">Description:</div>
+                                    <div className="col-xl-3 text-bold">Abstract:</div>
                                     <div className="col-xl-9">
                                         {  
                                             String(data.catalog.description).length > 300  

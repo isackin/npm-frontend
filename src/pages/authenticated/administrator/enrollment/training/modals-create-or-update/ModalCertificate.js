@@ -230,7 +230,7 @@ const ModalCertificate = ({ data, httpMethod, modalOpenId, id, modalTitle, callb
                 }
                 footer={
                     <>
-                        <button type='button' className='btn btn-default elevation-1 mr-2' onClick={() => handleClose()}>
+                        <button type='button' className='btn btn-default elevation-1 mr-1' onClick={() => handleClose()}>
                             <i className='fas fa-times text-danger mr-2'></i> Close
                         </button>       
                         

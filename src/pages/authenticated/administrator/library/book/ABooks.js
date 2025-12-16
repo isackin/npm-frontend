@@ -72,13 +72,6 @@ const ABooks = () => {
             sortable: true,
             width: "120px"
         },
-        // {
-        //     name: "QR",
-        //     cell: (row) => <ProfilePictureWithOnLoad src={`${urlWithoutToken}/qr/book/${row.qr}`} alt={`book_alt_${row.id}`} isRounded={false} />,
-        //     ignoreRowClick: true,
-        //     width: "80px",
-        //     style: { whiteSpace: "nowrap" },
-        // },
         {
             name: "Photo",
             cell: (row) => <ProfilePictureWithOnLoad src={`${urlWithoutToken}/book-uploaded-files/image/${row.photo}`} alt={`book_alt_${row.id}`} />,

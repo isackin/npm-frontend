@@ -1,21 +1,23 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import useSystemURLCon from '../../../../../../hooks/useSystemURLCon';
 import useGetToken from '../../../../../../hooks/useGetToken';
 import axios from 'axios';
 import SkeletonLoader from '../../../../components/SkeletonLoader/SkeletonLoader';
-import DropdownMenu from '../../../../components/DropdowMenu';
 import ModalDeleteRow from '../../../components/ModalDeleteRow';
 import { Chip } from '@mui/material';
 import NoDataFound from '../../../../components/NoDataFound';
 import NMPDataTable from '../../../../components/NMPDataTable/NMPDataTable';
 import useEchoBroadcast from '../../../../../../hooks/useEchoBroadCast';
+// import ProfilePictureWithOnLoad from '../../../components/ProfilePictureWithOnLoad';
+import ModalAddBookCopy from './components/ModalAddBookCopy';
+import {QRCodeSVG} from 'qrcode.react';
+import ModalViewBookCopyQr from './components/ModalViewBookCopyQr';
 
-const AViewBookCopy = ({ book_id }) => {
-    const [viewMode, setViewMode] = useState('view');
+const AViewBookCopy = ({ book_id, canAdd }) => {
     const { getToken, removeToken } = useGetToken();
     const navigate = useNavigate();
-    const { url } = useSystemURLCon();
+    const { url, urlWithoutToken } = useSystemURLCon();
     const [bookCopies, setBookCopies] = useState([]);
     const [isFetching, setIsFetching] = useState(true);
     const { echoInstance } = useEchoBroadcast();
@@ -24,6 +26,7 @@ const AViewBookCopy = ({ book_id }) => {
     const [modalIndex, setModalIndex] = useState(null);
     const [isModalOpen, setIsModalOpen] = useState('NO');
     const [modalData, setModalData] = useState(null);
+    
 
     useEffect(() => {
         GetBookCopy(true);
@@ -67,6 +70,21 @@ const AViewBookCopy = ({ book_id }) => {
             selector: row => row.id,
             sortable: true,
             width: "120px"
+        },
+        {
+            name: "QR",
+            // cell: (row) => <ProfilePictureWithOnLoad src={`${urlWithoutToken}/qr/book/${row.qr}`} alt={`book_alt_${row.id}`} isRounded={false} />,
+            cell: (row) => <div className='p-1 elevation-1' onClick={() => {
+                setIsModalOpen('YES');
+                setModalOpenId(row.id);
+                setModalData(row);
+                setModalIndex(2);
+            }} data-toggle="modal" data-target={`#view_book_copy_qr_${row.id}`}>
+                <QRCodeSVG size={25} value={row.id} />
+            </div>,
+            ignoreRowClick: true,
+            width: "80px",
+            style: { whiteSpace: "nowrap" },
         },
         {
             name: "Unique Identifier",
@@ -116,6 +134,48 @@ const AViewBookCopy = ({ book_id }) => {
                         setModalIndex(null);
                     }}
                 />
+            }
+
+            {
+                modalIndex === 2 &&
+                <ModalViewBookCopyQr
+                    id={modalOpenId}
+                    modalTitle={`Book Copy Qr`}
+                    data={modalData}
+                    callbackFunction={() => {
+                        setIsModalOpen('NO');
+                        GetBookCopy(false);
+                        setModalData(null);
+                        setModalIndex(null);
+                    }}
+                />
+            }
+
+            {
+                (modalIndex === 0 && canAdd) &&
+                <ModalAddBookCopy
+                    data={modalData}
+                    id={modalOpenId}
+                    modalTitle={`Add Book Copy`}
+                    callbackFunction={() => {
+                        setIsModalOpen('NO');
+                        GetBookCopy(false);
+                        setModalData(null);
+                        setModalIndex(null);
+                    }}
+                />
+            }
+
+            {
+                canAdd &&
+                <button data-toggle="modal" data-target={`#add_book_copy_0`} onClick={() => {
+                    setIsModalOpen('YES');
+                    setModalData(book_id);
+                    setModalIndex(0);
+                    setModalOpenId(0);
+                }} className="btn btn-primary btn-sm elevation-1 mb-2">
+                    Add Copies
+                </button>
             }
 
             {
