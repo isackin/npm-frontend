@@ -35,9 +35,11 @@ const ASchedule = () => {
     }, []);
 
     useEffect(() => {
-        const channelName = "initialize-training-updates"; 
-        echoInstance.private(channelName).listen('BETraining', (_) => isModalOpen === "NO" && GetSchedules(false));
-        return () => echoInstance.leave(channelName);
+        if(echoInstance) {
+            const channelName = "initialize-training-updates"; 
+            echoInstance.private(channelName).listen('BETraining', (_) => isModalOpen === "NO" && GetSchedules(false));
+            return () => echoInstance.leave(channelName);
+        }
     }, [echoInstance, isModalOpen]);
 
     const GetSchedules = async (isInitialLoad) => {

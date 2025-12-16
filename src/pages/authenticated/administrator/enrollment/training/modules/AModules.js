@@ -31,9 +31,11 @@ const AModules = () => {
     }, []);
 
     useEffect(() => {
-        const channelName = "initialize-training-updates"; 
-        echoInstance.private(channelName).listen('BETraining', (_) => isModalOpen === "NO" && GetModules(false));
-        return () => echoInstance.leave(channelName);
+        if(echoInstance) {
+            const channelName = "initialize-training-updates"; 
+            echoInstance.private(channelName).listen('BETraining', (_) => isModalOpen === "NO" && GetModules(false));
+            return () => echoInstance.leave(channelName);
+        }
     }, [echoInstance, isModalOpen]);
 
     const GetModules = async (isInitialLoad) => {

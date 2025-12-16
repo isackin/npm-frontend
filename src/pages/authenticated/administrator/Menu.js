@@ -124,7 +124,7 @@ const Menu = ({ setTheme, callbackFunction }) => {
     }
 
     useEffect(() => {
-        if(echoInstance !== false) {
+        if(echoInstance) {
             const channelName = "initialize-account-updates"; 
             echoInstance.private(channelName).listen('BEAccount', (_) => refreshUser());
             return () => echoInstance.leave(channelName);
