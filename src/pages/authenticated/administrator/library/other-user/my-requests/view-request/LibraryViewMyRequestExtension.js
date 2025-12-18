@@ -78,8 +78,8 @@ const LibraryViewMyRequestExtension = ({ mainData }) => {
 
             const token = getToken('csrf-token');
             const response = await axios.post(`${url}/admin/books/get_book_reservation/get_extension_request`, {
-                'libraryId': mainData,
-                'userId': userData?.id
+                'libraryId': mainData.libraryId,
+                'userId': mainData.userId
             }, {
                 headers: {
                     Authorization: `Bearer ${token}`
@@ -100,8 +100,8 @@ const LibraryViewMyRequestExtension = ({ mainData }) => {
 
             const token = getToken('csrf-token');
             const response = await axios.post(`${url}/admin/books/get_book_reservation/get_books_that_can_extend`, {
-                'libraryId': mainData,
-                'userId': userData?.id
+                'libraryId': mainData.libraryId,
+                'userId': mainData.userId
             }, {
                 headers: {
                     Authorization: `Bearer ${token}`
@@ -118,11 +118,11 @@ const LibraryViewMyRequestExtension = ({ mainData }) => {
     }
 
     useEffect(() => {
-        if(userData) {
+        if(mainData) {
             GetExtensionRequest(true);
             return () => {};
         }
-    }, [userData]);
+    }, [mainData]);
 
     return (
         <>

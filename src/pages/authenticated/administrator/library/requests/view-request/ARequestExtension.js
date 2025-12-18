@@ -163,7 +163,7 @@ const ARequestExtension = ({ mainData }) => {
                 setModalIndex(1);
                 setModalOpenId(0);
             }} className="btn btn-primary btn-sm elevation-1 mb-2" disabled={isFetching || booksThatCanExtend.length <= 0}>
-                Walk-in Extension Request
+                <i className="fas fa-plus mr-1"></i> Walk-in Extension Request
             </button>
 
             {

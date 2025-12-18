@@ -74,7 +74,7 @@ const ABookRequests = ({ type }) => {
         },
         {
             name: "Books",
-            selector: row => `${String(row.borrowed_books[0].books.catalog.title).substring(0, 30)}${String(row.borrowed_books[0].books.catalog.title).length > 30 ? '...' : ''} ${row.borrowed_books.length > 1 ? `+${row.borrowed_books.length - 1} more` : ''}`,
+            selector: row => `${String(row.borrowed_books[0]?.books.catalog.title).substring(0, 30)}${String(row.borrowed_books[0]?.books.catalog.title).length > 30 ? '...' : ''} ${row.borrowed_books.length > 1 ? `+${row.borrowed_books.length - 1} more` : ''}`,
             width: '230px'
         },
         {

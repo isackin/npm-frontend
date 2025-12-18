@@ -105,7 +105,7 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
             selector: row => row.status,
             cell: (row) => (
                <div className='text-center'>
-                    <Chip size="small" className="px-2 elevation-1" label={row.status} color={['CANCELLED', 'LOST', 'REJECTED'].includes(row.status) ? 'error' : ['APPROVED', 'RECEIVED'].includes(row.status) ? 'warning' : 'primary'} />
+                    <Chip size="small" className="px-2 elevation-1" label={row.status} color={['CANCELLED', 'LOST', 'REJECTED', 'EXPIRED'].includes(row.status) ? 'error' : ['APPROVED', 'RECEIVED'].includes(row.status) ? 'warning' : 'primary'} />
                </div> 
             ),
             sortable: true,
@@ -130,7 +130,7 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
                     }
                 ];
 
-                if(!['CANCELLED', 'RETURNED', 'DAMAGED', 'LOST', 'EXTENDING'].includes(row.status)) {
+                if(!['CANCELLED', 'RETURNED', 'DAMAGED', 'LOST', 'EXTENDING', 'EXPIRED'].includes(row.status)) {
                     menuItems.push({
                         'icon' : 'create',
                         'textColor' : '',
@@ -175,7 +175,7 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
                     : <>
                         <div className='border mb-3'>
                             <div className='row w-100 mx-0'> 
-                                <div className='py-1 col-xl-2 text-bold bg-light border-right border-bottom'>Transaction#</div>
+                                <div className='py-1 col-xl-2 text-bold bg-light border-right border-bottom'>Trace#</div>
                                 <div className='py-1 col-xl-4 pl-3 border-right border-bottom'>
                                     {reservation.trace_number} 
                                 </div>
@@ -240,7 +240,8 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
                                         return {
                                             opacity: 0,
                                             '--row-animation-delay': `${row.index * 0.2}s`,
-                                            backgroundColor: (dayjs().diff(row.to_date) >= 0 && row.status === "EXPIRED") ? '#FFFF8F' : 'white'
+                                            backgroundColor: (dayjs().diff(row.to_date) >= 0 && row.status === "EXPIRED") ? '#E60026' : 'white',
+                                            color: (dayjs().diff(row.to_date) >= 0 && row.status === "EXPIRED") ? '#fff' : '#000'
                                         };
                                     },
                                 },

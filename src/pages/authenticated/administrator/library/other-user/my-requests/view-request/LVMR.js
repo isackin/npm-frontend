@@ -1,14 +1,28 @@
 import { useParams } from 'react-router-dom';
 import PageName from '../../../../../components/PageName';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import TabTemplate from '../../../../../components/TabTemplate';
 import LibraryViewMyRequest from './LibraryViewMyRequest';
 import LibraryViewMyRequestExtension from './LibraryViewMyRequestExtension';
+import useBookReservationCheck from '../../../../../../../hooks/useBookReservationCheck';
+import useEchoBroadcast from '../../../../../../../hooks/useEchoBroadCast';
+import LVMRRequestFines from './LVMRRequestFines';
 
 const LMVR = () => {
     const { trace_number } = useParams();
     const [tabId, setTabId] = useState(0);
     const [mainData, setMainData] = useState(null);
+
+    const { echoInstance } = useEchoBroadcast();
+    const { bookReservationCheck, refreshCheck } = useBookReservationCheck('admin/books/get_book_reservation/check_for_book_reservation', mainData);
+    
+    useEffect(() => {
+        if(echoInstance) {
+            const channelName = "initialize-library-updates"; 
+            echoInstance.private(channelName).listen('BELibrary', (_) => refreshCheck());
+            return () => echoInstance.leave(channelName);
+        }
+    }, [echoInstance]);
 
     return (
         <>
@@ -39,20 +53,27 @@ const LMVR = () => {
                         <div className="col-xl-12">
                             <TabTemplate 
                                 tabId={tabId}
+                                disabled={!mainData}
                                 tabs={[
                                     {
                                         icon: "info",
-                                        label: "Request Details",
+                                        label: <>
+                                            Request Details {(mainData && bookReservationCheck?.hasBooksNeedAction) ? <span className='material-icons-outlined ml-1 text-danger'>priority_high</span> : ''}
+                                        </>,
                                         index: 0
                                     },
                                     {
                                         icon: "date_range",
-                                        label: "extension",
+                                        label: <>
+                                            Extension {(mainData && bookReservationCheck?.hasPendingReservation) ? <span className='material-icons-outlined ml-1 text-danger'>priority_high</span> : ''}
+                                        </>,
                                         index: 1
                                     },
                                     {
-                                        icon: "currency_ruble",
-                                        label: "fines",
+                                        icon: "payment",
+                                        label: <>
+                                            Fines {(mainData && bookReservationCheck?.hasPendingFines) ? <span className='material-icons-outlined ml-1 text-danger'>priority_high</span> : ''}
+                                        </>,
                                         index: 2
                                     }
 
@@ -67,20 +88,17 @@ const LMVR = () => {
                                             tabId === 0 && 
                                             <LibraryViewMyRequest 
                                                 trace_number={trace_number} 
-                                                callbackFunction={(e) => setMainData(e.libraryId)} 
+                                                callbackFunction={(e) => setMainData(e)} 
                                             />
                                         }
                                     </div>
 
                                     <div role="tabpanel" hidden={tabId !== 1} id={`simple-tabpanel-1`} aria-labelledby={`simple-tab-1`}>
-                                        { 
-                                            (tabId === 1 && mainData) && 
-                                            <LibraryViewMyRequestExtension mainData={mainData} />
-                                        }
+                                        { (tabId === 1 && mainData) && <LibraryViewMyRequestExtension mainData={mainData} /> }
                                     </div>
 
-                                    <div className='p-4' role="tabpanel" hidden={tabId !== 2} id={`simple-tabpanel-2`} aria-labelledby={`simple-tab-2`}>
-                                        { tabId === 2 && <>You can see your fines here.</> }
+                                    <div role="tabpanel" hidden={tabId !== 2} id={`simple-tabpanel-2`} aria-labelledby={`simple-tab-2`}>
+                                        { (tabId === 2 && mainData) && <LVMRRequestFines mainData={mainData} /> }
                                     </div>
                                 </div>
                             </div>

@@ -20,6 +20,7 @@ const useBookReservationCheck = (customUrl, mainData) => {
                 headers: { Authorization: `Bearer ${token}` }
             });
             
+            console.log(response.data.bookReservationCheck);
             setBookReservationCheck(response.data.bookReservationCheck);
         } catch (error) {
             removeToken('csrf-token');

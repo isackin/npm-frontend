@@ -7,6 +7,7 @@ import AViewBorrower from './AViewBorrower';
 import ARequestExtension from './ARequestExtension';
 import useEchoBroadcast from '../../../../../../hooks/useEchoBroadCast';
 import useBookReservationCheck from '../../../../../../hooks/useBookReservationCheck';
+import ARequestFines from './ARequestFines';
 
 const AVR = () => {
     const { trace_number } = useParams();
@@ -69,13 +70,20 @@ const AVR = () => {
                                         icon: "person",
                                         label: "Borrower",
                                         index: 2
+                                    },
+                                    {
+                                        icon: "payment",
+                                        label: <>
+                                            Fines {(mainData && bookReservationCheck?.hasPendingFines) ? <span className='material-icons-outlined ml-1 text-danger'>priority_high</span> : ''}
+                                        </>,
+                                        index: 3
                                     }
                                 ]}
                                 callbackFunction={(e) => setTabId(e)}
                             />
 
                             <div className="card border-0 shadow-0 mt-0 elevation-0 rounded-0 bg-white">
-                                <div className="card-body pt-0">
+                                <div className="card-body pt-4">
                                     <div role="tabpanel" hidden={tabId !== 0} className='pt-4' id={`simple-tabpanel-0`} aria-labelledby={`simple-tab-0`}>
                                         { 
                                             tabId === 0 && 
@@ -96,7 +104,11 @@ const AVR = () => {
                                     </div>
 
                                     <div role="tabpanel" hidden={tabId !== 2} id={`simple-tabpanel-2`} aria-labelledby={`simple-tab-2`}>
-                                        { tabId === 2 && <AViewBorrower userId={mainData.userId} /> }
+                                        { (tabId === 2 && mainData) && <AViewBorrower userId={mainData.userId} /> }
+                                    </div>
+
+                                    <div role="tabpanel" hidden={tabId !== 3} id={`simple-tabpanel-3`} aria-labelledby={`simple-tab-3`}>
+                                        { (tabId === 3 && mainData) && <ARequestFines mainData={mainData} /> }
                                     </div>
                                 </div>
                             </div>

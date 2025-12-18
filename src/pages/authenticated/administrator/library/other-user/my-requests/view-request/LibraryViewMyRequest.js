@@ -36,6 +36,8 @@ const LibraryViewMyRequest = ({ trace_number, callbackFunction }) => {
                 }
             });
 
+            console.log(response.data.reservations);
+            
             const processedReservationData = {
                 ...response.data.reservations,
                 borrowed_books: response.data.reservations.borrowed_books.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item)
@@ -43,7 +45,8 @@ const LibraryViewMyRequest = ({ trace_number, callbackFunction }) => {
 
             setReservation(processedReservationData);
             callbackFunction({
-                libraryId: response.data.reservations.id
+                libraryId: response.data.reservations.id,
+                userId: response.data.reservations.user_id
             });
         } catch (error) {
             removeToken('csrf-token');
@@ -97,7 +100,7 @@ const LibraryViewMyRequest = ({ trace_number, callbackFunction }) => {
 
                                 <div className='border mb-3'>
                                     <div className='row w-100 mx-0'> 
-                                        <div className='py-1 col-xl-2 text-bold bg-light border-right border-bottom'>Transaction#</div>
+                                        <div className='py-1 col-xl-2 text-bold bg-light border-right border-bottom'>Trace#</div>
                                         <div className='py-1 col-xl-4 pl-3 border-right border-bottom'>
                                             {reservation.trace_number} 
                                         </div>
