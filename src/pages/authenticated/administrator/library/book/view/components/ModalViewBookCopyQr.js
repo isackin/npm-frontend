@@ -1,26 +1,19 @@
 /* global $ */
 import { useRef } from 'react';
 import ModalTemplate from '../../../../../components/ModalTemplate';
-import { QRCodeCanvas } from 'qrcode.react';
+import { QRCodeSVG } from 'qrcode.react';
+import { useReactToPrint } from "react-to-print";
+import './ModalViewBookCopyQr.css';
+import useSystemURLCon from '../../../../../../../hooks/useSystemURLCon';
 
 const ModalViewBookCopyQr = ({ data, modalTitle, id, callbackFunction }) => {
+    const { urlWithoutToken } = useSystemURLCon();
     const qrCodeRef = useRef(null);
 
-    console.log(data);
-    
-
-    const downloadQRCode = () => {
-        const canvas = qrCodeRef.current?.querySelector('canvas');
-        if (canvas) {
-            const image = canvas.toDataURL('image/png');
-            const link = document.createElement('a');
-            link.href = image;
-            link.download = `${data.unique_identifier}-qrcode.png`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-        }
-    };
+    const handlePrint = useReactToPrint({
+        documentTitle: 'Title',
+        contentRef: qrCodeRef,
+    });
 
     const handleClose = () => {
         callbackFunction();
@@ -40,8 +33,8 @@ const ModalViewBookCopyQr = ({ data, modalTitle, id, callbackFunction }) => {
                 bodyClassName={' text-center bg-light'}
                 body={
                     <>
-                        <div ref={qrCodeRef}>
-                            <QRCodeCanvas value={data.unique_identifier} size={300} marginSize={3} />
+                        <div ref={qrCodeRef} className="print-container" style={{ padding: '10px' }}>
+                            <img src={`${urlWithoutToken}/qr/book/${data.qr}`} className='img-fluid' />
                         </div>
                     </>
                 }
@@ -51,8 +44,8 @@ const ModalViewBookCopyQr = ({ data, modalTitle, id, callbackFunction }) => {
                             <i className='fas fa-times text-danger mr-2'></i> Close
                         </button>   
 
-                        <button type='button' className='btn btn-primary elevation-1' onClick={() => downloadQRCode()}>
-                            <i className='fas fa-download mr-2'></i> Download
+                        <button type='button' className='btn btn-primary elevation-1' onClick={() => handlePrint()}>
+                            <i className='fas fa-print mr-2'></i> Print
                         </button>   
                     </>
                 }

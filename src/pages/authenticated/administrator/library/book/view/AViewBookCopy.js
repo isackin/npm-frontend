@@ -72,14 +72,12 @@ const AViewBookCopy = ({ book_id, canAdd }) => {
         },
         {
             name: "QR",
-            cell: (row) => <div className='p-1 elevation-1' onClick={() => {
+            cell: (row) => <img className='elevation-1' onClick={() => {
                 setIsModalOpen('YES');
                 setModalOpenId(row.id);
                 setModalData(row);
                 setModalIndex(2);
-            }} data-toggle="modal" data-target={`#view_book_copy_qr_${row.id}`}>
-                <QRCodeSVG size={25} value={row.id} />
-            </div>,
+            }} data-toggle="modal" data-target={`#view_book_copy_qr_${row.id}`} src={`${urlWithoutToken}/qr/book/${row.qr}`} height={30} />,
             ignoreRowClick: true,
             width: "80px",
             style: { whiteSpace: "nowrap" },

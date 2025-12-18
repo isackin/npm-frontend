@@ -1,3 +1,5 @@
+/* global $ */
+import { useEffect } from 'react';
 import './ModalTemplate.css';
 
 const ModalTemplate = ({ 
@@ -14,6 +16,11 @@ const ModalTemplate = ({
     footerClassName, 
     size = 'sm' | 'md' | 'lg' | 'xl' 
 }) => {
+    
+    useEffect(() => {
+        $(window).on('popstate', function() { $(`#${id}`).modal('hide'); });
+    }, [id]);
+
     return (
         <>
             <div className={`modal fade ${modalParentStyle}`} data-backdrop="static" data-keyboard="false" id={id}>

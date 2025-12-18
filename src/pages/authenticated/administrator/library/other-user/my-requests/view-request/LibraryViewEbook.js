@@ -39,8 +39,6 @@ const LibraryViewEbook = () => {
             }
 
         } catch (error) {
-            return console.log(error);
-            
             removeToken('csrf-token');
             navigate('/access-denied');
         } finally {

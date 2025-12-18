@@ -106,6 +106,8 @@ const AModalSubmitExtensionRequest = ({ data, id, callbackFunction }) => {
 
     useEffect(() => {
         setTempData(data);
+        console.log(data);
+        
         data.forEach((_) => setTargetDate(prev => [...prev, null]));
     }, [data]);
 

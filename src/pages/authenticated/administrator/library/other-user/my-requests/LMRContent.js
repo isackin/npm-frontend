@@ -48,8 +48,8 @@ const LMRContent = ({ type }) => {
 
             const token = getToken('csrf-token');
             const response = await axios.post(`${url}/admin/books/get_book_reservation`, {
-                'type' : type,
-                'userId': userData?.id
+                type : type,
+                userId: userData?.id
             }, {
                 headers: {
                     Authorization: `Bearer ${token}`

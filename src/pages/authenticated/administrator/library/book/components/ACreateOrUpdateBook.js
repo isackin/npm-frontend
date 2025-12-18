@@ -12,6 +12,7 @@ import useShowToaster from '../../../../../../hooks/useShowToaster';
 import NoDataFound from '../../../../components/NoDataFound';
 import NMPDataTable from '../../../../components/NMPDataTable/NMPDataTable';
 import usePhotoToBase64 from '../../../../../../hooks/usePhotoToBase64';
+import useDownloadBlob from '../../../../../../hooks/useDownloadBlob';
 
 const ACreateOrUpdateBook = ({ data, id, httpMethod, callbackFunction }) => {
     const { url } = useSystemURLCon();
@@ -19,7 +20,7 @@ const ACreateOrUpdateBook = ({ data, id, httpMethod, callbackFunction }) => {
     const [isFetching, setIsFetching] = useState(true);
     const { getToken, removeToken } = useGetToken();
     const { SubmitLoadingAnim, setShowLoader, setProgress, setMethod } = useShowSubmitLoader();
-    const { setOpenToast, Toast, setToastMessage, setToastStatus } = useShowToaster();
+    const { setOpenToast, Toast, setToastMessage, setToastStatus, toastStatus } = useShowToaster();
     const { GenerateBase64 } = usePhotoToBase64();
 
     const [title, setTitle] = useState('');
@@ -39,6 +40,7 @@ const ACreateOrUpdateBook = ({ data, id, httpMethod, callbackFunction }) => {
     const [genres, setGenres] = useState([]);
     const [trainings, setTrainings] = useState([]);
     const [selectedRow, setSelectedRow] = useState([]);
+    const { Generate } = useDownloadBlob();
 
     useEffect(() => { 
         GetPreData(); 
@@ -137,12 +139,19 @@ const ACreateOrUpdateBook = ({ data, id, httpMethod, callbackFunction }) => {
                 },
                 headers: {
                     Authorization: `Bearer ${token}`
-                }
-            });
+                },
+                responseType: 'blob'
+            }); 
+            
+            const contentType = response.headers['content-type'];
+
+            if (contentType && contentType.includes('application/pdf')) {
+                Generate(response.data, 'application/pdf', `BOOK-COPIES.pdf`);
+            }
 
             setOpenToast(true);
             setToastStatus('success');
-            setToastMessage(response.data.message);
+            setToastMessage(`You've ${httpMethod === "POST" ? 'created' : 'updated'} a book.`);
         } catch(error) { 
             if(error.response.status === 500) {
                 removeToken('csrf-token');
@@ -171,7 +180,7 @@ const ACreateOrUpdateBook = ({ data, id, httpMethod, callbackFunction }) => {
     return (
         <>
             <SubmitLoadingAnim cls="loader" />
-            <Toast callbackFunction={callbackFunction} />
+            <Toast callbackFunction={toastStatus === 'success' ? callbackFunction : () => {}} />
 
             {
                 isFetching 

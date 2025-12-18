@@ -1,5 +1,5 @@
 import { Checkbox, FormControl, InputLabel, OutlinedInput, Tooltip } from '@mui/material';
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import DataTable from 'react-data-table-component';
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -20,7 +20,8 @@ const NMPDataTable = ({
     conditionalStyle = [],
     isDense = false,
     isSingleChoose = false,
-    searchEndAdornment = null
+    searchEndAdornment = null,
+    textToSearch = ''
 }) => {
     const [searchText, setSearchText] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
@@ -160,6 +161,12 @@ const NMPDataTable = ({
             XLSX.writeFile(workbook, `Report.xlsx`);
         }
     };
+
+    useEffect(() => {
+        if(textToSearch) {
+            setSearchText(textToSearch);
+        }
+    }, [textToSearch]);
 
     const mergedConditionalStyles = [...defaultConditionalStyles, ...conditionalStyle];
 

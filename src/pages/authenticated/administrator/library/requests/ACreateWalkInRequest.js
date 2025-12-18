@@ -4,6 +4,7 @@ import NMPDataTable from "../../../components/NMPDataTable/NMPDataTable";
 import NoDataFound from "../../../components/NoDataFound";
 import { Autocomplete, Box, Chip, FormControl, IconButton, InputAdornment, InputLabel, MenuItem, OutlinedInput, Select, TextField, Tooltip, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
+import { Activity } from "react";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DemoContainer } from "@mui/x-date-pickers/internals/demo";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -19,6 +20,7 @@ import useShowSubmitLoader from "../../../../../hooks/useShowSubmitLoader";
 import useShowToaster from "../../../../../hooks/useShowToaster";
 import PageName from "../../../components/PageName";
 import QRScannerTemplate from "../../../components/QRScannerTemplate/QRScannerTemplate";
+import AModalViewFinalRequest from "./components/AModalViewFinalRequest";
 
 const ACreateWalkInRequest = ({ callbackFunction }) => {
     const { getToken, removeToken } = useGetToken();
@@ -42,6 +44,8 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
     const [modalIndex, setModalIndex] = useState(null);
     const [isModalOpen, setIsModalOpen] = useState('NO');
     const [modalData, setModalData] = useState(null);
+
+    const [qrCodeText, setQRCodeText] = useState('');
 
     useEffect(() => {
         GetUsers(true);
@@ -82,58 +86,6 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                 navigate('/access-denied');
             }
         } finally {
-            setIsFetching(false);
-        }
-    }
-
-    const SubmitRequest = async () => {
-        try {
-            setShowLoader(true);
-            setProgress(0);
-            setOpenToast(false);
-            setToastMessage("");
-            setToastId(`walkin_toast`);
-            setMethod('POSTING...');
-
-            const token = getToken('csrf-token');
-            const formData = new FormData();
-            formData.append('borrower', borrower);
-            formData.append('type', 'WALK-IN');
-            formData.append('fromDate', fromDate.format('YYYY-MM-DD'));
-            formData.append('toDate', toDate.format('YYYY-MM-DD'));
-            formData.append('purpose', purpose !== 'reason13' ? purposeList.find((p) => p.id === purpose)?.text : otherPurpose);
-            
-            selectedRow.forEach((s, index) => {
-                formData.append(`data[${index}][bookId]`, s.id)
-                formData.append(`data[${index}][preferredBookCopy]`, s.preferredBookCopy)
-            });
-
-            const response = await axios.post(`${url}/admin/books/create_walkin_request`, formData, {
-                onUploadProgress: (progressEvent) => {
-                    if (progressEvent.total) {
-                        const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-                        setProgress(percent);
-                    }
-                },
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            });
-
-            setOpenToast(true);
-            setToastStatus('success');
-            setToastMessage(response.data.message);
-        } catch (error) {
-            if(error.response.status === 500) {
-                removeToken('csrf-token');
-                navigate('/access-denied');
-            } else {
-                setOpenToast(true);
-                setToastStatus('danger');
-                setToastMessage(error.response.data.message);
-            }
-        } finally {
-            setShowLoader(false);
             setIsFetching(false);
         }
     }
@@ -179,10 +131,21 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
             style: { whiteSpace: "nowrap" },
         },
         {
+            name: "Copies UI",
+            selector: row => row.copies.map(r => r.unique_identifier).join(" "),
+            cell: (row) => {
+                const uis = row.copies.map(r => r.unique_identifier).join(" ");
+                return <>{ uis }</>;
+            },
+            sortable: true,
+            width: "190px",
+            omit: true
+        },
+        {
             name: "ISBN",
             selector: row => row.catalog.isbn,
             sortable: true,
-            width: "190px"
+            width: "190px",
         },
         {
             name: "Title",
@@ -294,7 +257,11 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                                                 id: c.id,
                                                                 preferredBookCopy: e
                                                             }]);
+
+                                                            // alert('Added.');
+                                                            setQRCodeText(e);
                                                         }
+                                                        
                                                     } else alert("Book is unavailable. Please try again.");
 
                                                     return;
@@ -303,6 +270,23 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
 
                                             if(error) alert(`The QR code data provided does not correspond to an existing ${modalOpenId === 0 ? 'user' : 'book'}.`);
                                         }
+                                    }}
+                                />
+                            }
+
+                            {
+                                modalIndex === 2 &&
+                                <AModalViewFinalRequest 
+                                    id={modalOpenId}
+                                    data={modalData}
+                                    callbackFunction={(e) => {
+                                        if(e) {
+                                            navigate('/welcome/admin/library/requests');
+                                        }
+
+                                        setIsModalOpen('NO');
+                                        setModalData(null);
+                                        setModalIndex(null);
                                     }}
                                 />
                             }
@@ -447,7 +431,10 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                                                         <i className={`fas fa-${showBorrowerDetails ? 'eye' : 'eye-slash'}`}></i>
                                                                     </Link>
                                                                 </label>
-                                                                { showBorrowerDetails && <AViewBorrower userId={borrower} /> }
+
+                                                                <div className={!showBorrowerDetails && 'sr-only'}>
+                                                                    <AViewBorrower userId={borrower} />
+                                                                </div>
                                                             </div>
 
                                                             <div className="col-xl-12 mt-2">
@@ -463,6 +450,7 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                                                                 withExport
                                                                                 progressPending={isFetchingBooks}
                                                                                 columns={tableColumns} 
+                                                                                textToSearch={qrCodeText}
                                                                                 searchEndAdornment={
                                                                                     <IconButton data-toggle="modal" data-target={`#qr_code_scanner_1`} onClick={() => {
                                                                                         setIsModalOpen('YES');
@@ -494,7 +482,21 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                                     }
                                                 </div>
 
-                                                <button type="button" onClick={() => SubmitRequest()} disabled={
+                                                <button type="button" data-toggle="modal" data-target="#request_preview_0" onClick={() => {
+                                                    setIsModalOpen('YES');
+                                                    setModalOpenId(0);
+                                                    setModalIndex(2);
+                                                    setModalData({
+                                                        borrower: borrowers.find((b) => b.id === borrower),
+                                                        from: fromDate,
+                                                        to: toDate,
+                                                        purpose: purpose !== 'reason13' ? purposeList.find((p) => p.id === purpose)?.text : otherPurpose,
+                                                        books: selectedRow.map((e) => ({
+                                                            book: books.find((b) => b.id === e.id),
+                                                            preferredBookCopy: e?.preferredBookCopy
+                                                        }))
+                                                    });
+                                                }} disabled={ 
                                                     !borrower ||
                                                     !fromDate ||
                                                     !toDate ||
@@ -502,7 +504,7 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
                                                     (purpose === 'reason13' && !otherPurpose) ||  
                                                     selectedRow.length <= 0
                                                 } className={`btn btn-primary mt-3 btn-md elevation-1`}>
-                                                    <i className='fas fa-save mr-2'></i> Submit
+                                                    <i className='fas fa-external-link-alt mr-1'></i> Proceed
                                                 </button>
                                             </>
                                     }

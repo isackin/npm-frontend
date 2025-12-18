@@ -8,6 +8,7 @@ import useShowToaster from '../../../../../../../hooks/useShowToaster';
 import useGetToken from '../../../../../../../hooks/useGetToken';
 import useSystemURLCon from '../../../../../../../hooks/useSystemURLCon';
 import { FormControl, InputLabel, OutlinedInput } from '@mui/material';
+import useDownloadBlob from '../../../../../../../hooks/useDownloadBlob';
 
 const ModalAddBookCopy = ({ data, modalTitle, id, callbackFunction }) => {
     const { url } = useSystemURLCon();
@@ -16,6 +17,7 @@ const ModalAddBookCopy = ({ data, modalTitle, id, callbackFunction }) => {
     const { SubmitLoadingAnim, setShowLoader, setProgress, setMethod } = useShowSubmitLoader();
     const { setOpenToast, Toast, setToastMessage, setToastStatus, setToastId } = useShowToaster();
     const [copies, setCopies] = useState('');
+    const { Generate } = useDownloadBlob();
 
     const ProcessModalFunc = async () => {
         try {
@@ -40,13 +42,18 @@ const ModalAddBookCopy = ({ data, modalTitle, id, callbackFunction }) => {
                 },
                 headers: {
                     Authorization: `Bearer ${token}`
-                }
+                },
+                responseType: 'blob'
             });
+
+            Generate(response.data, 'application/pdf', `BOOK-${id}-COPIES.pdf`);
 
             setOpenToast(true);
             setToastStatus('success');
-            setToastMessage(response.data.message);
+            setToastMessage("You've added a book copy.");
         } catch(error) {
+            return console.log(error);
+            
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');

@@ -1,0 +1,34 @@
+@media print {
+    @page {
+        margin: 0;
+        size: 40mm 30mm; 
+    }
+
+    body {
+        margin: 0;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .print-container {
+        width: 60vw;
+        height: 60vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 0;
+        top: 10;
+        margin-left: 60px;
+        margin-top: 34px;
+    }
+
+    .print-container svg {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: contain;
+    }
+
+    .modal, .btn, .header {
+        display: none !important;
+    }
+}

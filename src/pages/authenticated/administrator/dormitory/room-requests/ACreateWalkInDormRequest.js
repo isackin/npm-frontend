@@ -243,8 +243,9 @@ const ACreateWalkInDormRequest = () => {
 
                                                     <div className="col-xl-3">
                                                         <FormControl fullWidth margin='dense'>
-                                                            <InputLabel id="demo-simple-roomType-label">Room Type</InputLabel>
+                                                            <InputLabel id="demo-simple-roomType-label">Room Type <span className='text-danger'>*</span></InputLabel>
                                                             <Select
+                                                                required
                                                                 disabled={!boarder}
                                                                 labelId="demo-simple-roomType-label"
                                                                 id="demo-simple-roomType"
@@ -260,8 +261,9 @@ const ACreateWalkInDormRequest = () => {
 
                                                     <div className="col-xl-3">
                                                         <FormControl fullWidth margin='dense'>
-                                                            <InputLabel id="demo-simple-forType-label">For</InputLabel>
+                                                            <InputLabel id="demo-simple-forType-label">For <span className='text-danger'>*</span></InputLabel>
                                                             <Select
+                                                                required
                                                                 labelId="demo-simple-forType-label"
                                                                 id="demo-simple-forType"
                                                                 value={forType}
