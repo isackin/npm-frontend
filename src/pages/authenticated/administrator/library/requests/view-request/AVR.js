@@ -84,7 +84,7 @@ const AVR = () => {
 
                             <div className="card border-0 shadow-0 mt-0 elevation-0 rounded-0 bg-white">
                                 <div className="card-body pt-4">
-                                    <div role="tabpanel" hidden={tabId !== 0} className='pt-4' id={`simple-tabpanel-0`} aria-labelledby={`simple-tab-0`}>
+                                    <div role="tabpanel" hidden={tabId !== 0} id={`simple-tabpanel-0`} aria-labelledby={`simple-tab-0`}>
                                         { 
                                             tabId === 0 && 
                                             <ARequestInfo 
@@ -99,7 +99,7 @@ const AVR = () => {
                                         }
                                     </div>
 
-                                    <div role="tabpanel" hidden={tabId !== 1} className='pt-4' id={`simple-tabpanel-1`} aria-labelledby={`simple-tab-1`}>
+                                    <div role="tabpanel" hidden={tabId !== 1} id={`simple-tabpanel-1`} aria-labelledby={`simple-tab-1`}>
                                         { (tabId === 1 && mainData) && <ARequestExtension mainData={mainData} /> }
                                     </div>
 

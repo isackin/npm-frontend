@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import useSystemURLCon from '../../../../../../../hooks/useSystemURLCon';
 import ModalTemplate from '../../../../../components/ModalTemplate';
-import { FormControl, InputLabel, OutlinedInput, TextField } from '@mui/material';
+import { FormControl, InputLabel, MenuItem, OutlinedInput, Select, TextField } from '@mui/material';
 import NMPDataTable from '../../../../../components/NMPDataTable/NMPDataTable';
 import NoDataFound from '../../../../../components/NoDataFound';
 import axios from 'axios';
@@ -10,13 +10,17 @@ import useShowSubmitLoader from '../../../../../../../hooks/useShowSubmitLoader'
 import useShowToaster from '../../../../../../../hooks/useShowToaster';
 import { useNavigate } from 'react-router-dom';
 import useGetToken from '../../../../../../../hooks/useGetToken';
+import SkeletonLoader from '../../../../../components/SkeletonLoader/SkeletonLoader';
 
 const AModalCreateFine = ({ data, id, modalTitle, httpMethod, callbackFunction }) => {
     const { url } = useSystemURLCon();
     const [amount, setAmount] = useState('');
     const [details, setDetails] = useState('');
+    const [category, setCategory] = useState('');
     const [books, setBooks] = useState([]);
     const [booksNeedToHaveFine, setBooksNeedToHaveFine] = useState([]);
+    const [feeCategory, setFeeCategory] = useState([]);
+    const [isFetching, setIsFetching] = useState(true);
     
     const { removeToken, getToken } = useGetToken();
     const navigate = useNavigate();
@@ -41,6 +45,7 @@ const AModalCreateFine = ({ data, id, modalTitle, httpMethod, callbackFunction }
             const formData = new FormData();
             formData.append('amount', amount);
             formData.append('details', details);
+            formData.append('category', category);
             formData.append('book_res_id', data.mainData.libraryId);
             formData.append('user_id', data.mainData.userId);
             formData.append('httpMethod', httpMethod);
@@ -80,15 +85,43 @@ const AModalCreateFine = ({ data, id, modalTitle, httpMethod, callbackFunction }
         }
     }
 
+    const GetTrainingFeeCategory = async (isInitialLoad) => {
+        try {
+            setIsFetching(isInitialLoad);
+            
+            const token = getToken('csrf-token');
+            const response = await axios.get(`${url}/admin/trainings/get_training_fees_category`, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                }
+            });
+
+            setFeeCategory(response.data.categories);
+        } catch(error) {
+            if(error.response.status === 500) {
+                removeToken('csrf-token');
+                navigate('/access-denied');
+            }
+        } finally {
+            setIsFetching(false);
+        }
+    }
+
     useEffect(() => {
         const processedData = data.borrowed_books.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
         setBooks(processedData);
+
+        GetTrainingFeeCategory(true);
     }, [data]);
 
     const tableColumns = [
         {
             name: "Book",
             selector: row => row.books.catalog.title,
+            cell: row => <>
+                { row.books.catalog.title }
+                { !row.books.pdf_copy ? <><br/> {row.book.unique_identifier}</> : ''}
+            </>,
             sortable: true
         },
         {
@@ -113,48 +146,68 @@ const AModalCreateFine = ({ data, id, modalTitle, httpMethod, callbackFunction }
                 }
                 bodyClassName={'px-4 pt-3'}
                 body={
-                    <>
-                        <FormControl fullWidth margin='dense' variant="outlined">
-                            <InputLabel htmlFor="amount">Amount <span className='text-danger'>*</span></InputLabel>
-                            <OutlinedInput
-                                required
-                                value={amount}
-                                onChange={(e) => setAmount(e.target.value)}
-                                id="amount"
-                                type="number"
-                                label="Amount"
+                    isFetching
+                        ? <SkeletonLoader onViewMode={'update'}/>
+                        : <>
+                            <FormControl fullWidth margin='dense' variant="outlined">
+                                <InputLabel htmlFor="amount">Amount <span className='text-danger'>*</span></InputLabel>
+                                <OutlinedInput
+                                    required
+                                    value={amount}
+                                    onChange={(e) => setAmount(e.target.value)}
+                                    id="amount"
+                                    type="number"
+                                    label="Amount"
+                                />
+                            </FormControl>
+
+                            <TextField
+                                margin='dense'
+                                fullWidth
+                                id="outlined-multiline-static"
+                                label={<>Details <span className='text-danger'>*</span></>}
+                                multiline
+                                value={details}
+                                placeholder='Aa.'
+                                onChange={(e) => setDetails(e.target.value)}
+                                rows={5}
                             />
-                        </FormControl>
 
-                        <TextField
-                            margin='dense'
-                            fullWidth
-                            id="outlined-multiline-static"
-                            label={<>Details <span className='text-danger'>*</span></>}
-                            multiline
-                            value={details}
-                            placeholder='Aa.'
-                            onChange={(e) => setDetails(e.target.value)}
-                            rows={5}
-                        />
+                            <FormControl margin='dense' fullWidth>
+                                <InputLabel id="demo-simple-feeCategory-label">Fee Category <span className='text-danger'>*</span></InputLabel>
+                                <Select
+                                    required
+                                    labelId="demo-simple-feeCategory-label"
+                                    id="demo-simple-feeCategory"
+                                    value={category}
+                                    label="Fee Category"
+                                    onChange={(e) => setCategory(e.target.value)}
+                                >
+                                    {
+                                        feeCategory.map((category, index) => (
+                                            <MenuItem key={index} value={category.id}>{category.name}</MenuItem>
+                                        ))
+                                    }
+                                </Select>
+                            </FormControl>
 
-                        <div className='mt-2 text-bold text-muted'>Choose Book</div>
-                        {
-                            books.length > 0
-                                ? <NMPDataTable 
-                                    progressPending={!books}
-                                    columns={tableColumns}  
-                                    data={books}
-                                    isDense={true}
-                                    selectableRows={true}
-                                    selectedRows={booksNeedToHaveFine}
-                                    onSelectedRowsChange={(ids) => {
-                                        const normalized = Array.isArray(ids) ? ids.map(Number) : [];
-                                        setBooksNeedToHaveFine(normalized);
-                                    }}
-                                /> : <NoDataFound message="No books found." />
-                        }
-                    </>
+                            <div className='mt-2 text-bold text-muted'>Choose Book</div>
+                            {
+                                books.length > 0
+                                    ? <NMPDataTable 
+                                        progressPending={!books}
+                                        columns={tableColumns}  
+                                        data={books}
+                                        isDense={true}
+                                        selectableRows={true}
+                                        selectedRows={booksNeedToHaveFine}
+                                        onSelectedRowsChange={(ids) => {
+                                            const normalized = Array.isArray(ids) ? ids.map(Number) : [];
+                                            setBooksNeedToHaveFine(normalized);
+                                        }}
+                                    /> : <NoDataFound message="No books found." />
+                            }
+                        </>
                 }
                 footer={
                     <>
@@ -162,15 +215,19 @@ const AModalCreateFine = ({ data, id, modalTitle, httpMethod, callbackFunction }
                             <i className='fas fa-times text-danger mr-1'></i> Close
                         </button>
 
-                        <button type='button' className='btn btn-primary elevation-1' disabled={
-                            !data || 
-                            books.length <= 0 ||
-                            !amount ||
-                            !details ||
-                            booksNeedToHaveFine.length <= 0
-                        } onClick={() => ProcessModalFunc()}>
-                            <i className='fas fa-save mr-1'></i> Save
-                        </button>
+                        {
+                            !isFetching &&
+                            <button type='button' className='btn btn-primary elevation-1' disabled={
+                                !data || 
+                                books.length <= 0 ||
+                                !amount ||
+                                !details ||
+                                !category ||
+                                booksNeedToHaveFine.length <= 0
+                            } onClick={() => ProcessModalFunc()}>
+                                <i className='fas fa-save mr-1'></i> Save
+                            </button>
+                        }
                     </>
                 }
             />

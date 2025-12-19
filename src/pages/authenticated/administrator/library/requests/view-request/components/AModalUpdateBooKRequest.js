@@ -120,14 +120,17 @@ const AModalUpdateBookRequest = ({ data, id, modalTitle, callbackFunction }) => 
                                 }
 
                                 {
-                                    ['RECEIVED'].includes(data.status) &&
+                                    ['RECEIVED', 'EXPIRED'].includes(data.status) &&
                                     [
-                                        <MenuItem disabled={ status === "RECEIVED" } value="RECEIVED">RECEIVED</MenuItem>,
+                                        data.status === "EXPIRED" 
+                                            ? <MenuItem disabled={ status === "EXPIRED" } value="EXPIRED">EXPIRED</MenuItem>
+                                            : <MenuItem disabled={ status === "RECEIVED" } value="RECEIVED">RECEIVED</MenuItem>,
+
                                         <MenuItem disabled={ status === "RETURNED" } value="RETURNED">RETURNED</MenuItem>,
                                         
                                         !data.books.pdf_copy && [
                                             <MenuItem disabled={ status === "RETURNED" } value="RETURNED">RETURNED</MenuItem>,
-                                            <MenuItem disabled={ status === "DAMAGED" } value="DAMAGED">RETURNED DAMAGE</MenuItem>,
+                                            <MenuItem disabled={ status === "DAMAGED" } value="DAMAGED">RETURN WITH DAMAGE</MenuItem>,
                                             <MenuItem disabled={ status === "LOST" } value="LOST">LOST</MenuItem>
                                         ]
                                     ]

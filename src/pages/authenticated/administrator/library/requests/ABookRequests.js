@@ -62,7 +62,7 @@ const ABookRequests = ({ type }) => {
 
     const tableColumns = [
         {
-            name: "Transaction #",
+            name: "Trace #",
             selector: row => row.trace_number,
             sortable: true,
             width: "180px"

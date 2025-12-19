@@ -105,7 +105,7 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
             selector: row => row.status,
             cell: (row) => (
                <div className='text-center'>
-                    <Chip size="small" className="px-2 elevation-1" label={row.status} color={['CANCELLED', 'LOST', 'REJECTED', 'EXPIRED'].includes(row.status) ? 'error' : ['APPROVED', 'RECEIVED'].includes(row.status) ? 'warning' : 'primary'} />
+                    <Chip size="small" className="px-2 elevation-1" label={row.status} color={['CANCELLED', 'LOST', 'REJECTED', 'EXPIRED', 'DAMAGED'].includes(row.status) ? 'error' : ['APPROVED', 'RECEIVED'].includes(row.status) ? 'warning' : 'primary'} />
                </div> 
             ),
             sortable: true,
@@ -130,7 +130,7 @@ const ARequestInfo = ({ traceNumber, callbackFunction }) => {
                     }
                 ];
 
-                if(!['CANCELLED', 'RETURNED', 'DAMAGED', 'LOST', 'EXTENDING', 'EXPIRED'].includes(row.status)) {
+                if(!['CANCELLED', 'RETURNED', 'DAMAGED', 'LOST', 'EXTENDING'].includes(row.status)) {
                     menuItems.push({
                         'icon' : 'create',
                         'textColor' : '',

@@ -10,6 +10,8 @@ const TraineeInfo = ({ trainee, isTrainee = true }) => {
     const { urlWithoutToken } = useSystemURLCon();
     const { formatDateToReadable } = useDateFormat();
 
+    console.log(trainee);
+
     const CopyToClipboard = async (text) => {
         await navigator.clipboard.writeText(text).then(() => {
             alert('Text Copied!');
@@ -20,7 +22,7 @@ const TraineeInfo = ({ trainee, isTrainee = true }) => {
         <>
             <div className='row'>
                 <div className='col-xl-12 text-center hero-container py-5 mb-3'>
-                    <img src={`${urlWithoutToken}/user_images/${trainee.profile_picture}`} className="rounded-circle" height={150} alt="" loading='lazy' />
+                    <img src={`${urlWithoutToken}/user_images/${trainee.profile_picture}`} className="rounded-circle border border-light shadow-sm" height={150} alt="" loading='lazy' />
                     <div className='mt-3'>
                         <strong className='h4 text-bold'>{ trainee.fname + ' ' + (trainee.mname ?? '') + ' ' + (trainee.lname ?? '') + ' ' + (trainee.suffix ?? '') }</strong><br />
                         { trainee.email }
@@ -313,7 +315,7 @@ const TraineeInfo = ({ trainee, isTrainee = true }) => {
                                                                 {
                                                                     req.filename 
                                                                     ? <div className='requirementUploaded'>
-                                                                        <Link target='_blank' to={`${urlWithoutToken}/${req.requirement?.isBasic === "YES" ? 'trainee-files' : 'training_requirement_files'}/${req.filename}`}>
+                                                                        <Link target='_blank' to={`${urlWithoutToken}/${req.requirement?.isBasic === "YES" ? 'trainee-files' : 'training_?_files'}/${req.filename}`}>
                                                                             <img src={`${urlWithoutToken}/${req.requirement?.isBasic === "YES" ? 'trainee-files' : 'training_requirement_files'}/${req.filename}`} className='img-fluid' alt="" loading='lazy' />
                                                                         </Link>
                                                                     </div> : '--'

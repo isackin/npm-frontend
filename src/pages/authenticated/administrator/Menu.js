@@ -102,7 +102,7 @@ const Menu = ({ setTheme, callbackFunction }) => {
             setMethod('PROCESSING...');
 
             const token = getToken('csrf-token');
-            await axios.post(`${url}/admin/change-theme`, {}, {
+            await axios.post(`${url}/change-theme`, {}, {
                 onUploadProgress: (progressEvent) => {
                     if (progressEvent.total) {
                         const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);

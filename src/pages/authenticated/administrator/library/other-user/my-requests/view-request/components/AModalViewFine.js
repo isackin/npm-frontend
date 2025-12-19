@@ -1,13 +1,20 @@
 /* global $ */
-
 import ModalTemplate from "../../../../../../components/ModalTemplate";
+import usePayNow from "../../../../../../../../hooks/usePayNow";
 
 const AModalViewFine = ({ data, id, callbackFunction }) => {
+    const { Pay } = usePayNow();
+
     console.log(data);
     
+
     const handleClose = () => {
         callbackFunction(false);
         $(`#view_fine_${id}`).modal('hide');
+    }
+
+    const PayNow = async () => {
+        await Pay(data.amount, `http://localhost:3000/welcome/admin/library/my-requests/view/${data.book_res.trace_number}`);
     }
 
     return (
@@ -15,7 +22,6 @@ const AModalViewFine = ({ data, id, callbackFunction }) => {
             <ModalTemplate 
                 id={`view_fine_${id}`}
                 size={'md'}
-                // rounded={false}
                 bodyClassName={'px-4 pt-4'}
                 body={
                     <>
@@ -36,10 +42,18 @@ const AModalViewFine = ({ data, id, callbackFunction }) => {
                         </div>
 
                         {
-                            data.reference_number && <div className="row">
-                                <div className="col-4 text-bold">Reference Number</div>
-                                <div className="col-8">{data.reference_number}</div>
-                            </div>
+                            data.reference_number && 
+                            <>
+                                <div className="row">
+                                    <div className="col-4 text-bold">Type</div>
+                                    <div className="col-8">{data.payment_type}</div>
+                                </div>
+
+                                <div className="row">
+                                    <div className="col-4 text-bold">Reference Number</div>
+                                    <div className="col-8">{data.reference_number}</div>
+                                </div>
+                            </>
                         }
 
                         <div className="row">
@@ -92,7 +106,7 @@ const AModalViewFine = ({ data, id, callbackFunction }) => {
 
                         {
                             data.status === "PENDING" &&
-                            <button type='button' className='btn btn-sm btn-primary elevation-1 mr-1' onClick={() => handleClose()}>
+                            <button type='button' className='btn btn-sm btn-primary elevation-1 mr-1' onClick={() => PayNow()}>
                                 <i className='fas fa-credit-card mr-1'></i> Pay
                             </button>
                         }

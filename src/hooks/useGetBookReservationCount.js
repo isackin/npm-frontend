@@ -29,8 +29,10 @@ const useGetBookReservationCount = (useCurrentUser = false, customUrl) => {
     };
 
     useEffect(() => {
-        GetBookReservationCount();   
-    }, [useCurrentUser, customUrl]);
+        if(userData) {
+            GetBookReservationCount();   
+        }
+    }, [useCurrentUser, customUrl, userData]);
 
     return { reservationCount, refreshCount: GetBookReservationCount };
 }

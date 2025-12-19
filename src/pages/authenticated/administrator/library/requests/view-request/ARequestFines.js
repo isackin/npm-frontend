@@ -12,6 +12,8 @@ import AModalCreateOrUpdateFine from "./components/AModalCreateFine";
 import { Chip } from "@mui/material";
 import AModalCreateFine from "./components/AModalCreateFine";
 import AModalUpdateFine from "./components/AModalUpdateFine";
+import AModalViewFine from "../../other-user/my-requests/view-request/components/AModalViewFine";
+import ModalDeleteRow from "../../../components/ModalDeleteRow";
 
 const ARequestFines = ({ mainData }) => {
     const [isFetching, setIsFetching] = useState(true);
@@ -42,8 +44,6 @@ const ARequestFines = ({ mainData }) => {
                     Authorization: `Bearer ${token}`
                 }
             });
-
-            console.log(response.data.fines);
             
             const processedData = response.data.fines.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
             setFines(processedData);
@@ -96,10 +96,15 @@ const ARequestFines = ({ mainData }) => {
             width: "280px",
         },
         {
+            name: "Fee Category",
+            selector: row => row.fee_category.name,
+            sortable: true,
+            width: "280px",
+        },
+        {
             name: "Amount",
             selector: row => `₱${Number(row.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
             sortable: true,
-            width: "200px",
         },
         {
             name: "Type",
@@ -110,13 +115,15 @@ const ARequestFines = ({ mainData }) => {
                </div> 
             ),
             sortable: true,
-            width: "130px",
+            width: "170px",
         },
         {
             name: "Actions",
             cell: (row) => {
-                const menuItems = [
-                    {
+                const menuItems = [];
+
+                if(row.status === "PENDING") {
+                    menuItems.push({
                         'icon' : 'create',
                         'url' : '#',
                         'data-toggle' : 'modal',
@@ -133,8 +140,38 @@ const ARequestFines = ({ mainData }) => {
                             setModalIndex(1);
                         },
                         'label' : 'Update Status'
-                    }
-                ];
+                    }, {
+                        'icon' : 'delete',
+                        'url' : '#',
+                        'data-toggle' : 'modal',
+                        'data-target' : `#data_row_${row.id}`,
+                        'id' : 'f',
+                        'textColor' : 'danger',
+                        'onClick' : () => {
+                            setIsModalOpen('YES');
+                            setModalData(row);
+                            setModalOpenId(row.id);
+                            setModalIndex(3);
+                        },
+                        'label' : 'Remove fine'
+                    });
+                } else {
+                    menuItems.push({
+                        'icon' : 'launch',
+                        'url' : '#',
+                        'data-toggle' : 'modal',
+                        'data-target' : `#view_fine_${row.id}`,
+                        'id' : 'f',
+                        'textColor' : '',
+                        'onClick' : () => {
+                            setIsModalOpen('YES');
+                            setModalData(row);
+                            setModalOpenId(row.id);
+                            setModalIndex(2);
+                        },
+                        'label' : 'View Fine'
+                    });
+                }
 
                 return <>
                     <DropdownMenu id={row.id} menuItems={menuItems} />
@@ -180,6 +217,38 @@ const ARequestFines = ({ mainData }) => {
                 />
             }
 
+            {
+                modalIndex === 2 &&
+                <AModalViewFine
+                    id={modalOpenId}
+                    data={modalData}
+                    callbackFunction={() => {
+                        GetRequestFines(false);
+                        setIsModalOpen('NO');
+                        setModalData(null);
+                        setModalIndex(null);
+                        setModalOpenId(null);
+                    }}
+                />
+            }
+
+            {
+                modalIndex === 3 &&
+                <ModalDeleteRow
+                    id={modalOpenId}
+                    modalTitle={`Remove fine`}
+                    url={`${url}/admin/books/get_book_reservation/remove_fine`}
+                    message="Are you sure you want to remove this fine? This cannot be undone."
+                    callbackFunction={() => {
+                        setIsModalOpen('NO');
+                        GetRequestFines(false);
+                        setModalData(null);
+                        setModalIndex(null);
+                        setModalOpenId(null);
+                    }}
+                />
+            }
+
             <button data-toggle="modal" data-target={`#create_fine_0`} disabled={
                 !booksThatNeedFine || 
                 booksThatNeedFine?.borrowed_books?.length <= 0
@@ -213,8 +282,8 @@ const ARequestFines = ({ mainData }) => {
                                         return {
                                             opacity: 0,
                                             '--row-animation-delay': `${row.index * 0.2}s`,
-                                            backgroundColor: row.status === "PENDING" ? '#E60026' : 'white',
-                                            color: row.status === "PENDING" ? '#fff' : '#000'
+                                            backgroundColor: ["PENDING", "VERIFICATION"].includes(row.status) ? '#E60026' : 'white',
+                                            color: ["PENDING", "VERIFICATION"].includes(row.status) ? '#fff' : '#000'
                                         };
                                     },
                                 },

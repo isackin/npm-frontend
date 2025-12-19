@@ -4,7 +4,7 @@ import useGetToken from "../../../../../../../hooks/useGetToken";
 import useDateFormat from "../../../../../../../hooks/useDateFormat";
 import useSystemURLCon from "../../../../../../../hooks/useSystemURLCon";
 import { useNavigate } from "react-router-dom";
-import { Chip, Link } from "@mui/material";
+import { Chip, FormControl, InputLabel, Link, OutlinedInput } from "@mui/material";
 import DropdownMenu from "../../../../../components/DropdowMenu";
 import SkeletonLoader from "../../../../../components/SkeletonLoader/SkeletonLoader";
 import NMPDataTable from "../../../../../components/NMPDataTable/NMPDataTable";
@@ -21,6 +21,7 @@ const LVMRRequestFines = ({ mainData }) => {
     const { url } = useSystemURLCon();
     const navigate = useNavigate();
     const [fines, setFines] = useState([]);
+    const [filteredFines, setFilteredFines] = useState([]);
     const [booksThatNeedFine, setBooksThatNeedFine] = useState(null);
 
     const [page, setPage] = useState(0);
@@ -30,6 +31,8 @@ const LVMRRequestFines = ({ mainData }) => {
     const [modalIndex, setModalIndex] = useState(null);
     const [isModalOpen, setIsModalOpen] = useState('NO');
     const [modalData, setModalData] = useState(null);
+
+    const [searchText, setSearchText] = useState('');
 
     const GetRequestFines = async (isInitialLoad) => {
         try {
@@ -45,8 +48,8 @@ const LVMRRequestFines = ({ mainData }) => {
                 }
             });
 
-            console.log(response.data.fines);
             const processedData = response.data.fines.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
+            setFilteredFines(processedData);
             setFines(processedData);
         } catch (error) {
             removeToken('csrf-token');
@@ -62,68 +65,6 @@ const LVMRRequestFines = ({ mainData }) => {
             return () => {};
         }
     }, [mainData]);
-
-    // const tableColumns = [
-    //     {
-    //         name: "ID#",
-    //         selector: row => row.id,
-    //         sortable: true,
-    //         width: "130px",
-    //     },
-    //     {
-    //         name: "Trace Number",
-    //         selector: row => row.trace_number,
-    //         sortable: true,
-    //         width: "280px",
-    //     },
-    //     {
-    //         name: "Amount",
-    //         selector: row => Number(row.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-    //         sortable: true,
-    //         width: "200px",
-    //     },
-    //     {
-    //         name: "Type",
-    //         selector: row => row.status,
-    //         cell: (row) => (
-    //            <div className='text-center'>
-    //                 <Chip size="small" className="px-2 elevation-1" label={row.status} color={row.status === "PENDING" ? 'error' : 'success'} />
-    //            </div> 
-    //         ),
-    //         sortable: true,
-    //         width: "130px",
-    //     },
-    //     {
-    //         name: "Actions",
-    //         cell: (row) => {
-    //             const menuItems = [
-    //                 {
-    //                     'icon' : 'create',
-    //                     'url' : '#',
-    //                     'data-toggle' : 'modal',
-    //                     'data-target' : `#update_fine_${row.id}`,
-    //                     'id' : 'f',
-    //                     'textColor' : '',
-    //                     'onClick' : () => {
-    //                         setIsModalOpen('YES');
-    //                         setModalData({
-    //                             ...row,
-    //                             mainData
-    //                         });
-    //                         setModalOpenId(row.id);
-    //                         setModalIndex(1);
-    //                     },
-    //                     'label' : 'Update Status'
-    //                 }
-    //             ];
-
-    //             return <>
-    //                 <DropdownMenu id={row.id} menuItems={menuItems} />
-    //             </>
-    //         },
-    //         ignoreRowClick: true
-    //     },
-    // ];
 
     const ExtensionCard = (content, index) => {
         return <>
@@ -176,6 +117,24 @@ const LVMRRequestFines = ({ mainData }) => {
         </>
     }
 
+    const handleSearch = (newSearchText) => {
+        const value = String(newSearchText).trim().toLowerCase();
+        setSearchText(newSearchText);
+
+        if(value.length <= 0) {
+            return setFilteredFines(fines);
+        }
+
+        const filterData = filteredFines.filter((br, _) => {
+            return String(br.status).toLowerCase().includes(value) ||
+                   String(br.trace_number).toLowerCase().includes(value) ||
+                   String(br.amount).toLowerCase().includes(value) ||
+                   String(br.details).toLowerCase().includes(value)
+        });
+        
+        setFilteredFines(filterData);
+    };
+
     return (
         <>
             {
@@ -191,18 +150,29 @@ const LVMRRequestFines = ({ mainData }) => {
             
             <div className="card border-0 shadow-none m-0 bg-transparent">
                 <div className="card-header border-0 bg-white rounded-bottom shadow-sm">
-                    
+                    <div className="card-body p-0">
+                        <FormControl fullWidth size='small' margin='dense' variant="outlined">
+                            <InputLabel htmlFor="requestBookSearch">Search</InputLabel>
+                            <OutlinedInput
+                                value={searchText}
+                                onChange={(e) => handleSearch(e.target.value)}
+                                id="requestBookSearch"
+                                type="text"
+                                label={<p>Search</p>}
+                            />
+                        </FormControl>
+                    </div>
                 </div>
 
                 <div className="card-body px-0 pt-3">
                     {
                         isFetching
                             ? <SkeletonLoader onViewMode={'update'} />
-                            : fines.length > 0
+                            : filteredFines.length > 0
                                 ? <>
                                     <div className="row">
                                         {
-                                            fines.map((request, index) => (
+                                            filteredFines.map((request, index) => (
                                                 <div className="col-xl-3" key={index}>
                                                     { ExtensionCard(request, index) }
                                                 </div>
@@ -211,7 +181,7 @@ const LVMRRequestFines = ({ mainData }) => {
                                     </div>
                                     
                                     <TablePaginationTemplate 
-                                        dataset={fines} 
+                                        dataset={filteredFines} 
                                         rowsPerPage={rowsPerPage}
                                         page={page}
                                         labelRowsPerPage={"Fines per page:"} 
