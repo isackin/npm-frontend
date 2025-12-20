@@ -1,5 +1,4 @@
-
-import validator from './../../../../../node_modules/validator/es/index';
+import validator from 'validator';
 
 /**
  * @param {string} email    

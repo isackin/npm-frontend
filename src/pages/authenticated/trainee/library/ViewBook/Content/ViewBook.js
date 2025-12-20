@@ -7,8 +7,8 @@ import useSystemURLCon from '../../../../../../hooks/useSystemURLCon';
 import NoDataFound from "../../../../components/NoDataFound";
 import SkeletonLoader from "../../../../components/SkeletonLoader/SkeletonLoader";
 import TModalCancelRequest from "../../components/TModalCancelRequest";
-import CsmModal from './../../../../components/CsmModal';
 import RequestCard from "./Card/RequestCard";
+import CsmModal from "../../../component/CsmModal";
 
 
 

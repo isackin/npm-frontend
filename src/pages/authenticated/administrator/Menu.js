@@ -618,37 +618,106 @@ const Menu = ({ setTheme, callbackFunction }) => {
                                                     <p>Dashboard</p>
                                                 </Link>
                                             </li>
-                                            
-                                            <li className="nav-item">
-                                                <Link to="/welcome/trainee/enrollment" onClick={() => setActiveMenu('enrollment')} className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/enrollment') ? 'active' : ''}`}>
+    
+                                            <li className={`nav-item ${activeMenu === 'enrollment' ? 'menu-open' : ''} `} onClick={() => setActiveMenu(activeMenu === 'enrollment' ? activeMenu : 'enrollment')}>
+                                                <Link to="#" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/enrollment') ? 'active' : ''}`}>
                                                     <span className="nav-icon material-icons-outlined">school</span>
-                                                    <p>Enrollment</p>
+                                                    <p>Enrollment <i className="fas fa-angle-left right"></i>
+                                                    </p>
                                                 </Link>
+                                                {(activeMenu === 'enrollment') && (
+                                                    <ul className="nav nav-treeview bg-light rounded-sm">
+                                                        <li className="nav-item">
+                                                            <Link to="/welcome/trainee/enrollment/enroll_new_training" onClick={() => setActiveMenu('enrollment')}
+                                                                className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/enrollment/enroll_new_training') ? 'active' : ''}`}>
+                                                                <span className="nav-icon material-icons-outlined">collections_bookmark</span>
+                                                                <p>Enroll new Training</p>
+                                                            </Link>
+                                                        </li>
+                                                        <li className="nav-item">
+                                                            <Link to="/welcome/trainee/enrollment/for_verification" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('/welcome/trainee/enrollment/for_verification') ? 'active' : ''}`}>
+                                                                <span className="nav-icon material-icons-outlined">bookmark_add</span>
+                                                                <p>For verification</p>
+                                                            </Link>
+                                                        </li>
+                                                        <li className="nav-item">
+                                                            <Link to="/welcome/trainee/enrollment/for_payment" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/library/for_payment') ? 'active' : ''}`}>
+                                                                <span className="nav-icon material-icons-outlined">attach_money</span>
+                                                                <p>For Payment</p>
+                                                            </Link>
+                                                        </li>
+    
+                                                    </ul>
+                                                )}
                                             </li>
-
+    
+                                            <li className={`nav-item ${activeMenu === 'my-trainings' ? 'menu-open' : ''} `} onClick={() => setActiveMenu(activeMenu === 'my-trainings' ? activeMenu : 'my-trainings')}>
+                                                <Link to="#" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/my-trainings') ? 'active' : ''}`}>
+                                                    <span className="nav-icon material-icons-outlined">golf_course</span>
+                                                    <p>
+                                                        My Trainings
+                                                        <i className="fas fa-angle-left right"></i>
+                                                    </p>
+                                                </Link>
+    
+                                                {(activeMenu === 'my-trainings') && (
+                                                    <ul className="nav nav-treeview bg-light rounded-sm">
+                                                        <li className="nav-item">
+                                                            <Link to="/welcome/trainee/my-trainings/enrolled" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/my-trainings/enrolled') ? 'active' : ''}`}>
+                                                                <span className="nav-icon material-icons-outlined">how_to_reg</span>
+                                                                <p>Enrolled</p>
+                                                            </Link>
+                                                        </li>
+                                                        <li className="nav-item">
+                                                            <Link to="/welcome/trainee/my-trainings/finished" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/my-trainings/finished') ? 'active' : ''}`}>
+                                                                <span className="nav-icon material-icons-outlined">emoji_events</span>
+                                                                <p>Finished</p>
+                                                            </Link>
+                                                        </li>
+                                                        <li className="nav-item">
+                                                            <Link to="/welcome/trainee/my-trainings/cancelled" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/my-trainings/cancelled') ? 'active' : ''}`}>
+                                                                <span className="nav-icon material-icons-outlined">cancel</span>
+                                                                <p>Cancelled</p>
+                                                            </Link>
+                                                        </li>
+                                                        <li className="nav-item">
+                                                            <Link to="/welcome/trainee/my-trainings/expired" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/my-trainings/expired') ? 'active' : ''}`}>
+                                                                <span className="nav-icon material-icons-outlined">timer_off</span>
+                                                                <p>Expired</p>
+                                                            </Link>
+                                                        </li>
+                                                        <li className="nav-item">
+                                                            <Link to="/welcome/trainee/my-trainings/declined" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/my-trainings/declined') ? 'active' : ''}`}>
+                                                                <span className="nav-icon material-icons-outlined">event_busy</span>
+                                                                <p>Declined</p>
+                                                            </Link>
+                                                        </li>
+                                                    </ul>
+                                                )}
+                                            </li>
+    
                                             <li className="nav-item">
                                                 <Link to="/welcome/trainee/dormitory" onClick={() => setActiveMenu('dormitory')} className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/dormitory') ? 'active' : ''}`}>
                                                     <span className="nav-icon material-icons-outlined">apartment</span>
                                                     <p>Dormitory</p>
                                                 </Link>
                                             </li>
-                                            
-                                            {
-                                                userData?.trainee_enrolled_courses_count > 0 &&
-                                                <li className={`nav-item ${activeMenu === 'library' && 'menu-open'}`}>
-                                                    <Link to="#" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/library') ? 'active' : ''}`} onClick={() => setActiveMenu(activeMenu === 'library' ? '' : 'library')}>
-                                                        <span className="nav-icon material-icons-outlined">book</span>
-                                                        <p>
-                                                            Library
-                                                            <i className="fas fa-angle-left right"></i>
-                                                        </p>
-                                                    </Link>
-                                                    
+    
+                                            <li className={`nav-item ${activeMenu === 'library' ? 'menu-open' : ''} `} onClick={() => setActiveMenu(activeMenu === 'library' ? activeMenu : 'library')}>
+                                                <Link to="#" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/library') ? 'active' : ''}`}>
+                                                    <span className="nav-icon material-icons-outlined">book</span>
+                                                    <p>
+                                                        Library
+                                                        <i className="fas fa-angle-left right"></i>
+                                                    </p>
+                                                </Link>
+    
+                                                {(activeMenu === 'library') && (
                                                     <ul className="nav nav-treeview bg-light rounded-sm">
                                                         <li className="nav-item">
                                                             <Link to="/welcome/trainee/library/requests" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/library/requests') ? 'active' : ''}`}>
                                                                 <span className="nav-icon material-icons-outlined">collections_bookmark</span>
-                                                                <p>Requests</p>
+                                                                <p>My Request</p>
                                                             </Link>
                                                         </li>
                                                         <li className="nav-item">
@@ -657,104 +726,77 @@ const Menu = ({ setTheme, callbackFunction }) => {
                                                                 <p>Request Book</p>
                                                             </Link>
                                                         </li>
+    
+                                                        <li className="nav-item">
+                                                            <Link to="/welcome/trainee/library/penalty" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/library/penalty') ? 'active' : ''}`}>
+                                                                <span className="text-danger nav-icon material-icons-outlined">priority_high</span>
+                                                                <p>Penalties</p>
+                                                            </Link>
+                                                        </li>
                                                     </ul>
-                                                </li>
-                                            }
-
-                                            <li className={`nav-item ${activeMenu === 'my-trainings' && 'menu-open'}`}>
-                                                <Link to="#" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/my-trainings') ? 'active' : ''}`} onClick={() => setActiveMenu(activeMenu === 'my-trainings' ? '' : 'my-trainings') }>
-                                                    <span className="nav-icon material-icons-outlined">golf_course</span>
-                                                    <p>
-                                                        My Trainings
-                                                        <i className="fas fa-angle-left right"></i>
-                                                    </p>
+                                                )}
+                                            </li>
+    
+                                            <li className="nav-item">
+                                                <Link to="/welcome/trainee/invoice" onClick={() => setActiveMenu('invoice')} className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/invoice') ? 'active' : ''}`}>
+                                                    <span className="nav-icon material-icons-outlined">account_balance</span>
+                                                    <p>Invoice</p>
                                                 </Link>
-                                                
-                                                <ul className="nav nav-treeview bg-light rounded-sm">
-                                                    <li className="nav-item">
-                                                        <Link to="/welcome/trainee/my-trainings/enrolled" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/my-trainings/enrolled') ? 'active' : ''}`}>
-                                                            <span className="nav-icon material-icons-outlined">how_to_reg</span>
-                                                            <p>Enrolled</p>
-                                                        </Link>
-                                                    </li>
-                                                    <li className="nav-item">
-                                                        <Link to="/welcome/trainee/my-trainings/finished" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/my-trainings/finished') ? 'active' : ''}`}>
-                                                            <span className="nav-icon material-icons-outlined">emoji_events</span>
-                                                            <p>Finished</p>
-                                                        </Link>
-                                                    </li>
-                                                    <li className="nav-item">
-                                                        <Link to="/welcome/trainee/my-trainings/cancelled" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/my-trainings/cancelled') ? 'active' : ''}`}>
-                                                            <span className="nav-icon material-icons-outlined">cancel</span>
-                                                            <p>Cancelled</p>
-                                                        </Link>
-                                                    </li>
-                                                    <li className="nav-item">
-                                                        <Link to="/welcome/trainee/my-trainings/expired" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/my-trainings/expired') ? 'active' : ''}`}>
-                                                            <span className="nav-icon material-icons-outlined">timer_off</span>
-                                                            <p>Expired</p>
-                                                        </Link>
-                                                    </li>
-                                                    <li className="nav-item">
-                                                        <Link to="/welcome/trainee/my-trainings/declined" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/my-trainings/declined') ? 'active' : ''}`}>
-                                                            <span className="nav-icon material-icons-outlined">event_busy</span>
-                                                            <p>Declined</p>
-                                                        </Link>
-                                                    </li>
-                                                </ul>
                                             </li>
                                             
-                                            <li className={`nav-item ${activeMenu === 'my-account' && 'menu-open'}`}>
-                                                <Link to="#" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/my-account') ? 'active' : ''}`} onClick={() => setActiveMenu(activeMenu === 'my-account' ? '' : 'my-account') }>
+                                            <li className={`nav-item ${activeMenu === 'my-account' ? 'menu-open' : ''} `} onClick={() => setActiveMenu(activeMenu === 'my-account' ? activeMenu : 'my-account')}>
+                                                <Link to="#" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/my-account') ? 'active' : ''}`}>
                                                     <span className="nav-icon material-icons-outlined">account_circle</span>
                                                     <p>
                                                         My Account
                                                         <i className="fas fa-angle-left right"></i>
                                                     </p>
                                                 </Link>
-                                                
-                                                <ul className="nav nav-treeview bg-light rounded-sm">
-                                                    {
-                                                        userData?.additional_trainee_info &&
+    
+                                                {(activeMenu === 'my-account') && (
+                                                    <ul className="nav nav-treeview bg-light rounded-sm">
+                                                        {
+                                                            userData?.additional_trainee_info &&
+                                                            <li className="nav-item">
+                                                                <Link to="/welcome/trainee/my-account/digital-id" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/my-account/digital-id') ? 'active' : ''}`}>
+                                                                    <span className="nav-icon material-icons-outlined">badge</span>
+                                                                    <p>Digital ID</p>
+                                                                </Link>
+                                                            </li>
+                                                        }
+    
                                                         <li className="nav-item">
-                                                            <Link to="/welcome/trainee/my-account/digital-id" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/my-account/digital-id') ? 'active' : ''}`}>
-                                                                <span className="nav-icon material-icons-outlined">badge</span>
-                                                                <p>Digital ID</p>
+                                                            <Link to="/welcome/trainee/my-account/view-account" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/my-account/view-account') ? 'active' : ''}`}>
+                                                                <span className="nav-icon material-icons-outlined">visibility</span>
+                                                                <p>View Account</p>
                                                             </Link>
                                                         </li>
-                                                    }
-
-                                                    <li className="nav-item">
-                                                        <Link to="/welcome/trainee/my-account/view-account" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/my-account/view-account') ? 'active' : ''}`}>
-                                                            <span className="nav-icon material-icons-outlined">visibility</span>
-                                                            <p>View Account</p>
-                                                        </Link>
-                                                    </li>
-                                                    <li className="nav-item">
-                                                        <Link to="/welcome/trainee/my-account/update-account" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/my-account/update-account') ? 'active' : ''}`}>
-                                                            <span className="nav-icon material-icons-outlined">edit</span>
-                                                            <p>Update Account</p>
-                                                        </Link>
-                                                    </li>
-                                                    <li className="nav-item">
-                                                        <Link to="/welcome/trainee/my-account/change-password" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/my-account/change-password') ? 'active' : ''}`}>
-                                                            <span className="nav-icon material-icons-outlined">lock_reset</span>
-                                                            <p>Change Password</p>
-                                                        </Link>
-                                                    </li>
-                                                    <li className="nav-item">
-                                                        <Link to="/welcome/trainee/my-account/audit-trails" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/my-account/audit-trails') ? 'active' : ''}`}>
-                                                            <span className="nav-icon material-icons-outlined">history</span>
-                                                            <p>Audit Trails</p>
-                                                        </Link>
-                                                    </li>
-                                                    <li className="nav-item">
-                                                        <Link to="#" onClick={logoutUser} className={`text-danger nav-link py-1 d-flex align-items-center`}>
-                                                            <span className="nav-icon material-icons-outlined">logout</span>
-                                                            <p>Logout</p>
-                                                        </Link>
-                                                    </li>
-                                                </ul>
+                                                        <li className="nav-item">
+                                                            <Link to="/welcome/trainee/my-account/update-account" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/my-account/update-account') ? 'active' : ''}`}>
+                                                                <span className="nav-icon material-icons-outlined">edit</span>
+                                                                <p>Update Account</p>
+                                                            </Link>
+                                                        </li>
+                                                        <li className="nav-item">
+                                                            <Link to="/welcome/trainee/my-account/change-password" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/my-account/change-password') ? 'active' : ''}`}>
+                                                                <span className="nav-icon material-icons-outlined">lock_reset</span>
+                                                                <p>Change Password</p>
+                                                            </Link>
+                                                        </li>
+                                                        <li className="nav-item">
+                                                            <Link to="/welcome/trainee/my-account/audit-trails" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/trainee/my-account/audit-trails') ? 'active' : ''}`}>
+                                                                <span className="nav-icon material-icons-outlined">history</span>
+                                                                <p>Audit Trails</p>
+                                                            </Link>
+                                                        </li>
+                                                        <li className="nav-item">
+                                                            <Link to="#" onClick={logoutUser} className={`text-danger nav-link py-1 d-flex align-items-center`}>
+                                                                <span className="nav-icon material-icons-outlined">logout</span>
+                                                                <p>Logout</p>
+                                                            </Link>
+                                                        </li>
+                                                    </ul>
+                                                )}
                                             </li>
                                         </>
                             }

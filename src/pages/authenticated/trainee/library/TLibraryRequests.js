@@ -11,12 +11,11 @@ import useGetToken from "../../../../hooks/useGetToken";
 import useSystemURLCon from "../../../../hooks/useSystemURLCon";
 import NoDataFound from "../../components/NoDataFound";
 import SkeletonLoader from "../../components/SkeletonLoader/SkeletonLoader";
-import CsmModal from './../../components/CsmModal';
 import TablePaginationTemplate from './../../components/TablePaginationTemplate';
 import TModalCancelRequest from "./components/TModalCancelRequest";
 import TModalExtension from './components/TModalExtend';
 import TModalViewRequest from "./components/TModalViewRequest";
-
+import CsmModal from '../component/CsmModal';
 
 
 const TLibraryRequests = ({ type, onCountUpdate, callbackFunction }) => {
