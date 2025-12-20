@@ -313,7 +313,7 @@ const TraineeInfo = ({ trainee, isTrainee = true }) => {
                                                                 {
                                                                     req.filename 
                                                                     ? <div className='requirementUploaded'>
-                                                                        <Link target='_blank' to={`${urlWithoutToken}/${req.requirement?.isBasic === "YES" ? 'trainee-files' : 'training_?_files'}/${req.filename}`}>
+                                                                        <Link target='_blank' to={`${urlWithoutToken}/${req.requirement?.isBasic === "YES" ? 'trainee-files' : 'training_requirement_files'}/${req.filename}`}>
                                                                             <img src={`${urlWithoutToken}/${req.requirement?.isBasic === "YES" ? 'trainee-files' : 'training_requirement_files'}/${req.filename}`} className='img-fluid' alt="" loading='lazy' />
                                                                         </Link>
                                                                     </div> : '--'
