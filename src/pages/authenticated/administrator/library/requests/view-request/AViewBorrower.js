@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react'
-import TraineeInfo from '../../../components/TraineeInfo';
 import useGetToken from '../../../../../../hooks/useGetToken';
 import useSystemURLCon from '../../../../../../hooks/useSystemURLCon';
 import { useNavigate } from 'react-router-dom';
 import SkeletonLoader from '../../../../components/SkeletonLoader/SkeletonLoader';
 import axios from 'axios';
+import TraineeInfo from '../../../../components/TraineeInfo/TraineeInfo';
 
 const AViewBorrower = ({ userId }) => {
     const [trainee, setTrainee] = useState(null);

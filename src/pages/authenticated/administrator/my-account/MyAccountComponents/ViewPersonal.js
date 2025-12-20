@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import useGetCurrentUser from "../../../../../hooks/useGetCurrentUser";
 import SkeletonLoader from "../../../components/SkeletonLoader/SkeletonLoader";
-import TraineeInfo from "../../components/TraineeInfo";
+import TraineeInfo from "../../../components/TraineeInfo/TraineeInfo";
 
 const ViewPersonal = () => {
     const { userData } = useGetCurrentUser();

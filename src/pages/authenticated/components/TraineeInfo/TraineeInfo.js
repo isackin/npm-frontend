@@ -1,7 +1,7 @@
 /* global $ */
 import { Divider } from '@mui/material';
 import { Link } from 'react-router-dom';
-import 'TraineeInfo.css';
+import './TraineeInfo.css';
 import NoDataFound from '../NoDataFound';
 import useSystemURLCon from '../../../../hooks/useSystemURLCon';
 import useDateFormat from '../../../../hooks/useDateFormat';
@@ -9,9 +9,7 @@ import useDateFormat from '../../../../hooks/useDateFormat';
 const TraineeInfo = ({ trainee, isTrainee = true }) => {
     const { urlWithoutToken } = useSystemURLCon();
     const { formatDateToReadable } = useDateFormat();
-
-    console.log(trainee);
-
+    
     const CopyToClipboard = async (text) => {
         await navigator.clipboard.writeText(text).then(() => {
             alert('Text Copied!');
