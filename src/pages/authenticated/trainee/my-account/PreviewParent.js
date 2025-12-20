@@ -1,20 +1,18 @@
-import SkeletonLoader from '../../components/SkeletonLoader/SkeletonLoader';
+import useGetCurrentUser from '../../../../hooks/useGetCurrentUser';
 import PageName from '../../components/PageName';
-import { ProfilePictureSection, AlertBox } from './MyAccountFormSections';
-import Preview from './preview';
-import useMyAccountLogic from './useMyAccountLogic';
-import { useEffect } from 'react';
+import SkeletonLoader from '../../components/SkeletonLoader/SkeletonLoader';
+import TraineeInfo from '../../components/TraineeInfo/TraineeInfo';
 
 const PreviewParent = () => {
-    const logic = useMyAccountLogic();
+    const { userData } = useGetCurrentUser();
 
-    useEffect(() => logic.initializeUserData(true), [logic]);
 
     return (
         <>
             <PageName pageName={[
-                { 'name': 'My Account', 
-                    'last': false,  
+                {
+                    'name': 'My Account',
+                    'last': false,
 
                 },
                 {
@@ -22,8 +20,8 @@ const PreviewParent = () => {
                     'url': '/welcome/trainee/my-account/preview',
                     'last': true,
                 }
-                ]} />
-            
+            ]} />
+
             <logic.SubmitLoadingAnim cls="loader" />
             <logic.Toast />
 
@@ -34,13 +32,7 @@ const PreviewParent = () => {
                             <div className="card border shadow-sm rounded-0">
                                 <div className="card-body">
                                     {
-                                        logic.isFetching ? <>
-                                            <SkeletonLoader onViewMode='update' />
-                                        </> : <>
-                                            <AlertBox type="info" icon="info-circle" title="Profile Overview" message="You are currently viewing a preview of your profile. This information is what is currently saved and active on your account." />
-                                            <ProfilePictureSection avatarPreview={logic.avatarPreview} fileInputRef={logic.fileInputRef} CheckUploadedAvatar={logic.CheckUploadedAvatar} setAvatarPreview={logic.setAvatarPreview} />
-                                            <Preview logic={logic} ></Preview>
-                                        </>
+                                        !userData ? <SkeletonLoader onViewMode='update' /> : <TraineeInfo trainee={userData} />
                                     }
                                 </div>
                             </div>
