@@ -65,7 +65,7 @@ const TDigitalID = () => {
                                                         </div>
 
                                                         <div className="col-6">
-                                                            <img src={`${urlWithoutToken}/qr/${userData?.id}.png`} alt="" className="w-100" />
+                                                            <img src={`${urlWithoutToken}/qr/user/${userData?.qr}.png`} alt="" className="w-100" />
                                                         </div>
 
                                                         <div className="col-12 mt-4 pt-2 text-center">
