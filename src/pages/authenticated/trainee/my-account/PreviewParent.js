@@ -22,8 +22,6 @@ const PreviewParent = () => {
                 }
             ]} />
 
-            <logic.SubmitLoadingAnim cls="loader" />
-            <logic.Toast />
 
             <section className="content">
                 <div className="container-fluid">
