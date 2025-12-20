@@ -24,7 +24,7 @@ const FacebookBtn = ({ textShown }) => {
     }, []);
 
     const responseFacebook = (response) => {
-        RegisterUser(response);
+        RegisterUser(response, 'facebook');
     };
 
     const handleFacebookLogin = () => {
