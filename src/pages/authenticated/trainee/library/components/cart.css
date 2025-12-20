@@ -1,0 +1,7 @@
+/* Medium devices (tablets) */
+@media (max-width: 768px) {
+    .img-fluid {
+        max-width: 300px !important;
+        height: auto !important;
+    }
+}

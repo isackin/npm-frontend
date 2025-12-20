@@ -1,0 +1,21 @@
+/* Fullscreen only when pdf-mode is active */
+.pdf-mode .pdf-fullscreen-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #000;
+    z-index: 9999;
+}
+
+.pdf-mode .pdf-frame {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+/* Hide all other app elements except the PDF */
+.pdf-mode body>*:not(.pdf-fullscreen-wrapper) {
+    display: none !important;
+}

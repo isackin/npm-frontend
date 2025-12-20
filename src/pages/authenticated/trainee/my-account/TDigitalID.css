@@ -1,0 +1,5 @@
+.id-bg-front {
+    background: url('/public/system-images/id-front-bg.png') no-repeat;
+    background-size: contain;
+    height: 757px;
+}
