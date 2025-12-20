@@ -5,8 +5,6 @@ import TraineeInfo from '../../components/TraineeInfo/TraineeInfo';
 
 const PreviewParent = () => {
     const { userData } = useGetCurrentUser();
-
-
     return (
         <>
             <PageName pageName={[
@@ -21,9 +19,6 @@ const PreviewParent = () => {
                     'last': true,
                 }
             ]} />
-
-            <logic.SubmitLoadingAnim cls="loader" />
-            <logic.Toast />
 
             <section className="content">
                 <div className="container-fluid">
