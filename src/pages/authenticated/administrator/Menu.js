@@ -10,6 +10,7 @@ import axios from 'axios';
 import { Badge, Tooltip } from '@mui/material';
 import useEchoBroadcast from '../../../hooks/useEchoBroadCast';
 import MyQr from '../components/MyQr';
+import LogoutPopup from '../components/LogoutPopup';
 
 const Menu = ({ setTheme, callbackFunction }) => {
     const location = useLocation();
@@ -73,33 +74,6 @@ const Menu = ({ setTheme, callbackFunction }) => {
         }
     }, [location.pathname]);
 
-    const logoutUser = async () => {
-        try {
-            let cfrm = window.confirm("Are you sure you want to logout?");
-            if(!cfrm) return;
-
-            setIsProcessingLogout(true);
-            setShowLoader(true);
-            setMethod('PROCESSING...');
-
-            const token = getToken('csrf-token');
-            await axios.post(`${url}/logout`, {}, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
-            });
-
-            removeToken('csrf-token');
-            navigate('/');
-        } catch (error) {
-            removeToken('csrf-token');
-            navigate('/');
-        } finally {
-            setIsProcessingLogout(false);
-            setShowLoader(false);
-        }
-    }
-
     const changeTheme = async () => {
         try {
             setIsProcessingTheme(true);
@@ -140,8 +114,8 @@ const Menu = ({ setTheme, callbackFunction }) => {
     return (
         <div>
             { 
-                (isShowingMenu || isProcessingLogout || isProcessingTheme) && 
-                <SubmitLoadingAnim cls={(isShowingMenu || isProcessingLogout) ? 'loader2' : 'loader'} place='OUT' /> 
+                (isShowingMenu || isProcessingTheme) && 
+                <SubmitLoadingAnim cls={(isShowingMenu) ? 'loader2' : 'loader'} place='OUT' /> 
             }
 
             {
@@ -162,6 +136,19 @@ const Menu = ({ setTheme, callbackFunction }) => {
                 <MyQr 
                     id={modalOpenId}
                     data={modalData}
+                    callbackFunction={() => {
+                        setIsModalOpen('NO');
+                        setModalOpenId(null);
+                        setModalData(null);
+                        setModalIndex(null);
+                    }}
+                />
+            }
+
+            {
+                modalIndex === 2 &&
+                <LogoutPopup 
+                    id={modalOpenId}
                     callbackFunction={() => {
                         setIsModalOpen('NO');
                         setModalOpenId(null);
@@ -655,7 +642,12 @@ const Menu = ({ setTheme, callbackFunction }) => {
                                                     </li>
 
                                                     <li className="nav-item">
-                                                        <Link to="#" onClick={logoutUser} className={`text-danger nav-link py-1 d-flex align-items-center`}>
+                                                        <Link to="#" data-toggle="modal" data-target="#logout_user_2" onClick={() => {
+                                                            setIsModalOpen('YES');
+                                                            setModalData(null);
+                                                            setModalOpenId(2);
+                                                            setModalIndex(2);
+                                                        }} className={`text-danger nav-link py-1 d-flex align-items-center`}>
                                                             <span className="nav-icon material-icons-outlined">logout</span>
                                                             <p>Logout</p>
                                                         </Link>
@@ -842,7 +834,12 @@ const Menu = ({ setTheme, callbackFunction }) => {
                                                             </Link>
                                                         </li>
                                                         <li className="nav-item">
-                                                            <Link to="#" onClick={logoutUser} className={`text-danger nav-link py-1 d-flex align-items-center`}>
+                                                            <Link to="#" data-toggle="modal" data-target="#logout_user_2" onClick={() => {
+                                                                setIsModalOpen('YES');
+                                                                setModalData(null);
+                                                                setModalOpenId(2);
+                                                                setModalIndex(2);
+                                                            }} className={`text-danger nav-link py-1 d-flex align-items-center`}>
                                                                 <span className="nav-icon material-icons-outlined">logout</span>
                                                                 <p>Logout</p>
                                                             </Link>
