@@ -240,15 +240,17 @@ const TLibraryRequestBook = () => {
                                                             ),
                                                             endAdornment: (
                                                                 <InputAdornment position="end">
-                                                                    <QrCodeIcon data-toggle="modal" data-target="#qr_code_scanner_0" />
+                                                                    <QrCodeIcon onClick={()=>{setModalIndex(2)}} data-toggle="modal" data-target="#qr_code_scanner_0" />
                                                                 </InputAdornment>
                                                             )
                                                         }}
                                                     />
+                                                    {modalIndex === 2 &&
                                                     <QRScannerTemplate
                                                         id={0}
                                                         callbackFunction={(e) => { setSearchTerm(e || ''); }}
                                                     />
+                                                    }
                                                 </div>
                                                 <div className="col-xl-1 col-lg-2 col-md-2 col-sm-2 col-2 d-flex align-items-center">
                                                     <Link to="/welcome/trainee/library/request-book/cart">
