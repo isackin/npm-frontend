@@ -17,11 +17,12 @@ import NoDataFound from "../../components/NoDataFound";
 import PageName from "../../components/PageName";
 import SkeletonLoader from "../../components/SkeletonLoader/SkeletonLoader";
 import TablePaginationTemplate from '../../components/TablePaginationTemplate';
-import LRBModalBookPolicies from '../component/LRBModalBookPolicies';
 import useShowToaster from './../../../../hooks/useShowToaster';
 import QRScannerTemplate from './../../components/QRScannerTemplate/QRScannerTemplate';
 import './components/library.css';
 import TRequestBook from "./components/TRequestBook";
+import LRBModalBookPolicies from '../../components/LRBModalBookPolicies';
+
 const TLibraryRequestBook = () => {
     const { setOpenToast, Toast, setToastMessage, setToastStatus, setToastId } = useShowToaster();
     const [loading, setLoading] = useState(true);
