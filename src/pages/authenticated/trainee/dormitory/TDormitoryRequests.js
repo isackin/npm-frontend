@@ -32,12 +32,16 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
             const response = await axios.post(`${url}/dormitories/applied_dormitories`, {
                 'type': type
             }, {
-                Authorization: `Bearer ${token}`,
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                }
             },
             );
 
             if (response.status === 200) {
-                setDormitories(response.data.dormitories || []);
+                setDormitories(response.data.data || []);
+                console.log(response.data.data);
+
             }
 
         } catch (error) {
@@ -49,7 +53,7 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
             }
         } finally {
             setLoading(false);
-            callbackFunction && callbackFunction(false);
+            // callbackFunction && callbackFunction(false);
         }
     };
 
@@ -69,16 +73,19 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
     };
 
     const filteredDormitories = useMemo(() => {
-        if (!Array.isArray(dormitories)) return [];
+        if (!dormitories) return [];
         if (!type) return dormitories;
 
-        return dormitories.filter((d) => (d.status || "").toUpperCase() === type.toUpperCase());
+        return dormitories.filter((d) => (d.app_tenant_status).toUpperCase() === type.toUpperCase());
     }, [dormitories, type]);
+
+    console.log("filter", filteredDormitories);
+
 
     return (
         <>
-            <section className="content border-0 p-0">
-                <div className="container-fluid border-0 p-0">
+            <section className="content border-0 p-1">
+                <div className="container-fluid border-0">
                     {loading ? (
                         <SkeletonLoader onViewMode="update" />
                     ) : filteredDormitories.length === 0 ? (
@@ -86,48 +93,52 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
                     ) : (
                         <div className="row g-3 mt-3">
                             {filteredDormitories.map((dorm) => {
+                                console.log("dorm", dorm);
+
                                 const statusClass =
-                                    dorm.status === "ACTIVE"
+                                    dorm.app_tenant_status === "ACTIVE"
                                         ? "bg-primary"
-                                        : dorm.status === "EXTENDING"
+                                        : dorm.app_tenant_status === "EXTENDING"
                                             ? "bg-warning"
-                                            : dorm.status === "FOR PAYMENT"
+                                            : dorm.app_tenant_status === "FOR PAYMENT"
                                                 ? "bg-info"
-                                                : dorm.status === "CANCELLED"
+                                                : dorm.app_tenant_status === "CANCELLED"
                                                     ? "bg-danger"
-                                                    : dorm.status === "PENDING"
+                                                    : dorm.app_tenant_status === "PENDING"
                                                         ? "bg-warning"
                                                         : "bg-secondary";
 
                                 return (
                                     <div
-                                        key={dorm.id}
+                                        key={dorm.app_id}
                                         className="col-xl-6 col-lg-6 col-md-12 col-sm-12 pb-2 p-1"
                                     >
                                         <div
                                             className="border rounded bg-white h-100"
                                             style={{ cursor: "pointer" }}
-                                            onClick={() => navigate(`/welcome/trainee/dormitory/view/${dorm.id}`)}
+                                            onClick={() => navigate(`/welcome/trainee/dormitory/view/${dorm.app_id}`)}
                                         >
                                             <div className="card-body pt-3 pb-3">
                                                 <div className="d-flex align-items-start justify-content-between">
                                                     <div className="flex-grow-1" style={{ minWidth: 0 }}>
                                                         <div className="h6 mb-1 fw-semibold text-truncate">
-                                                            {dorm.name}
+                                                            {dorm.app_id}
                                                         </div>
                                                         <div className="text-muted small text-truncate">
-                                                            {dorm.building} • Room {dorm.room} • {dorm.bed_space}
+                                                            For:<span className="pl-1 pr-1 text-bold"> {dorm.app_room_for_type}</span>
+                                                            <span className="pl-2 pr-2">•</span>
+                                                            Room Type:<span className="pl-1 pr-1 text-bold">{dorm.app_room_type}</span>
                                                         </div>
                                                         <small className="text-muted small d-block mt-1">
                                                             <span className="pr-2">
-                                                                {formatDateToReadable(dorm.from_date)} -{" "}
-                                                                {formatDateToReadable(dorm.to_date)}
+                                                                {formatDateToReadable(dorm.app_tenant_from_date)} -{" "}
+                                                                {formatDateToReadable(dorm.app_tenant_to_date)}
                                                             </span>
                                                             <span
                                                                 className={`badge pb-1 ms-2 ${statusClass}`}
                                                                 style={{ fontSize: "10px" }}
                                                             >
-                                                                {dorm.status}
+                                                                {dorm.app_tenant_status}
                                                             </span>
                                                         </small>
                                                     </div>
@@ -179,18 +190,18 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
                         </MenuItem>
                     </Menu>
 
-                    {/* {confirmDorm && ( */}
-                    <ConfirmationModal
-                        id={selectedDorm?.id}
-                        title="Cancel Dormitory Request"
-                        message="Are you sure you want to cancel this dormitory request?"
-                        type="delete"
-                        callbackFunction={() => {
-                            setConfirmDorm(null);
-                            setIsModalOpen(false);
-                        }}
-                    />
-                    {/* )} */}
+                    {confirmDorm && (
+                        <ConfirmationModal
+                            id={selectedDorm?.id}
+                            title="Cancel Dormitory Request"
+                            message="Are you sure you want to cancel this dormitory request?"
+                            type="delete"
+                            callbackFunction={() => {
+                                setConfirmDorm(null);
+                                setIsModalOpen(false);
+                            }}
+                        />
+                    )}
                 </div>
             </section>
         </>

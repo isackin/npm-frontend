@@ -14,7 +14,7 @@ const TDashboard = () => {
 
 
     const { echoInstance } = useEchoBroadcast();
-    const { reservationCount, refreshCount } = useGetBookReservationCount(true, 'dormitories/applied_dormitories');
+    const { reservationCount, refreshCount } = useGetBookReservationCount(true, 'dormitories/count_book_reservation');
     useEffect(() => {
         if (echoInstance) {
             const channelName = "initialize-library-updates";
@@ -58,7 +58,7 @@ const TDashboard = () => {
 
                                     <TabTemplate
                                         tabId={tabId}
-                                        disabled={isTabDisabled}
+                                        // disabled={isTabDisabled}
                                         tabs={[
                                             {
                                                 icon: "push_pin",
@@ -70,11 +70,11 @@ const TDashboard = () => {
                                             //     label: `active (${reservationCount?.active ?? 0})`,
                                             //     index: 1
                                             // },
-                                            // {
-                                            //     icon: "date_range",
-                                            //     label: `Extending (${extendingCount})`,
-                                            //     index: 2
-                                            // },
+                                            {
+                                                icon: "check_circle",
+                                                label: `Settled (${reservationCount?.settled})`,
+                                                index: 2
+                                            },
                                             // {
                                             //     icon: "payments",
                                             //     label: `For Payment (${forPaymentCount})`,
@@ -99,13 +99,15 @@ const TDashboard = () => {
                                             <div role="tabpanel" hidden={tabId !== 0} id={`dormitory-tabpanel-0`} aria-labelledby={`dormitory-tab-0`}>
                                                 {tabId === 0 && <TDormitoryRequests callbackFunction={(e) => setIsTabDisabled(e)} />}
                                             </div>
+                                            {/*  */}
                                             {/* <div role="tabpanel" hidden={tabId !== 1} id={`dormitory-tabpanel-1`} aria-labelledby={`dormitory-tab-1`}>
                                                 {tabId === 1 && <TDormitoryRequests callbackFunction={(e) => setIsTabDisabled(e)} type="ACTIVE" />}
-                                            </div>
+                                            </div>*/}
                                             <div role="tabpanel" hidden={tabId !== 2} id={`dormitory-tabpanel-2`} aria-labelledby={`dormitory-tab-2`}>
-                                                {tabId === 2 && <TDormitoryRequests callbackFunction={(e) => setIsTabDisabled(e)} type="EXTENDING" />}
+                                                {tabId === 2 && <TDormitoryRequests callbackFunction={(e) => setIsTabDisabled(e)} 
+                                                type={['EXTENDING', 'TERMINATED', 'CANCELLED', 'REJECTED']} />}
                                             </div>
-                                            <div role="tabpanel" hidden={tabId !== 3} id={`dormitory-tabpanel-3`} aria-labelledby={`dormitory-tab-3`}>
+                                            {/* <div role="tabpanel" hidden={tabId !== 3} id={`dormitory-tabpanel-3`} aria-labelledby={`dormitory-tab-3`}>
                                                 {tabId === 3 && <TDormitoryRequests callbackFunction={(e) => setIsTabDisabled(e)} type="FOR PAYMENT" />}
                                             </div>
                                             <div role="tabpanel" hidden={tabId !== 4} id={`dormitory-tabpanel-4`} aria-labelledby={`dormitory-tab-4`}>
@@ -113,7 +115,7 @@ const TDashboard = () => {
                                             </div>
                                             <div role="tabpanel" hidden={tabId !== 5} id={`dormitory-tabpanel-5`} aria-labelledby={`dormitory-tab-5`}>
                                                 {tabId === 5 && <TDormitoryRequests callbackFunction={(e) => setIsTabDisabled(e)} type="PENDING" />}
-                                            </div> */}
+                                            </div>  */}
                                         </div>
                                     </div>
                                 </>

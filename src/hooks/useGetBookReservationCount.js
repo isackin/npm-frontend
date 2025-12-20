@@ -23,6 +23,8 @@ const useGetBookReservationCount = (useCurrentUser = false, customUrl) => {
             
             setReservationCount(response.data.reservationCount);
         } catch (error) {
+            return console.log(error);
+            
             removeToken('csrf-token');
             navigate('/access-denied');
         }
