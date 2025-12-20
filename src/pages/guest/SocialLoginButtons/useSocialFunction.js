@@ -21,7 +21,7 @@ const useSocialFunction = () => {
             const decodedToken = res.credential 
                 ? res.credential 
                 : (res.accessToken ? res.accessToken : res);
-                
+
             const formData = new FormData();
 
             formData.append('provider', provider);
