@@ -1,5 +1,8 @@
 /* global $ */
+import PersonIcon from '@mui/icons-material/Person';
+import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
+import Checkbox from '@mui/material/Checkbox';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import axios from 'axios';
@@ -19,13 +22,17 @@ const TModalRequestNewDorm = ({ callbackFunction }) => {
     const [roomType, setRoomType] = useState('');
     const [mc, setMC] = useState(null);
     const [fromDate, setFromDate] = useState(null);
+    const [purpose, setPurpose] = useState(null);
     const [toDate, setToDate] = useState(null);
+    const [single_occupancy, setSingle_occupancy] = useState(null);
     const { url } = useSystemURLCon();
     const { getToken, removeToken } = useGetToken();
     const navigate = useNavigate();
     const { userData } = useGetCurrentUser();
     const { setOpenToast, Toast, setToastMessage, setToastStatus } = useShowToaster();
     const { setShowLoader, setProgress, SubmitLoadingAnim } = useShowSubmitLoader();
+
+
 
     const SendDormitoryRequest = async () => {
         try {
@@ -47,9 +54,11 @@ const TModalRequestNewDorm = ({ callbackFunction }) => {
             const token = getToken('csrf-token');
             const formData = new FormData();
             formData.append('forType', forType);
-            formData.append('roomType', roomType);
+            formData.append('is_air_conditioned', roomType);
             formData.append('startDate', fromDate.format('YYYY-MM-DD'));
             formData.append('endDate', toDate.format('YYYY-MM-DD'));
+            formData.append('purpose', purpose);
+            formData.append('single_occupancy', single_occupancy || 'NO');
             if (forType === 'COUPLE') formData.append('file', mc);
 
             const response = await axios.post(`${url}/dormitories/request_tenant_room`, formData, {
@@ -62,6 +71,8 @@ const TModalRequestNewDorm = ({ callbackFunction }) => {
             setToastStatus('success');
             setToastMessage(response.data.message);
         } catch (error) {
+            return console.log(error);
+
             if (error.response?.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');
@@ -73,11 +84,14 @@ const TModalRequestNewDorm = ({ callbackFunction }) => {
         } finally {
             $(`#request_new_dorm`).modal('hide');
             setShowLoader(false);
+
         }
     }
 
     const handleClose = () => {
-        callbackFunction(false);
+        if (callbackFunction) {
+            callbackFunction();
+        }
         setForType('');
         setRoomType('');
         setMC(null);
@@ -91,7 +105,10 @@ const TModalRequestNewDorm = ({ callbackFunction }) => {
 
     return (
         <>
-            <Toast callbackFunction={() => handleClose()} />
+            <Toast callbackFunction={() => {
+                handleClose();
+                if (callbackFunction) callbackFunction();
+            }} />
             <SubmitLoadingAnim cls='loader' />
 
             <ModalTemplate
@@ -151,8 +168,8 @@ const TModalRequestNewDorm = ({ callbackFunction }) => {
                                         label="Room Type"
                                         onChange={(e) => setRoomType(e.target.value)}
                                     >
-                                        <MenuItem value="AIR-CONDITIONED" style={{ fontSize: '14px' }}>AIR-CONDITIONED</MenuItem>
-                                        <MenuItem value="NON-AIRCON" style={{ fontSize: '14px' }}>NON-AIRCON</MenuItem>
+                                        <MenuItem value="YES" style={{ fontSize: '14px' }}>AIR-CONDITIONED</MenuItem>
+                                        <MenuItem value="NO" style={{ fontSize: '14px' }}>NON-AIRCON</MenuItem>
                                     </Select>
                                 </FormControl>
                             </div>
@@ -175,7 +192,32 @@ const TModalRequestNewDorm = ({ callbackFunction }) => {
                                     Select your intended check-in and check-out dates
                                 </small>
                             </div>
+                            <div className="col-xl-12">
+                                <label className="text-bold" style={{ fontSize: '13px' }}>purpose</label>
+                                <textarea
+                                    required
+                                    className="form-control"
+                                    rows="3"
+                                    value={purpose}
+                                    onChange={(e) => setPurpose(e.target.value)}
+                                    placeholder="e.g. sample place holder"
+                                />
+                            </div>
+                            <div>
+                                <Checkbox
+                                    icon={<PersonOutlineIcon />}
+                                    checkedIcon={<PersonIcon />}
+                                    defaultChecked={false}
+                                    onChange={(event) => {
+                                        setSingle_occupancy(event.target.checked ? 'YES' : 'NO');
+                                    }}
+                                    sx={{
+                                        '& .MuiSvgIcon-root': { fontSize: 28 }
+                                    }}
+                                />
+                            </div>
                         </div>
+
                         {
                             forType === 'COUPLE' &&
                             <div className='my-2'>

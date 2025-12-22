@@ -81,22 +81,22 @@ const PaymentModal = ({ id, penalty, callbackFunction }) => {
                             <div className='row mt-4'>
                                 <div className='col-xl-12 text-left mb-3'>
                                     <div className="row">
-                                        <div className='col-6 pb-1 text-bold'>Trace Number</div>
+                                        <div className='col-6 pb-1 text-bold'>Trace Number: </div>
                                         <div className="col-6">{penalty.inv_trace_number || '--'}</div>
                                     </div>
                                     <div className="row">
-                                        <div className='col-6 pb-1 text-bold'>Status</div>
+                                        <div className='col-6 pb-1 text-bold'>Status:</div>
                                         <div className="col-6">{book.book_status || '--'}</div>
                                     </div>
 
                                     <div className="row">
-                                        <div className='col-6 pb-1 text-bold'>Details</div>
-                                        <div className="col-6">{penalty.inv_details || 'No details provided.'}</div>
+                                        <div className='col-12 pb-1 text-bold'>Details: </div>
+                                        <div className="col-12">{penalty.inv_details || 'No details provided.'}</div>
                                     </div>
 
                                     <div className="alert alert-light m-0 mt-2">
                                         <div className="row text-danger">
-                                            <div className='col-6 pb-0'>Total Penalty</div>
+                                            <div className='col-4 pb-0'>Total Penalty</div>
                                             <div className="col-6 text-right">
                                                 ₱{amount.toLocaleString('en-us', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                             </div>

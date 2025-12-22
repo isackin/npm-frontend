@@ -1,6 +1,6 @@
 /* global $ */
 import MoreVertIcon from "@mui/icons-material/MoreVert";
-import { IconButton, Menu, MenuItem } from "@mui/material";
+import { Button, IconButton, Menu, MenuItem } from "@mui/material";
 import axios from "axios";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -10,6 +10,7 @@ import useSystemURLCon from "../../../../hooks/useSystemURLCon";
 import NoDataFound from "../../components/NoDataFound";
 import SkeletonLoader from "../../components/SkeletonLoader/SkeletonLoader";
 import ConfirmationModal from "../component/ConfirmationModal";
+import TModalRequestNewDorm from "./components/TModalRequestNewDorm";
 
 const TDormitoryRequests = ({ type, callbackFunction }) => {
     const navigate = useNavigate();
@@ -79,13 +80,28 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
         return dormitories.filter((d) => (d.app_tenant_status).toUpperCase() === type.toUpperCase());
     }, [dormitories, type]);
 
-    console.log("filter", filteredDormitories);
+    // console.log("filter", filteredDormitories);
 
 
     return (
         <>
             <section className="content border-0 p-1">
                 <div className="container-fluid border-0">
+
+                    <div className="d-flex justify-content-between align-items-center mb-3">
+                        <Button
+                            data-toggle="modal"
+                            data-target={"#request_new_dorm"}
+                            onClick={() => { }}
+                            variant="contained"
+                            size="small"
+                        >
+                            Apply for dormitory
+                        </Button>
+                        <TModalRequestNewDorm
+                            callbackFunction={() => GetDormitories(false)}
+                        />
+                    </div>
                     {loading ? (
                         <SkeletonLoader onViewMode="update" />
                     ) : filteredDormitories.length === 0 ? (
@@ -177,7 +193,7 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
                     >
                         <MenuItem
                             data-toggle="modal"
-                            data-target={selectedDorm ? `#ConfirmationModal_${selectedDorm.id}` : undefined}
+                            data-target={`#ConfirmationModal_${selectedDorm?.app_id}`}
                             onClick={() => {
                                 if (selectedDorm) {
                                     setConfirmDorm(selectedDorm);
@@ -192,7 +208,7 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
 
                     {confirmDorm && (
                         <ConfirmationModal
-                            id={selectedDorm?.id}
+                            id={selectedDorm?.app_id}
                             title="Cancel Dormitory Request"
                             message="Are you sure you want to cancel this dormitory request?"
                             type="delete"

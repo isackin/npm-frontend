@@ -6,9 +6,9 @@ import useGetToken from '../../../../../../hooks/useGetToken';
 import useSystemURLCon from '../../../../../../hooks/useSystemURLCon';
 import NoDataFound from "../../../../components/NoDataFound";
 import SkeletonLoader from "../../../../components/SkeletonLoader/SkeletonLoader";
+import CsmModal from "../../../component/CsmModal";
 import TModalCancelRequest from "../../components/TModalCancelRequest";
 import RequestCard from "./Card/RequestCard";
-import CsmModal from "../../../component/CsmModal";
 
 
 
@@ -101,7 +101,7 @@ const ViewBook = ({ type, id }) => {
                                                     <span className="text-primary fw-medium">{bookReservation[0]?.request_trace_number}</span>
                                                 </div>
                                             </div>
-                                            <div className="col-md-3 mb-3">
+                                            <div className="col-md-6 mb-3">
                                                 <div className="d-flex align-items-center border-bottom pb-2">
                                                     <strong className="fw-bold text-muted me-2" style={{ minWidth: '180px' }}>Request Type:</strong>
                                                     <strong className="">{bookReservation[0]?.request_type}</strong>
@@ -125,7 +125,6 @@ const ViewBook = ({ type, id }) => {
                                                             data-toggle="modal"
                                                             data-target={`#CSM_${bookReservation[0]?.request_id}`}
                                                         >
-                                                            <span className="material-icons-outlined mr-2" style={{ fontSize: '18px' }}>edit</span>
                                                             CSM Form
                                                         </Button>
                                                     </>
@@ -143,8 +142,7 @@ const ViewBook = ({ type, id }) => {
                                                             data-toggle="modal"
                                                             data-target={`#CSM_${bookReservation[0]?.request_id}`}
                                                         >
-                                                            <span className="material-icons-outlined mr-2" style={{ fontSize: '18px' }}>edit</span>
-                                                            View CSM Form
+                                                            View CSM
                                                         </Button>
                                                     </>
                                                 ) : (
@@ -167,14 +165,9 @@ const ViewBook = ({ type, id }) => {
 
 
                                         <div className="row">
-                                            <div className="col-12 mb-3">
-                                                <div className="d-flex">
-                                                    <strong className="fw-bold text-muted me-2" style={{ minWidth: '180px' }}>Purpose:</strong>
-                                                    <div className="flex-grow-1">
-                                                        <div className="border rounded p-3 bg-light">
-                                                            {bookReservation[0]?.request_purpose}
-                                                        </div>
-                                                    </div>
+                                            <div className=" col-xl-12">
+                                                <div className="border rounded p-3 bg-light">
+                                                    <strong className="fw-bold text-muted mr-2" style={{ minWidth: '180px' }}>Purpose: </strong>{bookReservation[0]?.request_purpose}
                                                 </div>
                                             </div>
                                         </div>

@@ -111,7 +111,7 @@ const TLibraryPenalties = () => {
                                     <div className="row g-5">
                                         <div
 
-                                            className={`col-md-${selectedPenalty === null ? '12' : '8'} col-xl-${selectedPenalty === null ? '12' : '8'}  ${isMobile && showMobileInvoice ? 'd-none' : ''}`}>
+                                            className={`col-md-${selectedPenalty === null ? '12' : '8'} col-xl-${selectedPenalty === null ? '12' : isMobile ? '12' : '8'}  ${isMobile && showMobileInvoice ? 'd-none' : ''}`}>
                                             <div className="row">
                                                 {penalty.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((data, index) => (
                                                     <div key={data.inv_trace_number} className={`col-xl-${selectedPenalty === null ? '6' : '12'} pb-3`}
@@ -209,7 +209,7 @@ const TLibraryPenalties = () => {
                                             style={{
                                                 transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                                             }}
-                                            className={`col-xl-4 col-md-4 ${(isMobile && !showMobileInvoice) ? 'd-none' : (!isMobile && selectedPenalty) === null && 'd-none'} `}
+                                            className={`col-xl-4 col-md-4 col-12 ${(isMobile && !showMobileInvoice) ? 'd-none' : (!isMobile && selectedPenalty) === null && 'd-none'} `}
                                         >
                                             <div className="sticky-top" style={{ top: '20px' }}>
                                                 <div className="border rounded p-4 bg-white shadow-sm">
@@ -285,16 +285,21 @@ const TLibraryPenalties = () => {
 
                                                             <div className="mb-4">
                                                                 <small className="text-muted d-block mb-1">Penalty Amount</small>
-                                                                <div className="d-flex align-items-center justify-content-between">
-                                                                    <div className="d-flex align-items-center">
-                                                                        <span className="material-icons-outlined me-2 text-secondary">
-                                                                            payments
-                                                                        </span>
-                                                                        <div className="fw-bold fs-5 ml-1">
-                                                                            ₱{Number(selectedPenalty.inv_amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                                                                        </div>
+
+                                                                <div className="d-flex align-items-center">
+                                                                    <span className="material-icons-outlined me-2 text-secondary">
+                                                                        payments
+                                                                    </span>
+                                                                    <div className="fw-bold fs-5 ml-1 text-truncate flex-grow-1" style={{ maxWidth: '100%' }}>
+                                                                        ₱{Number(selectedPenalty.inv_amount).toLocaleString('en-US', {
+                                                                            minimumFractionDigits: 2,
+                                                                            maximumFractionDigits: 2
+                                                                        })}
                                                                     </div>
-                                                                    {selectedPenalty.inv_status === 'PENDING' &&
+                                                                </div>
+
+                                                                {selectedPenalty.inv_status === 'PENDING' &&
+                                                                    <div className="mt-3 d-flex align-items-end justify-content-end">
                                                                         <button
                                                                             data-toggle='modal'
                                                                             data-target={`#payment_modal_${0}`}
@@ -310,8 +315,8 @@ const TLibraryPenalties = () => {
                                                                                 <span>Pay Now</span>
                                                                             </div>
                                                                         </button>
-                                                                    }
-                                                                </div>
+                                                                    </div>
+                                                                }
                                                             </div>
                                                         </>
                                                     ) : (

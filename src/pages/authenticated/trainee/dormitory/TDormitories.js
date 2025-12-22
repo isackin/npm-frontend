@@ -1,11 +1,9 @@
 // hello this is a test github
 
-import { Button } from "@mui/material";
 import { useEffect, useState } from "react";
 import PageName from "../../components/PageName";
 import SkeletonLoader from "../../components/SkeletonLoader/SkeletonLoader";
 import TabTemplate from "../../components/TabTemplate";
-import TModalRequestNewDorm from "./components/TModalRequestNewDorm";
 import TDormitoryRequests from "./TDormitoryRequests";
 
 import useEchoBroadcast from './../../../../hooks/useEchoBroadCast';
@@ -35,9 +33,7 @@ const TDashboard = () => {
                 ]}
             />
 
-            <TModalRequestNewDorm
-                callbackFunction={() => { }}
-            />
+
 
             <section className="content ">
                 <div className="container-fluid ">
@@ -46,17 +42,6 @@ const TDashboard = () => {
                             {reservationCount.length <= 0
                                 ? <SkeletonLoader onViewMode={"update"} />
                                 : <>
-                                    <div className="d-flex justify-content-between align-items-center mb-3">
-                                        <Button
-                                            data-toggle="modal"
-                                            data-target={"#request_new_dorm"}
-                                            onClick={() => { }}
-                                            variant="contained"
-                                            size="small"
-                                        >
-                                            Apply for dormitory
-                                        </Button>
-                                    </div>
 
                                     <TabTemplate
                                         tabId={tabId}
@@ -106,8 +91,8 @@ const TDashboard = () => {
                                                 {tabId === 1 && <TDormitoryRequests callbackFunction={(e) => setIsTabDisabled(e)} type="ACTIVE" />}
                                             </div>*/}
                                             <div role="tabpanel" hidden={tabId !== 2} id={`dormitory-tabpanel-2`} aria-labelledby={`dormitory-tab-2`}>
-                                                {tabId === 2 && <TDormitoryRequests callbackFunction={(e) => setIsTabDisabled(e)} 
-                                                type={['EXTENDING', 'TERMINATED', 'CANCELLED', 'REJECTED']} />}
+                                                {tabId === 2 && <TDormitoryRequests callbackFunction={(e) => setIsTabDisabled(e)}
+                                                    type={['EXTENDING', 'TERMINATED', 'CANCELLED', 'REJECTED']} />}
                                             </div>
                                             {/* <div role="tabpanel" hidden={tabId !== 3} id={`dormitory-tabpanel-3`} aria-labelledby={`dormitory-tab-3`}>
                                                 {tabId === 3 && <TDormitoryRequests callbackFunction={(e) => setIsTabDisabled(e)} type="FOR PAYMENT" />}
