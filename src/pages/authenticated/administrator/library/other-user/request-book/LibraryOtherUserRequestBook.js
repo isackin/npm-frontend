@@ -11,8 +11,8 @@ import LRBModalRequestBook from './components/LRBModalRequestBook';
 import axios from 'axios';
 import BookCard from './components/BookCard';
 import TablePaginationTemplate from '../../../../components/TablePaginationTemplate';
-import LRBModalBookPolicies from './components/LRBModalBookPolicies';
 import QRScannerTemplate from '../../../../components/QRScannerTemplate/QRScannerTemplate';
+import LRBModalBookPolicies from '../../../../components/LRBModalBookPolicies';
 
 const LibraryOtherUserRequestBook = () => {
     const { getToken, removeToken } = useGetToken();

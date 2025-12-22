@@ -9,7 +9,7 @@ const GoogleBtn = ({ text }) => {
             { isSubmittingSocialLogin && <SubmitLoadingAnim cls="loader2" /> }
 
             <GoogleOAuthProvider clientId='730778376063-6h3prea9odd284jmo5cpfdac9v8u28c6.apps.googleusercontent.com'>
-                <GoogleLogin text={text} logo_alignment='center' onSuccess={(response) => RegisterUser(response)} />
+                <GoogleLogin text={text} logo_alignment='center' onSuccess={(response) => RegisterUser(response, 'google')} />
             </GoogleOAuthProvider>
         </>
     )

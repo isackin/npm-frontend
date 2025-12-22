@@ -1,6 +1,6 @@
 /* global $ */
 import { useEffect } from 'react';
-import ModalTemplate from './../../components/ModalTemplate';
+import ModalTemplate from './ModalTemplate';
 
 const LRBModalBookPolicies = ({ id, callbackFunction }) => {
     useEffect(() => {

@@ -23,14 +23,12 @@ const FacebookBtn = ({ textShown }) => {
         }(document, 'script', 'facebook-jssdk'));
     }, []);
 
-    const responseFacebook = (response) => {
-        RegisterUser(response);
-    };
-
     const handleFacebookLogin = () => {
         window.FB.login(function(response) {
             if (response.authResponse) {
-                window.FB.api('/me', { fields: 'first_name,middle_name,last_name,email,picture' }, responseFacebook);
+                const accessToken = response.authResponse.accessToken;
+                RegisterUser(accessToken, 'facebook');
+                
             } else {
                 console.log('User cancelled login or did not fully authorize.');
             }

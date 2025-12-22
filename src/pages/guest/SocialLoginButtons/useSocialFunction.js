@@ -13,22 +13,22 @@ const useSocialFunction = () => {
     const { SubmitLoadingAnim, setShowLoader } = useShowSubmitLoader();
     const [isSubmittingSocialLogin, setIsSubmittingSocialLogin] = useState(false);
 
-    const RegisterUser = async (res) => {
+    const RegisterUser = async (res, provider) => {
         try {
             setIsSubmittingSocialLogin(true);
             setShowLoader(true);
 
-            const decodedToken = res.credential ? jwtDecode(res.credential) : res;
+            const decodedToken = res.credential 
+                ? res.credential 
+                : (res.accessToken ? res.accessToken : res);
+
             const formData = new FormData();
 
-            formData.append('fname', decodedToken.given_name ?? decodedToken.first_name);
-            formData.append('mname', decodedToken.middle_name ?? '');
-            formData.append('lname', decodedToken.family_name ?? decodedToken.last_name);
-            formData.append('email', decodedToken.email);
-            formData.append('avatar', decodedToken.picture.data ?? decodedToken.picture);
+            formData.append('provider', provider);
+            formData.append('token', decodedToken);
             formData.append('is_from_social_login', 'YES');
-
             const response = await axios.post(`${url}/register`, formData);
+
             setToken('csrf-token', response.data.token);
             navigate("/welcome/trainee/dashboard");
         } catch(error) {
