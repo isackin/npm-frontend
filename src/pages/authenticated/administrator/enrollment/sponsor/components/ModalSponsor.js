@@ -30,9 +30,7 @@ const ModalSponsor = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
         return () => {};
     }, [data]);
 
-    const ProcessModalFunc = async (e) => {
-        e.preventDefault();
-
+    const ProcessModalFunc = async () => {
         try {
             setShowLoader(true);
             setProgress(0);
@@ -65,6 +63,8 @@ const ModalSponsor = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
             setToastStatus('success');
             setToastMessage(response.data.message);
         } catch(error) {
+            return console.log(error);
+            
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');

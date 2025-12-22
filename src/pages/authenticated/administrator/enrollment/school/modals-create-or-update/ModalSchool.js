@@ -29,9 +29,7 @@ const ModalSchool = ({ data, httpMethod, id, modalTitle, callbackFunction }) => 
         return () => {};
     }, [data]);
 
-    const ProcessModalFunc = async (e) => {
-        e.preventDefault();
-
+    const ProcessModalFunc = async () => {
         try {
             setShowLoader(true);
             setProgress(0);

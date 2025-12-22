@@ -42,7 +42,7 @@ const ATrainingFeeCategory = () => {
             setIsFetching(isInitialLoad);
             
             const token = getToken('csrf-token');
-            const response = await axios.get(`${url}/admin/trainings/get_training_fees_category`, {
+            const response = await axios.get(`${url}/admin/enrollment/get_training_fees_category`, {
                 headers: {
                     Authorization: `Bearer ${token}`,
                 }
@@ -154,7 +154,7 @@ const ATrainingFeeCategory = () => {
                 <ModalDeleteRow
                     id={modalOpenId}
                     modalTitle={`Remove Fee Category`}
-                    url={`${url}/admin/trainings/remove_training_fee_category`}
+                    url={`${url}/admin/enrollment/remove_training_fee_category`}
                     message="Are you sure you want to remove this fee category? This cannot be undone."
                     callbackFunction={() => {
                         setIsModalOpen('NO');

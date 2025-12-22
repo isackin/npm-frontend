@@ -161,7 +161,7 @@ const AModuleTypes = () => {
             }
             
             {
-                modalIndex === 0 &&
+                modalIndex === 1 &&
                 <ModalDeleteRow
                     id={modalOpenId}
                     modalTitle={`Remove Module Type`}

@@ -4,6 +4,6 @@
 }
 
 .menu-category {
-    background: rgba(226, 234, 247, 0.747);
+    border: 1px solid rgba(226, 234, 247, 0.418);
     user-select: none;
 }

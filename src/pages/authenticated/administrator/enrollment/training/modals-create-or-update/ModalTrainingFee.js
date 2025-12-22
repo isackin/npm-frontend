@@ -29,7 +29,7 @@ const ModalTrainingFee = ({ data, httpMethod, modalOpenId, id, modalTitle, callb
     useEffect(() => {
         FetchPreData();
 
-        if(modalOpenId === id && data) {
+        if(data) {
             setName(data.name);
             setAmount(data.amount);
             setCategory(data.training_fee_category_id);
@@ -62,7 +62,7 @@ const ModalTrainingFee = ({ data, httpMethod, modalOpenId, id, modalTitle, callb
                 formData.append('status', status);
             }
 
-            const response = await axios.post(`${url}/admin/trainings/create_or_update_training_fee`, formData, {
+            const response = await axios.post(`${url}/admin/enrollment/create_or_update_training_fee`, formData, {
                 onUploadProgress: (progressEvent) => {
                     if (progressEvent.total) {
                         const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
@@ -97,7 +97,7 @@ const ModalTrainingFee = ({ data, httpMethod, modalOpenId, id, modalTitle, callb
             setIsFetching(true);
             
             const token = getToken('csrf-token');
-            const response = await axios.get(`${url}/admin/trainings/get_training_fees/get_training_fees_predata`, {
+            const response = await axios.get(`${url}/admin/enrollment/get_training_fees/get_training_fees_predata`, {
                 headers: {
                     Authorization: `Bearer ${token}`,
                 }
@@ -150,6 +150,7 @@ const ModalTrainingFee = ({ data, httpMethod, modalOpenId, id, modalTitle, callb
                                 <Autocomplete
                                     disablePortal
                                     options={modules}
+                                    value={module ? modules.find(e => e.id === module) : null}
                                     getOptionLabel={(option) => option.name}
                                     onChange={(e, value) => setModule(value ? value.id : '')}
                                     fullWidth
