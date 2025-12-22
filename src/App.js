@@ -120,12 +120,12 @@ const App = () => {
 
                         {/* library routes */}
                         <Route path="/welcome/admin/library/books" element={<ABooks />} />
-                        <Route path="/welcome/admin/library/requests" element={<ALR />} />
+                        <Route path="/welcome/admin/library/requests/:type" element={<ALR />} />
                         <Route path="/welcome/admin/library/requests/:trace_number" element={<AVR />} />
                         <Route path="/welcome/admin/library/create-walk-in-request" element={<ACreateWalkInRequest />} />
                         <Route path="/welcome/admin/library/books/list/:book_id" element={<AViewBook />} />
                         <Route path="/welcome/admin/library/book/new" element={<ANewBook />} />
-                        <Route path="/welcome/admin/library/components/genre" element={<AGenre />} />
+                        <Route path="/welcome/admin/library/genre" element={<AGenre />} />
                         
                         <Route path="/welcome/admin/library/my-requests" element={<LibraryOtherUserMyRequests />} />
                         <Route path="/welcome/admin/library/my-requests/view/:trace_number" element={<LMVR />} />

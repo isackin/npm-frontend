@@ -24,7 +24,7 @@ const ABookRequests = ({ type }) => {
     useEffect(() => {
         GetBookReservations(true);
         return () => {};
-    }, []);
+    }, [type]);
 
     useEffect(() => {
         if(echoInstance) {

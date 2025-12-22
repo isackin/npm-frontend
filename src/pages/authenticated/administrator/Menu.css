@@ -2,3 +2,7 @@
     background: url('/public/system-images/bg-image.png') no-repeat;
     background-size: cover;
 }
+
+.menu-category {
+    background: rgba(226, 234, 247, 0.384);
+}

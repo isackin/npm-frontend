@@ -12,10 +12,14 @@ import useEchoBroadcast from '../../../hooks/useEchoBroadCast';
 import MyQr from '../components/MyQr';
 import LogoutPopup from '../components/LogoutPopup';
 import DropdownMenu from '../components/DropdowMenu';
+import useGetBookReservationCount from '../../../hooks/useGetBookReservationCount';
+import './Menu.css';
 
 const Menu = ({ setTheme, callbackFunction }) => {
     const location = useLocation();
     const { url, urlWithoutToken } = useSystemURLCon();
+
+    const { reservationCount, refreshCount } = useGetBookReservationCount(false, 'books/get_book_reservation/count_book_reservation', 'admin');
 
     const { setShowLoader, SubmitLoadingAnim, setProgress, setMethod } = useShowSubmitLoader();
     const [activeMenu, setActiveMenu] = useState("dashboard");
@@ -65,6 +69,8 @@ const Menu = ({ setTheme, callbackFunction }) => {
             setActiveMenu('traineeApplication');
         } else if(location.pathname.includes('welcome/admin/training')) {
             setActiveMenu('training');
+        } else if(location.pathname.includes('welcome/admin/library/requests/')) {
+            setActiveMenu('library-requests');
         } else if(location.pathname.includes('welcome/admin/library')) {
             setActiveMenu('library');
         } else if(location.pathname.includes('welcome/admin/dormitory')) {
@@ -109,6 +115,7 @@ const Menu = ({ setTheme, callbackFunction }) => {
         if(echoInstance) {
             const channelName = "initialize-account-updates"; 
             echoInstance.private(channelName).listen('BEAccount', (_) => refreshUser());
+            echoInstance.private(channelName).listen('BELibrary', (_) => refreshCount());
             return () => echoInstance.leave(channelName);
         }
     }, [echoInstance]);
@@ -436,61 +443,107 @@ const Menu = ({ setTheme, callbackFunction }) => {
                                                 </>
                                             }
 
+                                            <li className="nav-item pl-4 rounded py-1 menu-category">
+                                                <span className="fas fa-book mr-2"></span> LIBRARY
+                                            </li>
+
                                             {
                                                 ["SUPERADMIN", "ADMIN-LIBRARY"].includes(userData?.role) && <>
-                                                    <li className={`nav-item ${activeMenu === 'library' && 'menu-open'}`}>
-                                                        <Link to="#" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library') ? 'active' : ''}`} onClick={() => setActiveMenu(activeMenu === 'library' ? '' : 'library') }>
-                                                            <span className="nav-icon material-icons-outlined">book</span>
+                                                    <li className="nav-item">
+                                                        <Link to="/welcome/admin/library/books" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library/books') ? 'active' : ''}`}>
+                                                            <span className="nav-icon material-icons-outlined">list_alt</span>
+                                                            <p>Books</p>
+                                                        </Link>
+                                                    </li>
+
+                                                    <li className={`nav-item ${activeMenu === 'library-requests' && 'menu-open'}`}>
+                                                        <Link to="#" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library/requests/') ? 'active' : ''}`} onClick={() => setActiveMenu(activeMenu === 'library-requests' ? '' : 'library-requests') }>
+                                                            <span className="nav-icon material-icons-outlined">push_pin</span>
                                                             <p>
-                                                                Library
+                                                                Requests
                                                                 <i className="fas fa-angle-left right"></i>
                                                             </p>
                                                         </Link>
                                                         
-                                                        <ul className="nav nav-treeview bg-light rounded-sm" style={{ display: activeMenu === "library" ? 'block' : 'none' }}>
+                                                        <ul className="nav nav-treeview bg-light rounded-sm" style={{ display: activeMenu === "library-requests" ? 'block' : 'none' }}>
                                                             <li className="nav-item">
-                                                                <Link to="/welcome/admin/library/books" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library/books') ? 'active' : ''}`}>
-                                                                    <span className="nav-icon material-icons-outlined">list_alt</span>
-                                                                    <p>Books</p>
-                                                                </Link>
-                                                            </li>
-
-                                                            <li className="nav-item">
-                                                                <Link to="/welcome/admin/library/requests" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library/requests') ? 'active' : ''}`}>
+                                                                <Link to="/welcome/admin/library/requests/all" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library/requests/all') ? 'active' : ''}`}>
                                                                     <span className="nav-icon material-icons-outlined">push_pin</span>
-                                                                    <p>Requests</p>
+                                                                    <div className='d-flex align-items-center w-100 justify-content-between'>   
+                                                                        <p>All</p>
+                                                                        <div>{ reservationCount?.total }</div>
+                                                                    </div>
                                                                 </Link>
                                                             </li>
 
                                                             <li className="nav-item">
-                                                                <Link to="/welcome/admin/library/create-walk-in-request" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library/create-walk-in-request') ? 'active' : ''}`}>
-                                                                    <span className="nav-icon material-icons-outlined">directions_walk</span>
-                                                                    <p>Create Walk-in Request</p>
+                                                                <Link to="/welcome/admin/library/requests/active" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library/requests/active') ? 'active' : ''}`}>
+                                                                    <span className="nav-icon material-icons-outlined">notification_important</span>
+                                                                    <div className='d-flex align-items-center w-100 justify-content-between'>   
+                                                                        <p>Active</p>
+                                                                        <div>{ reservationCount?.active }</div>
+                                                                    </div>
                                                                 </Link>
                                                             </li>
 
                                                             <li className="nav-item">
-                                                                <Link to="/welcome/admin/library/book/new" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library/book/new') ? 'active' : ''}`}>
-                                                                    <span className="nav-icon material-icons-outlined">add</span>
-                                                                    <p>Create New Book</p>
+                                                                <Link to="/welcome/admin/library/requests/for-csm" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library/requests/for-csm') ? 'active' : ''}`}>
+                                                                    <span className="nav-icon material-icons-outlined">assignment</span>
+                                                                    <div className='d-flex align-items-center w-100 justify-content-between'>   
+                                                                        <p>For CSM</p>
+                                                                        <div>{ reservationCount?.for_csm }</div>
+                                                                    </div>
                                                                 </Link>
-                                                            </li>
-                                                            <li className="nav-item">
-                                                                <div className={`text-bold py-1 d-flex align-items-center text-muted`} style={{ paddingLeft: '22px' }}>
-                                                                    Components
-                                                                </div>
                                                             </li>
 
                                                             <li className="nav-item">
-                                                                <Link to="/welcome/admin/library/components/genre" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library/components/genre') ? 'active' : ''}`}>
-                                                                    <span className="nav-icon material-icons-outlined">label</span>
-                                                                    <p>Genre</p>
+                                                                <Link to="/welcome/admin/library/requests/completed" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library/requests/completed') ? 'active' : ''}`}>
+                                                                    <span className="nav-icon material-icons-outlined">done</span>
+                                                                    <div className='d-flex align-items-center w-100 justify-content-between'>   
+                                                                        <p>Completed</p>
+                                                                        <div>{ reservationCount?.completed }</div>
+                                                                    </div>
+                                                                </Link>
+                                                            </li>
+
+                                                            <li className="nav-item">
+                                                                <Link to="/welcome/admin/library/requests/extending" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library/requests/extending') ? 'active' : ''}`}>
+                                                                    <span className="nav-icon material-icons-outlined">more_time</span>
+                                                                    <div className='d-flex align-items-center w-100 justify-content-between'>   
+                                                                        <p>Extending</p>
+                                                                        <div>{ reservationCount?.extending }</div>
+                                                                    </div>
                                                                 </Link>
                                                             </li>
                                                         </ul>
                                                     </li>
+
+                                                    <li className="nav-item">
+                                                        <Link to="/welcome/admin/library/create-walk-in-request" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library/create-walk-in-request') ? 'active' : ''}`}>
+                                                            <span className="nav-icon material-icons-outlined">directions_walk</span>
+                                                            <p>Create Walk-in Request</p>
+                                                        </Link>
+                                                    </li>
+
+                                                    <li className="nav-item">
+                                                        <Link to="/welcome/admin/library/book/new" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library/book/new') ? 'active' : ''}`}>
+                                                            <span className="nav-icon material-icons-outlined">add</span>
+                                                            <p>Create New Book</p>
+                                                        </Link>
+                                                    </li>
+
+                                                    <li className="nav-item">
+                                                        <Link to="/welcome/admin/library/genre" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library/genre') ? 'active' : ''}`}>
+                                                            <span className="nav-icon material-icons-outlined">label</span>
+                                                            <p>Genre</p>
+                                                        </Link>
+                                                    </li>
                                                 </>
                                             }
+
+                                            <li className="nav-item pl-4 rounded py-1 menu-category">
+                                                <span className="fas fa-home mr-1"></span> DORMITORY
+                                            </li>
 
                                             {
                                                 ["SUPERADMIN", "ADMIN-DORMITORY"].includes(userData?.role) && <>
