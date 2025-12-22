@@ -1,20 +1,37 @@
-// hello this is a test github
-
 import { useEffect, useState } from "react";
 import PageName from "../../components/PageName";
 import SkeletonLoader from "../../components/SkeletonLoader/SkeletonLoader";
 import TabTemplate from "../../components/TabTemplate";
-import TDormitoryRequests from "./TDormitoryRequests";
-
 import useEchoBroadcast from './../../../../hooks/useEchoBroadCast';
 import useGetBookReservationCount from './../../../../hooks/useGetBookReservationCount';
+import TDormitoryRequests from "./TDormitoryRequests";
+
 const TDashboard = () => {
     const [tabId, setTabId] = useState(0);
     const [isTabDisabled, setIsTabDisabled] = useState(true);
 
+    const STATUS_CONSTANTS = {
+        IN_PROGRESS: [
+            'PENDING',
+            'EXTENDING',
+            'TRANSFERRED',
+            'FOR PAYMENT',
+            'PROCESSING PAYMENT',
+        ],
+        SUCCESS: [
+            'APPROVED',
+            'PAID',
+        ],
+        CLOSED: [
+            'TERMINATED',
+            'REJECTED',
+            'CANCELLED',
+        ]
+    };
 
     const { echoInstance } = useEchoBroadcast();
     const { reservationCount, refreshCount } = useGetBookReservationCount(true, 'dormitories/count_book_reservation');
+
     useEffect(() => {
         if (echoInstance) {
             const channelName = "initialize-library-updates";
@@ -22,6 +39,8 @@ const TDashboard = () => {
             return () => echoInstance.leave(channelName);
         }
     }, [echoInstance]);
+
+
     return (
         <>
             <PageName
@@ -32,8 +51,6 @@ const TDashboard = () => {
                     },
                 ]}
             />
-
-
 
             <section className="content ">
                 <div className="container-fluid ">
@@ -52,31 +69,21 @@ const TDashboard = () => {
                                                 label: `All Requests (${reservationCount?.total ?? 0})`,
                                                 index: 0
                                             },
-                                            // {
-                                            //     icon: "check_circle",
-                                            //     label: `active (${reservationCount?.active ?? 0})`,
-                                            //     index: 1
-                                            // },
+                                            {
+                                                icon: "hourglass_empty",
+                                                label: `In Progress (${reservationCount?.in_progress ?? 0})`,
+                                                index: 1
+                                            },
                                             {
                                                 icon: "check_circle",
-                                                label: `Settled (${reservationCount?.settled})`,
+                                                label: `Success (${reservationCount?.success ?? 0})`,
                                                 index: 2
                                             },
-                                            // {
-                                            //     icon: "payments",
-                                            //     label: `For Payment (${forPaymentCount})`,
-                                            //     index: 3
-                                            // },
-                                            // {
-                                            //     icon: "cancel",
-                                            //     label: `Cancelled (${cancelledCount})`,
-                                            //     index: 4
-                                            // },
-                                            // {
-                                            //     icon: "pending_actions",
-                                            //     label: `Pending (${pendingCount})`,
-                                            //     index: 5
-                                            // },
+                                            {
+                                                icon: "cancel",
+                                                label: `Closed (${reservationCount?.closed ?? 0})`,
+                                                index: 3
+                                            },
                                         ]}
                                         callbackFunction={(e) => setTabId(e)}
                                     />
@@ -86,23 +93,18 @@ const TDashboard = () => {
                                             <div role="tabpanel" hidden={tabId !== 0} id={`dormitory-tabpanel-0`} aria-labelledby={`dormitory-tab-0`}>
                                                 {tabId === 0 && <TDormitoryRequests callbackFunction={(e) => setIsTabDisabled(e)} />}
                                             </div>
-                                            {/*  */}
-                                            {/* <div role="tabpanel" hidden={tabId !== 1} id={`dormitory-tabpanel-1`} aria-labelledby={`dormitory-tab-1`}>
-                                                {tabId === 1 && <TDormitoryRequests callbackFunction={(e) => setIsTabDisabled(e)} type="ACTIVE" />}
-                                            </div>*/}
+
+                                            <div role="tabpanel" hidden={tabId !== 1} id={`dormitory-tabpanel-1`} aria-labelledby={`dormitory-tab-1`}>
+                                                {tabId === 1 && <TDormitoryRequests callbackFunction={(e) => setIsTabDisabled(e)} type={STATUS_CONSTANTS.IN_PROGRESS} />}
+                                            </div>
+
                                             <div role="tabpanel" hidden={tabId !== 2} id={`dormitory-tabpanel-2`} aria-labelledby={`dormitory-tab-2`}>
-                                                {tabId === 2 && <TDormitoryRequests callbackFunction={(e) => setIsTabDisabled(e)}
-                                                    type={['EXTENDING', 'TERMINATED', 'CANCELLED', 'REJECTED']} />}
+                                                {tabId === 2 && <TDormitoryRequests callbackFunction={(e) => setIsTabDisabled(e)} type={STATUS_CONSTANTS.SUCCESS} />}
                                             </div>
-                                            {/* <div role="tabpanel" hidden={tabId !== 3} id={`dormitory-tabpanel-3`} aria-labelledby={`dormitory-tab-3`}>
-                                                {tabId === 3 && <TDormitoryRequests callbackFunction={(e) => setIsTabDisabled(e)} type="FOR PAYMENT" />}
+
+                                            <div role="tabpanel" hidden={tabId !== 3} id={`dormitory-tabpanel-3`} aria-labelledby={`dormitory-tab-3`}>
+                                                {tabId === 3 && <TDormitoryRequests callbackFunction={(e) => setIsTabDisabled(e)} type={STATUS_CONSTANTS.CLOSED} />}
                                             </div>
-                                            <div role="tabpanel" hidden={tabId !== 4} id={`dormitory-tabpanel-4`} aria-labelledby={`dormitory-tab-4`}>
-                                                {tabId === 4 && <TDormitoryRequests callbackFunction={(e) => setIsTabDisabled(e)} type="CANCELLED" />}
-                                            </div>
-                                            <div role="tabpanel" hidden={tabId !== 5} id={`dormitory-tabpanel-5`} aria-labelledby={`dormitory-tab-5`}>
-                                                {tabId === 5 && <TDormitoryRequests callbackFunction={(e) => setIsTabDisabled(e)} type="PENDING" />}
-                                            </div>  */}
                                         </div>
                                     </div>
                                 </>

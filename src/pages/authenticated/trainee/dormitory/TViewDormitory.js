@@ -51,17 +51,18 @@ const TViewDormitory = () => {
                     Authorization: `Bearer ${token}`,
                 }
             });
-            
-            if(response.status === 200) {
+
+            if (response.status === 200) {
                 setDormitory(response?.data?.dormitory_info[0]);
 
-                setTenant_invoices(response?.data?.dormitory_info[0]);
+                setTenant_invoices(response?.data?.dormitory_info[0]?.tenant_invoices);
+
                 setTransfer_request(response?.data?.dormitory_info[0]);
                 setDormitory_histories(response?.data?.dormitory_info[0]);
 
                 setDormitory_room(response?.data?.dormitory_info[0]?.dormitory_room);
                 setRoom(response?.data?.dormitory_info[0]?.dormitory_room?.dormitory);
-            } 
+            }
 
         } catch (error) {
             return console.log(error);
@@ -95,7 +96,7 @@ const TViewDormitory = () => {
             <PageName pageName={[
                 {
                     'name': 'Dormitory',
-                    'last': false,
+                    'last': true,
                     'url': '/welcome/trainee/dormitory'
                 },
                 {
@@ -103,7 +104,7 @@ const TViewDormitory = () => {
                     'last': false
                 },
                 {
-                    'name': `ID#: ${dormitory_id}`,
+                    'name': `${dormitory_id}`,
                     'last': true,
                     'url': `/welcome/trainee/dormitory/view/${dormitory_id}`
                 }
@@ -137,7 +138,7 @@ const TViewDormitory = () => {
                                                         Type
                                                         <span>:</span>
                                                     </div>
-                                                    <div className="col-6 col-md-8 col-xl-10">{dormitory?.room_type}</div>
+                                                    <div className="col-6 col-md-8 col-xl-10">{dormitory?.is_air_conditioned}</div>
                                                 </div>
 
                                                 {dormitory?.room_for_type === "COUPLE" &&
@@ -202,7 +203,7 @@ const TViewDormitory = () => {
                                         </div>
                                     </div>
 
-                                    <div className="col-12 col-xl-8 order-2 order-xl-1">
+                                    <div className="col-12 col-xl-8 order-2 order-xl-1 mt-2">
                                         <div className="row">
                                             <div className="col-xl-12">
 
@@ -244,222 +245,271 @@ const TViewDormitory = () => {
                                                         </div>
                                                     </div>
                                                 )}
-                                                {tenant_invoices?.length > 0 ?
-                                                <div className="card border shadow-sm rounded-0">
-                                                    <div className="card-header text-bold py-2">
-                                                        <div className="d-flex align-items-center justify-content-between">
-                                                            <div><i className="fas fa-wallet text-muted mr-1"></i> Billings</div>
+                                                {tenant_invoices ?
+                                                    <div className="card border shadow-sm rounded-0">
+                                                        <div className="card-header text-bold py-2">
+                                                            <div className="d-flex align-items-center justify-content-between">
+                                                                <div><i className="fas fa-wallet text-muted mr-1"></i> Billings</div>
 
-                                                            {(dormitory?.tenant_invoices && (["PAID", "PENDING"].includes(dormitory?.tenant_invoices[0]?.invoice_status) &&
-                                                                (dormitory?.tenant_invoices[0]?.invoice_balance > 0 || dormitory?.tenant_invoices[0]?.invoice_days === null))) &&
-                                                                <>
-                                                                    <TModalPay
-                                                                        id={0}
-                                                                        from="PAGE"
-                                                                        data={dormitory?.tenant_invoices[0]}
-                                                                        dataRef={dormitory}
-                                                                        isModalOpen={isModalOpen}
-                                                                        callbackFunction={(e) => {
-                                                                            GetDormitoryInfo(false);
-                                                                            setIsModalOpen(e);
-                                                                        }}
-                                                                    />
+                                                                {tenant_invoices && (["PAID", "PENDING"].includes(tenant_invoices?.invoice_status)) &&
+                                                                    <>
+                                                                        <TModalPay
+                                                                            id={0}
+                                                                            from="PAGE"
+                                                                            data={tenant_invoices}
+                                                                            dataRef={dormitory}
+                                                                            isModalOpen={isModalOpen}
+                                                                            callbackFunction={(e) => {
+                                                                                GetDormitoryInfo(false);
+                                                                                setIsModalOpen(e);
+                                                                            }}
+                                                                        />
 
-                                                                    <button className="btn btn-warning elevation-1 btn-sm" data-toggle="modal" data-target="#pay_modal_0" onClick={() => setIsModalOpen(true)}>
-                                                                        Pay Balance
-                                                                    </button>
-                                                                </>
-                                                            }
+                                                                        <button className="btn btn-warning elevation-1 btn-sm" data-toggle="modal" data-target="#pay_modal_0" onClick={() => setIsModalOpen(true)}>
+                                                                            Pay Balance
+                                                                        </button>
+                                                                    </>
+                                                                }
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                    <div className="card-body">
-                                                        {
-                                                            loading
-                                                                ? <SkeletonLoader onViewMode="update" />
-                                                                : dormitory?.tenant_invoices && dormitory?.tenant_invoices.length > 0
-                                                                    ? <div className="row g-3">
-                                                                        {dormitory?.tenant_invoices.map((invoice) => {
-                                                                            const statusColor =
-                                                                                ['PENDING', 'DECLINED'].includes(invoice.invoice_status)
-                                                                                    ? 'error'
-                                                                                    : ['FOR-VERIFICATION'].includes(invoice.invoice_status)
-                                                                                        ? 'warning'
-                                                                                        : ['PAID'].includes(invoice.invoice_status)
-                                                                                            ? 'success'
-                                                                                            : 'primary';
+                                                        <div className="card-body">
+                                                            {
+                                                                loading
+                                                                    ? <SkeletonLoader onViewMode="update" />
+                                                                    : tenant_invoices.length > 0
+                                                                        ? <div className="row g-3">
+                                                                            {tenant_invoices.map((invoice) => {
+                                                                                const statusColor =
+                                                                                    ['PENDING', 'DECLINED'].includes(invoice.invoice_status)
+                                                                                        ? 'error'
+                                                                                        : ['FOR-VERIFICATION'].includes(invoice.invoice_status)
+                                                                                            ? 'warning'
+                                                                                            : ['PAID'].includes(invoice.invoice_status)
+                                                                                                ? 'success'
+                                                                                                : 'primary';
 
-                                                                            return (
-                                                                                <div
-                                                                                    key={invoice.id}
-                                                                                    className="col-xl-6 col-lg-6 col-md-12 col-sm-12 pb-2 p-1"
-                                                                                >
+                                                                                // Determine icon based on status
+                                                                                const getStatusIcon = (status) => {
+                                                                                    if (['PAID'].includes(status)) return 'check_circle';
+                                                                                    if (['FOR-VERIFICATION'].includes(status)) return 'hourglass_empty';
+                                                                                    if (['PENDING'].includes(status)) return 'pending';
+                                                                                    if (['DECLINED'].includes(status)) return 'cancel';
+                                                                                    return 'receipt';
+                                                                                };
+
+                                                                                return (
                                                                                     <div
-                                                                                        className="border rounded bg-white h-100"
-                                                                                        style={{ cursor: "pointer" }}
-                                                                                        data-toggle="modal"
-                                                                                        data-target={`#por_${invoice.id}`}
-                                                                                        onClick={() => setIsModalOpen(true)}
+                                                                                        key={invoice.id}
+                                                                                        className="col-xl-6 col-lg-6 col-md-12 col-sm-12 pb-2 p-1"
                                                                                     >
-                                                                                        <div className="card-body pt-3 pb-3">
-                                                                                            <div className="d-flex align-items-start justify-content-between">
-                                                                                                <div className="flex-grow-1" style={{ minWidth: 0 }}>
-                                                                                                    <div className="h6 mb-1 fw-semibold text-truncate">
-                                                                                                        {invoice.trace_number || '--'}
-                                                                                                    </div>
-                                                                                                    <div className="text-muted small text-truncate">
-                                                                                                        Ref: {invoice.invoice_reference || '--'}
-                                                                                                    </div>
-                                                                                                    <small className="text-muted small d-block mt-1">
-                                                                                                        <span className="pr-2">
-                                                                                                            Days: {invoice.invoice_days || 0}
-                                                                                                        </span>
-                                                                                                        <span className="pr-2">
-                                                                                                            Amount: ₱{invoice.invoice_amount ?? 0}
-                                                                                                        </span>
-                                                                                                        <span className="pr-2">
-                                                                                                            Balance: ₱{invoice.invoice_balance ?? 0}
-                                                                                                        </span>
-                                                                                                    </small>
-                                                                                                    <div className="mt-1">
-                                                                                                        <Chip
-                                                                                                            size="small"
-                                                                                                            className="px-2 elevation-1"
-                                                                                                            label={invoice.invoice_status}
-                                                                                                            color={statusColor}
-                                                                                                        />
+                                                                                        <div
+                                                                                            className="border rounded bg-white h-100"
+                                                                                            style={{ cursor: "pointer" }}
+                                                                                            data-toggle="modal"
+                                                                                            data-target={`#por_${invoice.id}`}
+                                                                                            onClick={() => setIsModalOpen(true)}
+                                                                                        >
+                                                                                            <div className="card-body pt-1 pb-1">
+                                                                                                <div className="d-flex align-items-start justify-content-between">
+                                                                                                    <div className="flex-grow-1" style={{ minWidth: 0 }}>
+                                                                                                        <div className='d-flex align-items-center justify-content-between mb-2'>
+                                                                                                            <div className="d-flex align-items-center">
+                                                                                                                <div className="h6 mb-1 fw-semibold text-truncate">
+                                                                                                                    <div className='d-flex align-items-center'>
+                                                                                                                        <span className='mr-2 text-bold'>{invoice.trace_number || '--'}</span>
+                                                                                                                        <span className='material-icons-outlined text-primary'
+                                                                                                                            style={{ fontSize: '14px' }}>
+                                                                                                                            {invoice?.payment_type === "ONLINE" ? 'wifi' : 'directions_walk'}
+                                                                                                                        </span>
+                                                                                                                    </div>
+                                                                                                                </div>
+                                                                                                            </div>
+                                                                                                            <div className="mt-1">
+                                                                                                                <Chip
+                                                                                                                    size="small"
+                                                                                                                    className="px-2 elevation-1"
+                                                                                                                    label={invoice.invoice_status}
+                                                                                                                    color={statusColor}
+                                                                                                                />
+                                                                                                            </div>
+                                                                                                        </div>
+                                                                                                        <div className="text-muted text-truncate">
+                                                                                                            Ref: <strong>{invoice.invoice_reference || '--'}</strong>
+                                                                                                        </div>
+                                                                                                        <div className='d-flex align-items-center'>
+                                                                                                            <div className="text-muted d-flex align-items-center mr-2">
+                                                                                                                <span className="material-icons-outlined mr-1" style={{ fontSize: '14px' }}>
+                                                                                                                    payments
+                                                                                                                </span>
+                                                                                                                Amount: ₱<strong>{invoice.invoice_amount ?? 0}</strong>
+                                                                                                            </div>
+                                                                                                            <div className="text-muted d-flex align-items-center">
+                                                                                                                <span className="material-icons-outlined mr-1" style={{ fontSize: '14px' }}>
+                                                                                                                    calendar_today
+                                                                                                                </span>
+                                                                                                                <span>
+                                                                                                                    {invoice.created_at ? new Date(invoice.created_at).toLocaleDateString() : '--'}
+                                                                                                                </span>
+                                                                                                            </div>
+                                                                                                        </div>
                                                                                                     </div>
                                                                                                 </div>
                                                                                             </div>
                                                                                         </div>
-                                                                                    </div>
 
-                                                                                    <TShowBillingStatement
-                                                                                        id={invoice.id}
-                                                                                        data={invoice}
-                                                                                        callbackFunction={(e) => {
-                                                                                            GetDormitoryInfo(false);
-                                                                                            setIsModalOpen(e);
-                                                                                        }}
-                                                                                    />
-                                                                                </div>
-                                                                            );
-                                                                        })}
-                                                                    </div>
-                                                                    : <NoDataFound message="No dormitory invoices yet." />
-                                                        }
+                                                                                        <TShowBillingStatement
+                                                                                            id={invoice.id}
+                                                                                            data={invoice}
+                                                                                            callbackFunction={(e) => {
+                                                                                                GetDormitoryInfo(false);
+                                                                                                setIsModalOpen(e);
+                                                                                            }}
+                                                                                        />
+                                                                                    </div>
+                                                                                );
+                                                                            })}
+                                                                        </div>
+                                                                        : <NoDataFound message="No dormitory invoices yet." />
+                                                            }
+                                                        </div>
                                                     </div>
-                                                </div>
-: <span>--NO INVOICE--</span> }
+                                                    : <span>--NO INVOICE--</span>}
                                             </div>
                                         </div>
                                     </div>
 
-                                    <div className="col-12 col-xl-4 order-1 order-xl-2">
+                                    <div className="col-12 col-xl-4 order-1 order-xl-2 pt-2">
                                         <div className="row">
                                             <div className="col-xl-12">
                                                 <div className="card border shadow-sm rounded-0" style={{ marginBottom: '13px' }}>
                                                     <div className="card-body pt-3 ">
                                                         {
                                                             dormitory?.tenant_status !== "EXTENDING" && dormitory?.transfer_request === null && !hasOutstandingBalance ?
-                                                            <>
-                                                                <div className="mb-2 text-bold">
-                                                                    Request for:
-                                                                </div>
-                                                                <div className="d-flex flex-wrap">
-                                                                    {requestedExtension ? (
-                                                                        <button
-                                                                            className="btn btn-outline-danger btn-sm elevation-1 mr-2 mb-2"
-                                                                            type="button"
-                                                                            onClick={() => setRequestedExtension(false)}
-                                                                        >
-                                                                            Cancel extension
-                                                                        </button>
-                                                                    ) : (
-                                                                        <button
-                                                                            className="btn btn-primary btn-sm elevation-1 mr-2 mb-2"
-                                                                            data-toggle="modal"
-                                                                            data-target="#request_extension_modal"
-                                                                            type="button"
-                                                                        >
-                                                                            Extension
-                                                                        </button>
-                                                                    )}
-
-                                                                    {requestedBeddings ? (
-                                                                        <button
-                                                                            className="btn btn-outline-danger btn-sm elevation-1 mr-2 mb-2"
-                                                                            type="button"
-                                                                            onClick={() => setRequestedBeddings(false)}
-                                                                        >
-                                                                            Cancel beddings
-                                                                        </button>
-                                                                    ) : (
-                                                                        <button
-                                                                            className="btn btn-outline-primary btn-sm elevation-1 mr-2 mb-2"
-                                                                            data-toggle="modal"
-                                                                            data-target="#request_beddings_modal_0"
-                                                                            type="button"
-                                                                        >
-                                                                            Beddings
-                                                                        </button>
-                                                                    )}
-
-                                                                    {requestedCleaning ? (
-                                                                        <button
-                                                                            className="btn btn-outline-danger btn-sm elevation-1 mr-2 mb-2"
-                                                                            type="button"
-                                                                            onClick={() => setRequestedCleaning(false)}
-                                                                        >
-                                                                            Cancel cleaning
-                                                                        </button>
-                                                                    ) : (
-                                                                        <button
-                                                                            className="btn btn-outline-primary btn-sm elevation-1 mr-2 mb-2"
-                                                                            data-toggle="modal"
-                                                                            data-target="#request_cleaning_modal_0"
-                                                                            type="button"
-                                                                        >
-                                                                            Cleaning
-                                                                        </button>
-                                                                    )}
-                                                                </div>
-
-                                                                <div className="mt-2 d-block d-md-none">
-                                                                    <div className="mb-1 text-bold">
-                                                                        Notifications:
+                                                                <>
+                                                                    <div className="mb-2 text-bold">
+                                                                        Services:
                                                                     </div>
-                                                                    <button
-                                                                        className="btn btn-outline-secondary btn-sm elevation-1"
-                                                                        type="button"
-                                                                        onClick={() => setShowMobileNotification(!showMobileNotification)}
-                                                                    >
-                                                                        See notification only
-                                                                    </button>
-                                                                </div>
+                                                                    <div className="d-flex flex-wrap">
+                                                                        {requestedExtension ? (
+                                                                            <button
+                                                                                className="btn btn-outline-danger btn-sm elevation-1 mr-2 mb-2 d-flex align-items-center"
+                                                                                type="button"
+                                                                                onClick={() => setRequestedExtension(false)}
+                                                                            >
+                                                                                <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
+                                                                                    close
+                                                                                </span>
+                                                                                Cancel extension
+                                                                            </button>
+                                                                        ) : (
+                                                                            <button
+                                                                                className="btn btn-primary btn-sm elevation-1 mr-2 mb-2 d-flex align-items-center"
+                                                                                data-toggle="modal"
+                                                                                data-target="#request_extension_modal"
+                                                                                type="button"
+                                                                            >
+                                                                                <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
+                                                                                    autorenew
+                                                                                </span>
+                                                                                Extension
+                                                                            </button>
+                                                                        )}
 
-                                                                <TModalExtention
-                                                                    data={dormitory}
-                                                                    callbackFunction={(e) => setIsModalOpen(e)}
-                                                                    id={0}
-                                                                    tenantID={dormitory_id}
-                                                                    onSuccess={() => setRequestedExtension(true)}
-                                                                />
+                                                                        {requestedBeddings ? (
+                                                                            <button
+                                                                                className="btn btn-outline-danger btn-sm elevation-1 mr-2 mb-2 d-flex align-items-center"
+                                                                                type="button"
+                                                                                onClick={() => setRequestedBeddings(false)}
+                                                                            >
+                                                                                <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
+                                                                                    close
+                                                                                </span>
+                                                                                Cancel beddings
+                                                                            </button>
+                                                                        ) : (
+                                                                            <button
+                                                                                className="btn btn-outline-primary btn-sm elevation-1 mr-2 mb-2 d-flex align-items-center"
+                                                                                data-toggle="modal"
+                                                                                data-target="#request_beddings_modal_0"
+                                                                                type="button"
+                                                                            >
+                                                                                <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
+                                                                                    hotel
+                                                                                </span>
+                                                                                Beddings
+                                                                            </button>
+                                                                        )}
 
-                                                                <TModalBeddings
-                                                                    data={dormitory}
-                                                                    id={0}
-                                                                    tenantID={dormitory_id}
-                                                                    onSuccess={() => setRequestedBeddings(true)}
-                                                                />
+                                                                        {requestedCleaning ? (
+                                                                            <button
+                                                                                className="btn btn-outline-danger btn-sm elevation-1 mr-2 mb-2 d-flex align-items-center"
+                                                                                type="button"
+                                                                                onClick={() => setRequestedCleaning(false)}
+                                                                            >
+                                                                                <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
+                                                                                    close
+                                                                                </span>
+                                                                                Cancel cleaning
+                                                                            </button>
+                                                                        ) : (
+                                                                            <button
+                                                                                className="btn btn-outline-primary btn-sm elevation-1 mr-2 mb-2 d-flex align-items-center"
+                                                                                data-toggle="modal"
+                                                                                data-target="#request_cleaning_modal_0"
+                                                                                type="button"
+                                                                            >
+                                                                                <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
+                                                                                    cleaning_services
+                                                                                </span>
+                                                                                Cleaning
+                                                                            </button>
+                                                                        )}
+                                                                    </div>
 
-                                                                <TModalCleaning
-                                                                    data={dormitory}
-                                                                    id={0}
-                                                                    tenantID={dormitory_id}
-                                                                    onSuccess={() => setRequestedCleaning(true)}
-                                                                />
-                                                            </>
-                                                            : <Alert severity="warning">Unavailable option, please fully pay your balance to enable EXTEND and related requests.</Alert>
+                                                                    <div className="mt-2 d-block d-md-none">
+                                                                        <div className="mb-1 text-bold">
+                                                                            Notifications:
+                                                                        </div>
+                                                                        <button
+                                                                            className="btn btn-outline-secondary btn-sm elevation-1 d-flex align-items-center"
+                                                                            type="button"
+                                                                            onClick={() => setShowMobileNotification(!showMobileNotification)}
+                                                                        >
+                                                                            <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
+                                                                                {showMobileNotification ? 'visibility_off' : 'notifications'}
+                                                                            </span>
+                                                                            {showMobileNotification ? 'Hide notifications' : 'See notifications'}
+                                                                        </button>
+                                                                    </div>
+
+                                                                    <TModalExtention
+                                                                        data={dormitory}
+                                                                        callbackFunction={(e) => setIsModalOpen(e)}
+                                                                        id={0}
+                                                                        tenantID={dormitory_id}
+                                                                        onSuccess={() => setRequestedExtension(true)}
+                                                                    />
+
+                                                                    <TModalBeddings
+                                                                        data={dormitory}
+                                                                        id={0}
+                                                                        tenantID={dormitory_id}
+                                                                        onSuccess={() => setRequestedBeddings(true)}
+                                                                    />
+
+                                                                    <TModalCleaning
+                                                                        data={dormitory}
+                                                                        id={0}
+                                                                        tenantID={dormitory_id}
+                                                                        onSuccess={() => setRequestedCleaning(true)}
+                                                                    />
+                                                                </>
+                                                                : <Alert severity="warning">
+                                                                    <span className="material-icons-outlined mr-1" style={{ verticalAlign: 'middle' }}>
+                                                                        warning
+                                                                    </span>
+                                                                    Unavailable option, please fully pay your balance to enable EXTEND and related requests.
+                                                                </Alert>
                                                         }
                                                     </div>
                                                 </div>

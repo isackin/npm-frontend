@@ -85,7 +85,7 @@ const PaymentModal = ({ id, penalty, callbackFunction }) => {
                                         <div className="col-6">{penalty.inv_trace_number || '--'}</div>
                                     </div>
                                     <div className="row">
-                                        <div className='col-6 pb-1 text-bold'>Status:</div>
+                                        <div className='col-6 pb-1 text-bold'>Penalty Type:</div>
                                         <div className="col-6">{book.book_status || '--'}</div>
                                     </div>
 
@@ -112,7 +112,12 @@ const PaymentModal = ({ id, penalty, callbackFunction }) => {
                             </button>
 
                             <button type="button" className='btn btn-primary elevation-1' onClick={() => { ProcessPayment() }}>
-                                <i className='fas fa-save mr-2'></i> Proceed
+                                <div className="d-flex align-items-center">
+                                    <span className="material-icons-outlined mr-1" >
+                                        credit_card
+                                    </span>
+                                    <span>Pay Now</span>
+                                </div>
                             </button>
                         </div>
                     </div>

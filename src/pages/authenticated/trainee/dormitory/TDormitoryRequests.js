@@ -30,6 +30,9 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
     const { setOpenToast, Toast, setToastMessage, setToastStatus } = useShowToaster();
     const { setShowLoader, SubmitLoadingAnim, setProgress, setMethod } = useShowSubmitLoader();
 
+    console.log(type);
+
+
     const GetDormitories = async (isInitialLoad) => {
         try {
             callbackFunction && callbackFunction(true);
@@ -46,7 +49,7 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
 
             if (response.status === 200) {
                 setDormitories(response.data.data || []);
-                console.log(response.data.data);
+                // console.log(response.data.data);
 
             }
 
@@ -82,7 +85,16 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
         if (!dormitories) return [];
         if (!type) return dormitories;
 
-        return dormitories.filter((d) => (d.app_tenant_status).toUpperCase() === type.toUpperCase());
+        // Check if type is an array
+        if (Array.isArray(type)) {
+            // Filter by multiple statuses
+            return dormitories.filter((d) => type.includes(d?.app_tenant_status?.toUpperCase()));
+        } else if (typeof type === 'string') {
+            // Filter by single status (for backward compatibility)
+            return dormitories.filter((d) => (d?.app_tenant_status?.toUpperCase()) === type.toUpperCase());
+        }
+
+        return dormitories;
     }, [dormitories, type]);
 
     // console.log("filter", filteredDormitories);
@@ -97,7 +109,7 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
             const token = getToken('csrf-token');
             const formData = new FormData();
             formData.append('dormitory_id', dorm_id);
-            const response = await axios.post(`${url}/remove_applied_dormitories/${dorm_id}`, formData, {
+            const response = await axios.post(`${url}/dormitories/remove_applied_dormitories/${dorm_id}`, formData, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
@@ -108,7 +120,6 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
             setToastMessage(response.data.message);
         } catch (error) {
             return console.log(error);
-
             if (error.response?.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');
@@ -118,7 +129,6 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
                 setToastMessage(error.response?.data?.message || error.message || "An error occurred");
             }
         } finally {
-            GetDormitories(false);
             setShowLoader(false);
 
         }
@@ -126,7 +136,8 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
     return (
         <>
             <Toast callbackFunction={() => {
-                if (callbackFunction) callbackFunction();
+                if (callbackFunction) callbackFunction(
+                    GetDormitories(false));
             }} />
             <SubmitLoadingAnim cls='loader' />
             <section className="content border-0 p-1">
@@ -153,7 +164,7 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
                     ) : (
                         <div className="row g-3 mt-3">
                             {filteredDormitories.map((dorm) => {
-                                console.log("dorm", dorm);
+                                // console.log("dorm", dorm);
 
                                 const statusClass =
                                     dorm.app_tenant_status === "ACTIVE"
@@ -176,18 +187,27 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
                                         <div
                                             className="border rounded bg-white h-100"
                                             style={{ cursor: "pointer" }}
-                                            onClick={() => navigate(`/welcome/trainee/dormitory/view/${dorm.app_id}`)}
+                                            onClick={() => {
+                                                if (dorm.app_tenant_status !== 'PENDING') {
+                                                    navigate(`/welcome/trainee/dormitory/view/${dorm.app_trace_number}`);
+                                                } else {
+                                                    alert('Your Request is Still Pending')
+                                                }
+                                            }}
                                         >
                                             <div className="card-body pt-3 pb-3">
                                                 <div className="d-flex align-items-start justify-content-between">
                                                     <div className="flex-grow-1" style={{ minWidth: 0 }}>
                                                         <div className="h6 mb-1 fw-semibold text-truncate">
-                                                            {dorm.app_id}
+                                                            <span className="mr-2">{dorm.app_trace_number}</span>
+                                                            <span className='material-icons-outlined text-primary' style={{ fontSize: '14px' }}>
+                                                                {dorm?.app_tenant_process === "ONLINE" ? 'wifi' : 'directions_walk'}</span>
                                                         </div>
+
                                                         <div className="text-muted small text-truncate">
                                                             For:<span className="pl-1 pr-1 text-bold"> {dorm.app_room_for_type}</span>
                                                             <span className="pl-2 pr-2">•</span>
-                                                            Room Type:<span className="pl-1 pr-1 text-bold">{dorm.app_room_type}</span>
+                                                            Room Type:<span className="pl-1 pr-1 text-bold">{dorm.app_is_air_conditioned === "YES" ? 'AIR-CONDITIONED' : 'NON AIR-CONDITION'}</span>
                                                         </div>
                                                         <small className="text-muted small d-block mt-1">
                                                             <span className="pr-2">
