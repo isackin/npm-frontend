@@ -43,7 +43,7 @@ const ARanks = () => {
             setIsFetching(isInitialLoad);
             
             const token = getToken('csrf-token');
-            const response = await axios.get(`${url}/admin/enrollment/rank/get_ranks`, {
+            const response = await axios.get(`${url}/admin/enrollment/get_ranks`, {
                 headers: {
                     Authorization: `Bearer ${token}`,
                 }
@@ -179,7 +179,7 @@ const ARanks = () => {
                         <ModalDeleteRow
                             id={modalOpenId}
                             modalTitle={`Remove Certificate`}
-                            url={`${url}/admin/enrollment/rank/remove_rank`}
+                            url={`${url}/admin/enrollment/remove_rank`}
                             message="Are you sure you want to remove this rank? This cannot be undone."
                             callbackFunction={() => {
                                 setIsModalOpen('NO');

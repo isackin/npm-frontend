@@ -46,7 +46,7 @@ const ModalRank = ({ data, httpMethod, id, modalTitle, callbackFunction }) => {
             formData.append('httpMethod', httpMethod);
             if(data) formData.append('documentId', id);
 
-            const response = await axios.post(`${url}/admin/enrollment/rank/create_or_update_rank`, formData, {
+            const response = await axios.post(`${url}/admin/enrollment/create_or_update_rank`, formData, {
                 onUploadProgress: (progressEvent) => {
                     if (progressEvent.total) {
                         const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);

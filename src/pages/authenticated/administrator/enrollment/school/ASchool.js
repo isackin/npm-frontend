@@ -44,7 +44,7 @@ const ASchool = () => {
             setIsFetching(isInitialLoad);
 
             const token = getToken('csrf-token');
-            const response = await axios.get(`${url}/admin/enrollment/school/get_schools`, {
+            const response = await axios.get(`${url}/admin/enrollment/get_schools`, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
@@ -188,7 +188,7 @@ const ASchool = () => {
                         <ModalDeleteRow
                             id={modalOpenId}
                             modalTitle={`Remove School`}
-                            url={`${url}/admin/enrollment/school/remove_school`}
+                            url={`${url}/admin/enrollment/remove_school`}
                             message="Are you sure you want to remove this school? This cannot be undone."
                             callbackFunction={() => {
                                 setIsModalOpen('NO');

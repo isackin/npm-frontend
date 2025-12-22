@@ -43,7 +43,7 @@ const ALicenses = () => {
             setIsFetching(isInitialLoad);
             
             const token = getToken('csrf-token');
-            const response = await axios.get(`${url}/admin/enrollment/license/get_licenses`, {
+            const response = await axios.get(`${url}/admin/enrollment/get_licenses`, {
                 headers: {
                     Authorization: `Bearer ${token}`,
                 }
@@ -174,7 +174,7 @@ const ALicenses = () => {
                         <ModalDeleteRow
                             id={modalOpenId}
                             modalTitle={`Remove license`}
-                            url={`${url}/admin/enrollment/license/remove_license`}
+                            url={`${url}/admin/enrollment/remove_license`}
                             message="Are you sure you want to remove this license? This cannot be undone."
                             callbackFunction={() => {
                                 setIsModalOpen('YES');

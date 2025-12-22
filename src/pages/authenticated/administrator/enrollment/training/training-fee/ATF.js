@@ -21,7 +21,7 @@ const ATF = () => {
                 {
                     'name' : 'Training Fees',
                     'last' : true,
-                    'address' : '/welcome/admin/training/components/training-fees'
+                    'address' : '/welcome/admin/enrollment/training/training-fees'
                 }
             ]} />
 

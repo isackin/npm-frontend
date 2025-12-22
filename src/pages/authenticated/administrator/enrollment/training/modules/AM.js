@@ -21,7 +21,7 @@ const AM = () => {
                 {
                     'name' : 'Modules',
                     'last' : true,
-                    'address' : '/welcome/admin/training/components/modules'
+                    'address' : '/welcome/admin/enrollment/training/modules'
                 }
             ]} />
 

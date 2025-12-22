@@ -17,10 +17,10 @@ import AFinished from "./pages/authenticated/administrator/enrollment/trainee/AF
 import ABooks from "./pages/authenticated/administrator/library/book/ABooks";
 import ANewBook from "./pages/authenticated/administrator/library/book/ANewBook";
 import AGenre from "./pages/authenticated/administrator/library/book/components/AGenre";
-import ASchool from "./pages/authenticated/administrator/masterlist/school/ASchool";
-import ACourse from "./pages/authenticated/administrator/masterlist/school/ACourse";
-import ALicenses from "./pages/authenticated/administrator/masterlist/license/ALicenses";
-import ARanks from "./pages/authenticated/administrator/masterlist/ranks/ARanks";
+import ASchool from "./pages/authenticated/administrator/enrollment/school/ASchool";
+import ACourse from "./pages/authenticated/administrator/enrollment/school/ACourse";
+import ALicenses from "./pages/authenticated/administrator/enrollment/license/ALicenses";
+import ARanks from "./pages/authenticated/administrator/enrollment/ranks/ARanks";
 import ADormitories from "./pages/authenticated/administrator/dormitory/room/ADormitories";
 import ACreateRoom from "./pages/authenticated/administrator/dormitory/ACreateRoom";
 import AViewDormitory from "./pages/authenticated/administrator/dormitory/room/AViewDormitory";
@@ -30,8 +30,8 @@ import AViewBook from "./pages/authenticated/administrator/library/book/view/AVi
 import AViewAccount from "./pages/authenticated/administrator/my-account/AViewAccount";
 import AChangePassword from "./pages/authenticated/administrator/my-account/AChangePassword";
 import AAuditTrails from "./pages/authenticated/administrator/my-account/AAuditTrails";
-import AVouchers from "./pages/authenticated/administrator/masterlist/vouchers/AVouchers";
-import ASponsors from "./pages/authenticated/administrator/masterlist/sponsor/ASponsors";
+import AVouchers from "./pages/authenticated/administrator/enrollment/vouchers/AVouchers";
+import ASponsors from "./pages/authenticated/administrator/enrollment/sponsor/ASponsors";
 import AEmployers from "./pages/authenticated/administrator/masterlist/employers/AEmployers";
 import APositions from "./pages/authenticated/administrator/masterlist/positions/APositions";
 import ARoomRequest from "./pages/authenticated/administrator/dormitory/room-requests/ARoomRequest";

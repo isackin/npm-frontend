@@ -49,7 +49,7 @@ const ModalVoucher = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
                 formData.append('status', status);
             }
 
-            const response = await axios.post(`${url}/admin/enrollment/voucher/create_or_update_voucher`, formData, {
+            const response = await axios.post(`${url}/admin/enrollment/create_or_update_voucher`, formData, {
                 onUploadProgress: (progressEvent) => {
                     if (progressEvent.total) {
                         const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
