@@ -44,7 +44,7 @@ const ASponsors = () => {
             setIsFetching(isInitialLoad);
 
             const token = getToken('csrf-token');
-            const response = await axios.get(`${url}/admin/masterlist/sponsor/get_sponsors`, {
+            const response = await axios.get(`${url}/admin/enrollment/sponsor/get_sponsors`, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
@@ -140,13 +140,13 @@ const ASponsors = () => {
         <>
             <PageName pageName={[
                 {
-                    'name' : 'Masterlist',
+                    'name' : 'Enrollment',
                     'last' : false
                 },
                 {
                     'name' : 'Sponsors',
                     'last' : true,
-                    'url'  : '/welcome/admin/masterlist/sponsors'
+                    'url'  : '/welcome/admin/enrollment/sponsors'
                 }
             ]} />
 
@@ -185,7 +185,7 @@ const ASponsors = () => {
                         <ModalDeleteRow
                             id={modalOpenId}
                             modalTitle={`Remove Sponsor`}
-                            url={`${url}/admin/masterlist/sponsor/remove_sponsor`}
+                            url={`${url}/admin/enrollment/sponsor/remove_sponsor`}
                             message="Are you sure you want to remove this sponsor? This cannot be undone."
                             callbackFunction={() => {
                                 setIsModalOpen('NO');

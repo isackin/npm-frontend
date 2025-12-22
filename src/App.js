@@ -107,16 +107,23 @@ const App = () => {
                         <Route path="/welcome/admin/my-account/change-password" element={<AChangePassword />} />
                         <Route path="/welcome/admin/my-account/audit-trails" element={<AAuditTrails />} />
                         {/* enrollment routes */}
-                        <Route path="/welcome/admin/trainee-application/for-verification" element={<AForVerification />} />
-                        <Route path="/welcome/admin/trainee-application/others" element={<AOthers />} />
-                        <Route path="/welcome/admin/trainee-application/enrolled" element={<AEnrolled />} />
-                        <Route path="/welcome/admin/trainee-application/finished" element={<AFinished />} />
+                        <Route path="/welcome/admin/enrollment/trainee-application/for-verification" element={<AForVerification />} />
+                        <Route path="/welcome/admin/enrollment/trainee-application/others" element={<AOthers />} />
+                        <Route path="/welcome/admin/enrollment/trainee-application/enrolled" element={<AEnrolled />} />
+                        <Route path="/welcome/admin/enrollment/trainee-application/finished" element={<AFinished />} />
 
-                        <Route path="/welcome/admin/training/modules" element={<AM />} />
-                        <Route path="/welcome/admin/training/training-fees" element={<ATF />} />
-                        <Route path="/welcome/admin/training/certificates" element={<ACertificate />} />
-                        <Route path="/welcome/admin/training/training-requirements" element={<ATrainingRequirements />} />
-                        <Route path="/welcome/admin/training/schedules" element={<ASchedule />} />
+                        <Route path="/welcome/admin/enrollment/training/modules" element={<AM />} />
+                        <Route path="/welcome/admin/enrollment/training/training-fees" element={<ATF />} />
+                        <Route path="/welcome/admin/enrollment/training/certificates" element={<ACertificate />} />
+                        <Route path="/welcome/admin/enrollment/training/training-requirements" element={<ATrainingRequirements />} />
+                        <Route path="/welcome/admin/enrollment/training/schedules" element={<ASchedule />} />
+
+                        <Route path="/welcome/admin/enrollment/schools" element={<ASchool />} />
+                        <Route path="/welcome/admin/enrollment/courses" element={<ACourse />} />
+                        <Route path="/welcome/admin/enrollment/vouchers" element={<AVouchers />} />
+                        <Route path="/welcome/admin/enrollment/sponsors" element={<ASponsors />} />
+                        <Route path="/welcome/admin/enrollment/licenses" element={<ALicenses />} />
+                        <Route path="/welcome/admin/enrollment/ranks" element={<ARanks />} />
 
                         {/* library routes */}
                         <Route path="/welcome/admin/library/books" element={<ABooks />} />
@@ -138,16 +145,11 @@ const App = () => {
                         <Route path="/welcome/admin/dormitory/dormitories/view/:room_id" element={<AViewDormitory />} />
                         <Route path="/welcome/admin/dormitory/new" element={<ACreateRoom />} />
                         {/* masterlist routes */}
-                        <Route path="/welcome/admin/masterlist/schools" element={<ASchool />} />
-                        <Route path="/welcome/admin/masterlist/courses" element={<ACourse />} />
-                        <Route path="/welcome/admin/masterlist/vouchers" element={<AVouchers />} />
-                        <Route path="/welcome/admin/masterlist/sponsors" element={<ASponsors />} />
                         <Route path="/welcome/admin/masterlist/employers" element={<AEmployers />} />
                         <Route path="/welcome/admin/masterlist/positions" element={<APositions />} />
                         <Route path="/welcome/admin/masterlist/users" element={<AUsers />} />
                         <Route path="/welcome/admin/masterlist/users/:user_id" element={<AViewUser />} />
-                        <Route path="/welcome/admin/masterlist/licenses" element={<ALicenses />} />
-                        <Route path="/welcome/admin/masterlist/ranks" element={<ARanks />} />
+                        
                         {/* invoice */}
                         <Route path="/welcome/admin/invoices/pending" element={<AInvoicePending />} />
                         <Route path="/welcome/admin/invoices/for-verification" element={<AInvoiceFV />} />

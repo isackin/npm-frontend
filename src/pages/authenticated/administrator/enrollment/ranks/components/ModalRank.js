@@ -9,20 +9,22 @@ import axios from 'axios';
 import ModalTemplate from '../../../../components/ModalTemplate';
 import { FormControl, InputLabel, OutlinedInput } from '@mui/material';
 
-const ModalLicense = ({ data, httpMethod, id, modalTitle, callbackFunction }) => {
+const ModalRank = ({ data, httpMethod, id, modalTitle, callbackFunction }) => {
     const { url } = useSystemURLCon();
     const { removeToken, getToken } = useGetToken();
     const navigate = useNavigate();
     const { SubmitLoadingAnim, setShowLoader, setProgress, setMethod } = useShowSubmitLoader();
     const { setOpenToast, Toast, setToastMessage, setToastStatus, setToastId } = useShowToaster();
 
-    const [license, setLicense] = useState('');
+    const [type, setType] = useState('');
     const [name, setName] = useState('');
+    const [shortName, setShortName] = useState('');
 
     useEffect(() => {
         if(data) {
-            setName(data.short_name);
-            setLicense(data.license);
+            setName(data.name);
+            setType(data.type);
+            setShortName(data.short_name);
         }
         return () => {};
     }, [data]);
@@ -33,17 +35,18 @@ const ModalLicense = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
             setProgress(0);
             setOpenToast(false);
             setToastMessage("");
-            setToastId(`license_toast_${id}`);
+            setToastId(`rank_toast_${id}`);
             setMethod(httpMethod === "POST" ? 'POSTING...' : 'UPDATING...');
 
             const token = getToken('csrf-token');
             const formData = new FormData();
             formData.append('name', name);
-            formData.append('license', license);
+            formData.append('short_name', shortName);
+            formData.append('type', type);
             formData.append('httpMethod', httpMethod);
             if(data) formData.append('documentId', id);
 
-            const response = await axios.post(`${url}/admin/masterlist/license/create_or_update_license`, formData, {
+            const response = await axios.post(`${url}/admin/enrollment/rank/create_or_update_rank`, formData, {
                 onUploadProgress: (progressEvent) => {
                     if (progressEvent.total) {
                         const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
@@ -69,13 +72,13 @@ const ModalLicense = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
             }
         } finally {
             setShowLoader(false);
-            $(`#license_${id}`).modal('hide');
+            $(`#rank_${id}`).modal('hide');
         }
     }
 
     const handleClose = () => {
         callbackFunction(false);
-        $(`#license_${id}`).modal('hide');
+        $(`#rank_${id}`).modal('hide');
     }
 
     return (
@@ -84,7 +87,7 @@ const ModalLicense = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
             <SubmitLoadingAnim cls='loader' />
 
             <ModalTemplate 
-                id={`license_${id}`}
+                id={`rank_${id}`}
                 header={
                     <span className="modal-title">
                         <strong>{ modalTitle }</strong>
@@ -94,18 +97,6 @@ const ModalLicense = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
                 body={
                     <>
                         <FormControl fullWidth margin='dense' variant="outlined">
-                            <InputLabel htmlFor="license">License <span className='text-danger'>*</span></InputLabel>
-                            <OutlinedInput
-                                required
-                                value={license}
-                                onChange={(e) => setLicense(e.target.value)}
-                                id="license"
-                                type="text"
-                                label="License"
-                            />
-                        </FormControl>
-
-                        <FormControl fullWidth margin='dense' variant="outlined">
                             <InputLabel htmlFor="name">Name <span className='text-danger'>*</span></InputLabel>
                             <OutlinedInput
                                 required
@@ -114,6 +105,30 @@ const ModalLicense = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
                                 id="name"
                                 type="text"
                                 label="Name"
+                            />
+                        </FormControl>
+
+                        <FormControl fullWidth margin='dense' variant="outlined">
+                            <InputLabel htmlFor="shortName">Short Name <span className='text-danger'>*</span></InputLabel>
+                            <OutlinedInput
+                                required
+                                value={shortName}
+                                onChange={(e) => setShortName(e.target.value)}
+                                id="shortName"
+                                type="text"
+                                label="Short Name"
+                            />
+                        </FormControl>
+
+                        <FormControl fullWidth margin='dense' variant="outlined">
+                            <InputLabel htmlFor="type">Type <span className='text-danger'>*</span></InputLabel>
+                            <OutlinedInput
+                                required
+                                value={type}
+                                onChange={(e) => setType(e.target.value)}
+                                id="type"
+                                type="text"
+                                label="Type"
                             />
                         </FormControl>
                     </>
@@ -126,7 +141,8 @@ const ModalLicense = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
 
                         <button type="button" onClick={() => ProcessModalFunc()} disabled={
                             !name ||
-                            !license
+                            !shortName ||
+                            !type
                         } className={`btn btn-${ httpMethod === 'POST' ? 'primary' : 'warning' } elevation-1`}>
                             <i className='fas fa-save mr-2'></i> { httpMethod === 'POST' ? 'Submit' : 'Save Changes' }
                         </button>
@@ -137,4 +153,4 @@ const ModalLicense = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
     )
 }
 
-export default ModalLicense;
+export default ModalRank;

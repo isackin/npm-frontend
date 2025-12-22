@@ -1,55 +1,49 @@
 /* global $ */
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react';
+import useSystemURLCon from '../../../../../../hooks/useSystemURLCon';
+import useGetToken from '../../../../../../hooks/useGetToken';
+import { useNavigate } from 'react-router-dom';
 import useShowSubmitLoader from '../../../../../../hooks/useShowSubmitLoader';
 import useShowToaster from '../../../../../../hooks/useShowToaster';
-import { useNavigate } from 'react-router-dom';
-import useGetToken from '../../../../../../hooks/useGetToken';
 import axios from 'axios';
-import useSystemURLCon from '../../../../../../hooks/useSystemURLCon';
-import { FormControl, InputLabel, MenuItem, OutlinedInput, Select } from '@mui/material';
 import ModalTemplate from '../../../../components/ModalTemplate';
+import { FormControl, InputLabel, OutlinedInput } from '@mui/material';
 
-const ModalSponsor = ({ data, httpMethod, id, modalTitle, callbackFunction }) => {
+const ModalLicense = ({ data, httpMethod, id, modalTitle, callbackFunction }) => {
     const { url } = useSystemURLCon();
     const { removeToken, getToken } = useGetToken();
     const navigate = useNavigate();
     const { SubmitLoadingAnim, setShowLoader, setProgress, setMethod } = useShowSubmitLoader();
     const { setOpenToast, Toast, setToastMessage, setToastStatus, setToastId } = useShowToaster();
 
+    const [license, setLicense] = useState('');
     const [name, setName] = useState('');
-    const [shortName, setShortName] = useState('');
-    const [status, setStatus] = useState('');
 
     useEffect(() => {
         if(data) {
-            setName(data.name);
-            setShortName(data.short_name);
-            setStatus(data.status);
+            setName(data.short_name);
+            setLicense(data.license);
         }
-
         return () => {};
     }, [data]);
 
-    const ProcessModalFunc = async (e) => {
-        e.preventDefault();
-
+    const ProcessModalFunc = async () => {
         try {
             setShowLoader(true);
             setProgress(0);
             setOpenToast(false);
             setToastMessage("");
-            setToastId(`sponsor_toast_${id}`);
+            setToastId(`license_toast_${id}`);
             setMethod(httpMethod === "POST" ? 'POSTING...' : 'UPDATING...');
 
             const token = getToken('csrf-token');
             const formData = new FormData();
             formData.append('name', name);
-            formData.append('short_name', shortName);
+            formData.append('license', license);
             formData.append('httpMethod', httpMethod);
-            if(id > 0) formData.append('documentId', id);
-            if(id > 0) formData.append('status', status);
+            if(data) formData.append('documentId', id);
 
-            const response = await axios.post(`${url}/admin/masterlist/sponsor/create_or_update_sponsor`, formData, {
+            const response = await axios.post(`${url}/admin/enrollment/license/create_or_update_license`, formData, {
                 onUploadProgress: (progressEvent) => {
                     if (progressEvent.total) {
                         const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
@@ -75,13 +69,13 @@ const ModalSponsor = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
             }
         } finally {
             setShowLoader(false);
-            $(`#sponsor_${id}`).modal('hide');
+            $(`#license_${id}`).modal('hide');
         }
     }
 
     const handleClose = () => {
         callbackFunction(false);
-        $(`#sponsor_${id}`).modal('hide');
+        $(`#license_${id}`).modal('hide');
     }
 
     return (
@@ -90,7 +84,7 @@ const ModalSponsor = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
             <SubmitLoadingAnim cls='loader' />
 
             <ModalTemplate 
-                id={`sponsor_${id}`}
+                id={`license_${id}`}
                 header={
                     <span className="modal-title">
                         <strong>{ modalTitle }</strong>
@@ -99,6 +93,18 @@ const ModalSponsor = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
                 bodyClassName={'px-4 pt-1 pb-2'}
                 body={
                     <>
+                        <FormControl fullWidth margin='dense' variant="outlined">
+                            <InputLabel htmlFor="license">License <span className='text-danger'>*</span></InputLabel>
+                            <OutlinedInput
+                                required
+                                value={license}
+                                onChange={(e) => setLicense(e.target.value)}
+                                id="license"
+                                type="text"
+                                label="License"
+                            />
+                        </FormControl>
+
                         <FormControl fullWidth margin='dense' variant="outlined">
                             <InputLabel htmlFor="name">Name <span className='text-danger'>*</span></InputLabel>
                             <OutlinedInput
@@ -110,36 +116,6 @@ const ModalSponsor = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
                                 label="Name"
                             />
                         </FormControl>
-
-                        <FormControl fullWidth margin='dense' variant="outlined">
-                            <InputLabel htmlFor="shortName">Short Name <span className='text-danger'>*</span></InputLabel>
-                            <OutlinedInput
-                                required
-                                value={shortName}
-                                onChange={(e) => setShortName(e.target.value)}
-                                id="shortName"
-                                type="text"
-                                label="Short Name"
-                            />
-                        </FormControl>
-
-                        {
-                            httpMethod === 'update' && <>
-                                <FormControl fullWidth margin='dense' variant="outlined">
-                                    <InputLabel id="demo-simple-status">Status</InputLabel>
-                                    <Select
-                                        labelId="demo-simple-status"
-                                        id="demo-simple-select"
-                                        value={status}
-                                        label="Status"
-                                        onChange={(e) => setStatus(e.target.value)}
-                                    >
-                                        <MenuItem value="ACTIVE"><span className='text-primary'>ACTIVE</span></MenuItem>
-                                        <MenuItem value="INACTIVE"><span className='text-danger'>INACTIVE</span></MenuItem>
-                                    </Select>
-                                </FormControl>
-                            </>
-                        }
                     </>
                 }
                 footer={
@@ -148,7 +124,10 @@ const ModalSponsor = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
                             <i className='fas fa-times text-danger mr-2'></i> Close
                         </button>
 
-                        <button type="button" onClick={() => ProcessModalFunc()} disabled={!name || !shortName} className={`btn btn-${ httpMethod === 'POST' ? 'primary' : 'warning' } elevation-1`}>
+                        <button type="button" onClick={() => ProcessModalFunc()} disabled={
+                            !name ||
+                            !license
+                        } className={`btn btn-${ httpMethod === 'POST' ? 'primary' : 'warning' } elevation-1`}>
                             <i className='fas fa-save mr-2'></i> { httpMethod === 'POST' ? 'Submit' : 'Save Changes' }
                         </button>
                     </>
@@ -158,4 +137,4 @@ const ModalSponsor = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
     )
 }
 
-export default ModalSponsor;
+export default ModalLicense;

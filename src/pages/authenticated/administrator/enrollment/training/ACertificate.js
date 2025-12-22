@@ -150,6 +150,10 @@ const ACertificate = () => {
         <>
             <PageName pageName={[ 
                 {
+                    'name' : 'Enrollment',
+                    'last' : false
+                },
+                {
                     'name' : 'Training',
                     'last' : false
                 },

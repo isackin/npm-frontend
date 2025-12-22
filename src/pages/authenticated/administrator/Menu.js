@@ -355,10 +355,14 @@ const Menu = ({ setTheme, callbackFunction }) => {
                                                 </Link>
                                             </li>
 
+                                            <li className="nav-item pl-4 rounded py-1 menu-category">
+                                                <span className="fas fa-user-graduate mr-2"></span> ENROLLMENT
+                                            </li>
+
                                             {
                                                 ["SUPERADMIN", "ADMIN-ENROLLMENT"].includes(userData?.role) && <>
                                                     <li className={`nav-item ${activeMenu === 'traineeApplication' && 'menu-open'}`}>
-                                                        <Link to="#" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/trainee-application') ? 'active' : ''}`} onClick={() => setActiveMenu(activeMenu === 'traineeApplication' ? '' : 'traineeApplication')}>
+                                                        <Link to="#" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/enrollment/trainee-application') ? 'active' : ''}`} onClick={() => setActiveMenu(activeMenu === 'traineeApplication' ? '' : 'traineeApplication')}>
                                                             <span className="nav-icon material-icons-outlined">group</span>
                                                             <p>
                                                                 Trainee Application
@@ -368,25 +372,27 @@ const Menu = ({ setTheme, callbackFunction }) => {
 
                                                         <ul className="nav nav-treeview bg-light rounded-sm" style={{ display: activeMenu === "traineeApplication" ? 'block' : 'none' }}>
                                                             <li className="nav-item">
-                                                                <Link to="/welcome/admin/trainee-application/for-verification" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/trainee-application/for-verification') ? 'active' : ''}`}>
+                                                                <Link to="/welcome/admin/enrollment/trainee-application/for-verification" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/enrollment/trainee-application/for-verification') ? 'active' : ''}`}>
                                                                     <span className="nav-icon material-icons-outlined">content_paste_search</span>
                                                                     <p>For Verification</p>
                                                                 </Link>
                                                             </li>
                                                             <li className="nav-item">
-                                                                <Link to="/welcome/admin/trainee-application/enrolled" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/trainee-application/enrolled') ? 'active' : ''}`}>
+                                                                <Link to="/welcome/admin/enrollment/trainee-application/enrolled" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/enrollment/trainee-application/enrolled') ? 'active' : ''}`}>
                                                                     <span className="nav-icon material-icons-outlined">verified</span>
                                                                     <p>Enrolled</p>
                                                                 </Link>
                                                             </li>
+
                                                             <li className="nav-item">
-                                                                <Link to="/welcome/admin/trainee-application/finished" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/trainee-application/finished') ? 'active' : ''}`}>
+                                                                <Link to="/welcome/admin/enrollment/trainee-application/finished" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/enrollment/trainee-application/finished') ? 'active' : ''}`}>
                                                                     <span className="nav-icon material-icons-outlined">fact_check</span>
                                                                     <p>Finished</p>
                                                                 </Link>
                                                             </li>
+
                                                             <li className="nav-item">
-                                                                <Link to="/welcome/admin/trainee-application/others" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/trainee-application/others') ? 'active' : ''}`}>
+                                                                <Link to="/welcome/admin/enrollment/trainee-application/others" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/enrollment/trainee-application/others') ? 'active' : ''}`}>
                                                                     <span className="nav-icon material-icons-outlined">read_more</span>
                                                                     <p>Others</p>
                                                                 </Link>
@@ -395,7 +401,7 @@ const Menu = ({ setTheme, callbackFunction }) => {
                                                     </li>
                                                     
                                                     <li className={`nav-item ${activeMenu === 'training' && 'menu-open'}`}>
-                                                        <Link to="#" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/training') ? 'active' : ''}`} onClick={() => setActiveMenu(activeMenu === 'training' ? '' : 'training') }>
+                                                        <Link to="#" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/enrollment/training') ? 'active' : ''}`} onClick={() => setActiveMenu(activeMenu === 'training' ? '' : 'training') }>
                                                             <span className="nav-icon material-icons-outlined">golf_course</span>
                                                             <p>
                                                                 Training
@@ -405,40 +411,82 @@ const Menu = ({ setTheme, callbackFunction }) => {
                                                         
                                                         <ul className="nav nav-treeview bg-light rounded-sm" style={{ display: activeMenu === "training" ? 'block' : 'none' }}>                                                          
                                                             <li className="nav-item">
-                                                                <Link to="/welcome/admin/training/modules" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/training/modules') ? 'active' : ''}`}>
+                                                                <Link to="/welcome/admin/enrollment/training/modules" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/enrollment/training/modules') ? 'active' : ''}`}>
                                                                     <span className="nav-icon material-icons-outlined">book</span>
                                                                     <p>Modules</p>
                                                                 </Link>
                                                             </li>
 
                                                             <li className="nav-item">
-                                                                <Link to="/welcome/admin/training/training-fees" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/training/training-fees') ? 'active' : ''}`}>
+                                                                <Link to="/welcome/admin/enrollment/training/training-fees" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/enrollment/training/training-fees') ? 'active' : ''}`}>
                                                                     <span className="nav-icon material-icons-outlined">payment</span>
                                                                     <p>Training Fees</p>
                                                                 </Link>
                                                             </li>
 
                                                             <li className="nav-item">
-                                                                <Link to="/welcome/admin/training/training-requirements" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/training/training-requirements') ? 'active' : ''}`}>
+                                                                <Link to="/welcome/admin/enrollment/training/training-requirements" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/enrollment/training/training-requirements') ? 'active' : ''}`}>
                                                                     <span className="nav-icon material-icons-outlined">attach_file</span>
                                                                     <p>Requirements</p>
                                                                 </Link>
                                                             </li>
 
                                                             <li className="nav-item">
-                                                                <Link to="/welcome/admin/training/certificates" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/training/certificates') ? 'active' : ''}`}>
+                                                                <Link to="/welcome/admin/enrollment/training/certificates" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/enrollment/training/certificates') ? 'active' : ''}`}>
                                                                     <span className="nav-icon material-icons-outlined">workspace_premium</span>
                                                                     <p>Certificates</p>
                                                                 </Link>
                                                             </li>
 
                                                             <li className="nav-item">
-                                                                <Link to="/welcome/admin/training/schedules" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/training/schedules') ? 'active' : ''}`}>
+                                                                <Link to="/welcome/admin/enrollment/training/schedules" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/enrollment/training/schedules') ? 'active' : ''}`}>
                                                                     <span className="nav-icon material-icons-outlined">date_range</span>
                                                                     <p>Schedule</p>
                                                                 </Link>
                                                             </li>
                                                         </ul>
+                                                    </li>
+
+                                                    <li className="nav-item">
+                                                        <Link to="/welcome/admin/enrollment/licenses" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/enrollment/licenses') ? 'active' : ''}`}>
+                                                            <span className="nav-icon material-icons-outlined">attribution</span>
+                                                            <p>Licenses</p>
+                                                        </Link>
+                                                    </li>
+
+                                                    <li className="nav-item">
+                                                        <Link to="/welcome/admin/enrollment/ranks" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/enrollment/ranks') ? 'active' : ''}`}>
+                                                            <span className="nav-icon material-icons-outlined">military_tech</span>
+                                                            <p>Ranks</p>
+                                                        </Link>
+                                                    </li>
+
+                                                    <li className="nav-item">
+                                                        <Link to="/welcome/admin/enrollment/schools" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/enrollment/schools') ? 'active' : ''}`}>
+                                                            <span className="nav-icon material-icons-outlined">school</span>
+                                                            <p>Schools</p>
+                                                        </Link>
+                                                    </li>
+
+                                                    <li className="nav-item">
+                                                        <Link to="/welcome/admin/enrollment/courses" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/enrollment/courses') ? 'active' : ''}`}>
+                                                            <span className="nav-icon material-icons-outlined">class</span>
+                                                            <p>Courses</p>
+                                                        </Link>
+                                                    </li>
+
+                                                    <li className="nav-item">
+                                                        <Link to="/welcome/admin/enrollment/vouchers" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/enrollment/vouchers') ? 'active' : ''}`}>
+                                                            <span className="nav-icon material-icons-outlined">local_play</span>
+                                                            <p>Vouchers</p>
+                                                        </Link>
+                                                    </li>
+
+                                                    <li className="nav-item">
+                                                        <Link to="/welcome/admin/enrollment/sponsors" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/enrollment/sponsors') ? 'active' : ''}`}>
+                                                            <span className="nav-icon material-icons-outlined">groups</span>
+                                                            <p>Sponsors</p>
+                                                        </Link>
                                                     </li>
                                                 </>
                                             }
@@ -589,6 +637,7 @@ const Menu = ({ setTheme, callbackFunction }) => {
                                                 </>
                                             }
                                             
+
                                             {
                                                 ["SUPERADMIN"].includes(userData?.role) && <>
                                                     <li className={`nav-item ${activeMenu === 'masterlist' && 'menu-open'}`}>
@@ -601,33 +650,7 @@ const Menu = ({ setTheme, callbackFunction }) => {
                                                         </Link>
                                                         
                                                         <ul className="nav nav-treeview bg-light rounded-sm" style={{ display: activeMenu === "masterlist" ? 'block' : 'none' }}>
-                                                            <li className="nav-item">
-                                                                <Link to="/welcome/admin/masterlist/schools" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/masterlist/schools') ? 'active' : ''}`}>
-                                                                    <span className="nav-icon material-icons-outlined">school</span>
-                                                                    <p>Schools</p>
-                                                                </Link>
-                                                            </li>
-
-                                                            <li className="nav-item">
-                                                                <Link to="/welcome/admin/masterlist/courses" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/masterlist/courses') ? 'active' : ''}`}>
-                                                                    <span className="nav-icon material-icons-outlined">class</span>
-                                                                    <p>Courses</p>
-                                                                </Link>
-                                                            </li>
-
-                                                            <li className="nav-item">
-                                                                <Link to="/welcome/admin/masterlist/vouchers" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/masterlist/vouchers') ? 'active' : ''}`}>
-                                                                    <span className="nav-icon material-icons-outlined">local_play</span>
-                                                                    <p>Vouchers</p>
-                                                                </Link>
-                                                            </li>
-
-                                                            <li className="nav-item">
-                                                                <Link to="/welcome/admin/masterlist/sponsors" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/masterlist/sponsors') ? 'active' : ''}`}>
-                                                                    <span className="nav-icon material-icons-outlined">groups</span>
-                                                                    <p>Sponsors</p>
-                                                                </Link>
-                                                            </li>
+                                                            
 
                                                             <li className="nav-item">
                                                                 <Link to="/welcome/admin/masterlist/employers" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/masterlist/employers') ? 'active' : ''}`}>
@@ -650,20 +673,12 @@ const Menu = ({ setTheme, callbackFunction }) => {
                                                                 </Link>
                                                             </li>
 
-                                                            <li className="nav-item">
-                                                                <Link to="/welcome/admin/masterlist/licenses" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/masterlist/licenses') ? 'active' : ''}`}>
-                                                                    <span className="nav-icon material-icons-outlined">attribution</span>
-                                                                    <p>Licenses</p>
-                                                                </Link>
-                                                            </li>
-
-                                                            <li className="nav-item">
-                                                                <Link to="/welcome/admin/masterlist/ranks" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/masterlist/ranks') ? 'active' : ''}`}>
-                                                                    <span className="nav-icon material-icons-outlined">military_tech</span>
-                                                                    <p>Ranks</p>
-                                                                </Link>
-                                                            </li>
+                                                            
                                                         </ul>
+                                                    </li>
+
+                                                    <li className="nav-item pl-4 rounded py-1 menu-category">
+                                                        <span className="fas fa-user-graduate mr-2"></span> CASHIER
                                                     </li>
 
                                                     <li className={`nav-item ${activeMenu === 'invoices' && 'menu-open'}`}>
@@ -736,6 +751,10 @@ const Menu = ({ setTheme, callbackFunction }) => {
                                                 </>
                                             }
                                             
+                                            <li className="nav-item pl-4 rounded py-1 menu-category">
+                                                <span className="fas fa-user-graduate mr-2"></span> ACCOUNT SETTINGS
+                                            </li>
+
                                             <li className={`nav-item ${activeMenu === 'my-account' && 'menu-open'}`}>
                                                 <Link to="#" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/my-account') ? 'active' : ''}`} onClick={() => setActiveMenu(activeMenu === 'my-account' ? '' : 'my-account')}>
                                                     <span className="nav-icon material-icons-outlined">manage_accounts</span>

@@ -166,6 +166,10 @@ const ASchedule = () => {
         <>
             <PageName pageName={[ 
                 {
+                    'name' : 'Enrollment',
+                    'last' : false
+                },
+                {
                     'name' : 'Training',
                     'last' : false
                 },

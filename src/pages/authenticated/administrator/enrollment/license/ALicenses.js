@@ -1,24 +1,23 @@
-import { useEffect, useState } from 'react'
-import PageName from '../../../components/PageName'
-import useGetToken from '../../../../../hooks/useGetToken';
-import { useNavigate } from 'react-router-dom';
-import useSystemURLCon from '../../../../../hooks/useSystemURLCon';
-import ModalDeleteRow from '../../components/ModalDeleteRow';
-import { Chip } from '@mui/material';
-import SkeletonLoader from '../../../components/SkeletonLoader/SkeletonLoader';
-import NMPDataTable from '../../../components/NMPDataTable/NMPDataTable';
-import NoDataFound from '../../../components/NoDataFound';
-import axios from 'axios';
-import ModalSchool from './modals-create-or-update/ModalSchool';
-import DropdownMenu from '../../../components/DropdowMenu';
-import useEchoBroadcast from '../../../../../hooks/useEchoBroadCast';
+import { useEffect, useState } from "react";
+import useGetToken from "../../../../../hooks/useGetToken";
+import { useNavigate } from "react-router-dom";
+import useSystemURLCon from "../../../../../hooks/useSystemURLCon";
+import useEchoBroadcast from "../../../../../hooks/useEchoBroadCast";
+import axios from "axios";
+import DropdownMenu from "../../../components/DropdowMenu";
+import ModalDeleteRow from "../../components/ModalDeleteRow";
+import ModalLicense from "./components/ModalLicense";
+import PageName from "../../../components/PageName";
+import SkeletonLoader from "../../../components/SkeletonLoader/SkeletonLoader";
+import NMPDataTable from "../../../components/NMPDataTable/NMPDataTable";
+import NoDataFound from "../../../components/NoDataFound";
 
-const ASchool = () => {
-    const { getToken, removeToken } = useGetToken();
+const ALicenses = () => {
+    const { removeToken, getToken } = useGetToken();
     const navigate = useNavigate();
     const { url } = useSystemURLCon();
-    const [schools, setSchools] = useState([]);
     const [isFetching, setIsFetching] = useState(true);
+    const [licenses, setLicense] = useState([]);
     const { echoInstance } = useEchoBroadcast();
 
     const [modalOpenId, setModalOpenId] = useState(0);
@@ -27,34 +26,32 @@ const ASchool = () => {
     const [modalData, setModalData] = useState(null);
 
     useEffect(() => {
-        GetSchools(true);
+        GetLicenses(true);
         return () => {};
     }, []);
 
     useEffect(() => {
         if(echoInstance) {
-            const channelName = "initialize-masterlist-updates"; 
-            echoInstance.private(channelName).listen('BEMasterlist', (_) => isModalOpen === "NO" && GetSchools(false));
+            const channelName = "initialize-training-updates"; 
+            echoInstance.private(channelName).listen('BETraining', (_) => isModalOpen === "NO" && GetLicenses(false));
             return () => echoInstance.leave(channelName);
         }
     }, [echoInstance, isModalOpen]);
 
-    const GetSchools = async (isInitialLoad) => {
+    const GetLicenses = async (isInitialLoad) => {
         try {
             setIsFetching(isInitialLoad);
-
+            
             const token = getToken('csrf-token');
-            const response = await axios.get(`${url}/admin/masterlist/school/get_schools`, {
+            const response = await axios.get(`${url}/admin/enrollment/license/get_licenses`, {
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
                 }
             });
 
-            if(response.status === 200) {
-                const processedData = response.data.schools.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
-                setSchools(processedData);
-            }
-        } catch (error) {
+            const processedData = response.data.licenses.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
+            setLicense(processedData);
+        } catch(error) {
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');
@@ -69,29 +66,18 @@ const ASchool = () => {
             name: "ID#",
             selector: row => row.id,
             sortable: true,
-            minWidth: "120px",  
-            maxWidth: "120px",
+            width: "130px",
+            style: { whiteSpace: "nowrap" },
+        },
+        {
+            name: "License",
+            selector: row => row.license,
+            sortable: true
         },
         {
             name: "Name",
-            selector: row => row.school_name,
-            sortable: true,
-        },
-        {
-            name: "Address",
-            selector: row => row.school_address,
-            sortable: true,
-        },
-        {
-            name: "Status",
-            cell: (row) => (
-               <div className='text-center'>
-                    <Chip size="small" className="px-2 elevation-1" label={row.school_status} color={row.school_status === 'ACTIVE' ? 'primary' : 'error'} />
-               </div> 
-            ),
-            sortable: true,
-            minWidth: "150px",  
-            maxWidth: "150px",
+            selector: row => row.short_name,
+            sortable: true
         },
         {
             name: "Actions",
@@ -101,16 +87,16 @@ const ASchool = () => {
                         'icon' : 'create',
                         'url' : '#',
                         'data-toggle' : 'modal',
-                        'data-target' : `#school_${row.id}`,
+                        'data-target' : `#license_${row.id}`,
                         'id' : 'f',
                         'textColor' : '',
                         'onClick' : () => {
-                            setIsModalOpen('YES');
+                            setIsModalOpen('NO');
                             setModalData(row);
                             setModalOpenId(row.id);
                             setModalIndex(0);
                         },
-                        'label' : 'Update School'
+                        'label' : 'Update License'
                     }
                 ];
 
@@ -124,32 +110,32 @@ const ASchool = () => {
                         'textColor' : 'danger',
                         'onClick' : () => {
                             setModalOpenId(row.id);
-                            setIsModalOpen('YES');
+                            setIsModalOpen('NO');
                             setModalIndex(1);
                         },
                         'label' : 'Remove'
                     });
                 }
 
-                return <DropdownMenu id={row.id} menuItems={menuItems} />;
+                return <>
+                    <DropdownMenu id={row.id} menuItems={menuItems} />
+                </>
             },
-            ignoreRowClick: true,
-            allowOverflow: true,
-            button: true,
+            ignoreRowClick: true
         },
     ];
 
     return (
         <>
-            <PageName pageName={[
+            <PageName pageName={[ 
                 {
-                    'name' : 'Masterlist',
+                    'name' : 'Enrollment',
                     'last' : false
                 },
                 {
-                    'name' : 'Schools',
+                    'name' : 'Licenses',
                     'last' : true,
-                    'url'  : '/welcome/admin/masterlist/school'
+                    'address' : '/welcome/admin/enrollment/licenses'
                 }
             ]} />
 
@@ -157,26 +143,26 @@ const ASchool = () => {
                 <div className="container-fluid">
                     {
                         !isFetching &&
-                        <button data-toggle="modal" data-target="#school_0" onClick={() => {
-                            setIsModalOpen('YES');
+                        <button data-toggle="modal" data-target="#license_0" onClick={() => {
+                            setIsModalOpen('NO');
                             setModalOpenId(0);
                             setModalIndex(0);
                             setModalData(null);
                         }} className="btn btn-default btn-sm mb-2">
-                            <i className="fas fa-plus mr-1 text-primary"></i> Create New School
+                            <i className="fas fa-plus mr-1 text-primary"></i> Create New License
                         </button>
                     }
 
                     {
                         modalIndex === 0 &&
-                        <ModalSchool 
+                        <ModalLicense 
                             data={modalData} 
                             httpMethod={modalData ? 'UPDATE' : "POST"}
                             id={modalOpenId}
-                            modalTitle={`${modalData ? 'Update' : "Create"} School`}
+                            modalTitle={`${modalData ? 'Update' : "Create"} License`}
                             callbackFunction={() => {
-                                setIsModalOpen('NO');
-                                GetSchools(false);
+                                setIsModalOpen('YES');
+                                GetLicenses(false);
                                 setModalData(null);
                                 setModalIndex(null);
                             }}
@@ -187,12 +173,12 @@ const ASchool = () => {
                         modalIndex === 1 &&
                         <ModalDeleteRow
                             id={modalOpenId}
-                            modalTitle={`Remove School`}
-                            url={`${url}/admin/masterlist/school/remove_school`}
-                            message="Are you sure you want to remove this school? This cannot be undone."
+                            modalTitle={`Remove license`}
+                            url={`${url}/admin/enrollment/license/remove_license`}
+                            message="Are you sure you want to remove this license? This cannot be undone."
                             callbackFunction={() => {
-                                setIsModalOpen('NO');
-                                GetSchools(false);
+                                setIsModalOpen('YES');
+                                GetLicenses(false);
                                 setModalData(null);
                                 setModalIndex(null);
                             }}
@@ -204,17 +190,17 @@ const ASchool = () => {
                             <div className="card border-0 shadow-0 elevation-0 rounded-0 bg-white">
                                 <div className="card-body">
                                     {
-                                        isFetching 
+                                        isFetching
                                             ? <SkeletonLoader onViewMode="update" />
-                                            : schools.length > 0
+                                            : licenses.length > 0
                                                 ? <NMPDataTable 
                                                     withExport
                                                     progressPending={isFetching}
                                                     columns={tableColumns} 
-                                                    data={schools}
+                                                    data={licenses}
                                                     selectableRows={false}
                                                     selectedRows={null}
-                                                /> : <NoDataFound message="No schools yet." />
+                                                /> : <NoDataFound message="No licenses found." />
                                     }
                                 </div>
                             </div>
@@ -226,4 +212,4 @@ const ASchool = () => {
     )
 }
 
-export default ASchool
+export default ALicenses;

@@ -32,8 +32,8 @@ const ARanks = () => {
 
     useEffect(() => {
         if(echoInstance) {
-            const channelName = "initialize-masterlist-updates"; 
-            echoInstance.private(channelName).listen('BEMasterlist', (_) => isModalOpen === "NO" && GetRanks(false));
+            const channelName = "initialize-trainings-updates"; 
+            echoInstance.private(channelName).listen('BETraining', (_) => isModalOpen === "NO" && GetRanks(false));
             return () => echoInstance.leave(channelName);
         }
     }, [echoInstance, isModalOpen]);
@@ -43,7 +43,7 @@ const ARanks = () => {
             setIsFetching(isInitialLoad);
             
             const token = getToken('csrf-token');
-            const response = await axios.get(`${url}/admin/masterlist/rank/get_ranks`, {
+            const response = await axios.get(`${url}/admin/enrollment/rank/get_ranks`, {
                 headers: {
                     Authorization: `Bearer ${token}`,
                 }
@@ -134,13 +134,13 @@ const ARanks = () => {
         <>
             <PageName pageName={[ 
                 {
-                    'name' : 'Masterlist',
+                    'name' : 'Enrollment',
                     'last' : false
                 },
                 {
                     'name' : 'Ranks',
                     'last' : true,
-                    'address' : '/welcome/admin/masterlist/ranks'
+                    'address' : '/welcome/admin/enrollment/ranks'
                 }
             ]} />
 
@@ -179,7 +179,7 @@ const ARanks = () => {
                         <ModalDeleteRow
                             id={modalOpenId}
                             modalTitle={`Remove Certificate`}
-                            url={`${url}/admin/masterlist/rank/remove_rank`}
+                            url={`${url}/admin/enrollment/rank/remove_rank`}
                             message="Are you sure you want to remove this rank? This cannot be undone."
                             callbackFunction={() => {
                                 setIsModalOpen('NO');
