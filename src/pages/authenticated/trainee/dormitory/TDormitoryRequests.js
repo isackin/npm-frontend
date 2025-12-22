@@ -6,6 +6,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useDateFormat from "../../../../hooks/useDateFormat";
 import useGetToken from "../../../../hooks/useGetToken";
+import useShowSubmitLoader from "../../../../hooks/useShowSubmitLoader";
+import useShowToaster from "../../../../hooks/useShowToaster";
 import useSystemURLCon from "../../../../hooks/useSystemURLCon";
 import NoDataFound from "../../components/NoDataFound";
 import SkeletonLoader from "../../components/SkeletonLoader/SkeletonLoader";
@@ -22,8 +24,11 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
     const [loading, setLoading] = useState(true);
     const [menuAnchorEl, setMenuAnchorEl] = useState(null);
     const [selectedDorm, setSelectedDorm] = useState(null);
+    const [dorm_id, setDorm_id] = useState(null);
     const [confirmDorm, setConfirmDorm] = useState(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const { setOpenToast, Toast, setToastMessage, setToastStatus } = useShowToaster();
+    const { setShowLoader, SubmitLoadingAnim, setProgress, setMethod } = useShowSubmitLoader();
 
     const GetDormitories = async (isInitialLoad) => {
         try {
@@ -82,9 +87,48 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
 
     // console.log("filter", filteredDormitories);
 
+    const Cancel_request = async () => {
+        try {
+            setShowLoader(true);
+            setProgress(0);
+            setOpenToast(false);
+            setMethod('PROCESSING...');
+            setToastMessage("");
+            const token = getToken('csrf-token');
+            const formData = new FormData();
+            formData.append('dormitory_id', dorm_id);
+            const response = await axios.post(`${url}/remove_applied_dormitories/${dorm_id}`, formData, {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
 
+            setOpenToast(true);
+            setToastStatus('success');
+            setToastMessage(response.data.message);
+        } catch (error) {
+            return console.log(error);
+
+            if (error.response?.status === 500) {
+                removeToken('csrf-token');
+                navigate('/access-denied');
+            } else {
+                setOpenToast(true);
+                setToastStatus('danger');
+                setToastMessage(error.response?.data?.message || error.message || "An error occurred");
+            }
+        } finally {
+            GetDormitories(false);
+            setShowLoader(false);
+
+        }
+    }
     return (
         <>
+            <Toast callbackFunction={() => {
+                if (callbackFunction) callbackFunction();
+            }} />
+            <SubmitLoadingAnim cls='loader' />
             <section className="content border-0 p-1">
                 <div className="container-fluid border-0">
 
@@ -195,6 +239,7 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
                             data-toggle="modal"
                             data-target={`#ConfirmationModal_${selectedDorm?.app_id}`}
                             onClick={() => {
+                                setDorm_id(selectedDorm?.app_id);
                                 if (selectedDorm) {
                                     setConfirmDorm(selectedDorm);
                                     setIsModalOpen(true);
@@ -213,6 +258,7 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
                             message="Are you sure you want to cancel this dormitory request?"
                             type="delete"
                             callbackFunction={() => {
+                                Cancel_request();
                                 setConfirmDorm(null);
                                 setIsModalOpen(false);
                             }}
