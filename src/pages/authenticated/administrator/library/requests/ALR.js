@@ -35,7 +35,7 @@ const ALR = () => {
                         <div className="col-xl-12">
                             <div className="card border-0 shadow-0 mt-0 elevation-0 rounded-0 bg-white">
                                 <div className="card-body">
-                                    <ABookRequests type={finalType === "ALL" ? null : (finalType === 'for-csm' ? 'FOR CSM' : String(finalType).toUpperCase())} />
+                                    <ABookRequests type={finalType === 'for-csm' ? 'FOR CSM' : String(finalType).toUpperCase()} />
                                 </div>
                             </div>
                         </div>

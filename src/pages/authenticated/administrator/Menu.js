@@ -51,6 +51,7 @@ const Menu = ({ setTheme, callbackFunction }) => {
     }, [userData]);
 
     useEffect(() => {
+        // trainee
         if(location.pathname.includes('welcome/trainee/dashboard')) {
             setActiveMenu('dashboard');
         } else if(location.pathname.includes('welcome/trainee/enrollment')) {
@@ -63,11 +64,14 @@ const Menu = ({ setTheme, callbackFunction }) => {
             setActiveMenu('library');
         } else if(location.pathname.includes('welcome/trainee/my-account')) {
             setActiveMenu('my-account');
-        } else if(location.pathname.includes('welcome/admin/dashboard')) {
+        }  
+        
+        // admin
+        if(location.pathname.includes('welcome/admin/dashboard')) {
             setActiveMenu('dashboard');
-        } else if(location.pathname.includes('welcome/admin/trainee-application')) {
+        } else if(location.pathname.includes('welcome/admin/enrollment/trainee-application')) {
             setActiveMenu('traineeApplication');
-        } else if(location.pathname.includes('welcome/admin/training')) {
+        } else if(location.pathname.includes('welcome/admin/enrollment/training')) {
             setActiveMenu('training');
         } else if(location.pathname.includes('welcome/admin/library/requests/')) {
             setActiveMenu('library-requests');
@@ -640,45 +644,33 @@ const Menu = ({ setTheme, callbackFunction }) => {
 
                                             {
                                                 ["SUPERADMIN"].includes(userData?.role) && <>
-                                                    <li className={`nav-item ${activeMenu === 'masterlist' && 'menu-open'}`}>
-                                                        <Link to="#" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/masterlist') ? 'active' : ''}`} onClick={() => setActiveMenu(activeMenu === 'masterlist' ? '' : 'masterlist')}>
-                                                            <span className="nav-icon material-icons-outlined">list_alt</span>
-                                                            <p>
-                                                                Masterlist
-                                                                <i className="fas fa-angle-left right"></i>
-                                                            </p>
+                                                    <li className="nav-item pl-4 rounded py-1 menu-category">
+                                                        <span className="fas fa-list mr-2"></span> MASTERLIST
+                                                    </li>
+
+                                                    <li className="nav-item">
+                                                        <Link to="/welcome/admin/masterlist/employers" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/masterlist/employers') ? 'active' : ''}`}>
+                                                            <span className="nav-icon material-icons-outlined">emoji_people</span>
+                                                            <p>Employers</p>
                                                         </Link>
-                                                        
-                                                        <ul className="nav nav-treeview bg-light rounded-sm" style={{ display: activeMenu === "masterlist" ? 'block' : 'none' }}>
-                                                            
+                                                    </li>
 
-                                                            <li className="nav-item">
-                                                                <Link to="/welcome/admin/masterlist/employers" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/masterlist/employers') ? 'active' : ''}`}>
-                                                                    <span className="nav-icon material-icons-outlined">emoji_people</span>
-                                                                    <p>Employers</p>
-                                                                </Link>
-                                                            </li>
+                                                    <li className="nav-item">
+                                                        <Link to="/welcome/admin/masterlist/positions" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/masterlist/positions') ? 'active' : ''}`}>
+                                                            <span className="nav-icon material-icons-outlined">badge</span>
+                                                            <p>Positions</p>
+                                                        </Link>
+                                                    </li>
 
-                                                            <li className="nav-item">
-                                                                <Link to="/welcome/admin/masterlist/positions" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/masterlist/positions') ? 'active' : ''}`}>
-                                                                    <span className="nav-icon material-icons-outlined">badge</span>
-                                                                    <p>Positions</p>
-                                                                </Link>
-                                                            </li>
-
-                                                            <li className="nav-item">
-                                                                <Link to="/welcome/admin/masterlist/users" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/masterlist/users') ? 'active' : ''}`}>
-                                                                    <span className="nav-icon material-icons-outlined">supervised_user_circle</span>
-                                                                    <p>Users</p>
-                                                                </Link>
-                                                            </li>
-
-                                                            
-                                                        </ul>
+                                                    <li className="nav-item">
+                                                        <Link to="/welcome/admin/masterlist/users" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/masterlist/users') ? 'active' : ''}`}>
+                                                            <span className="nav-icon material-icons-outlined">supervised_user_circle</span>
+                                                            <p>Users</p>
+                                                        </Link>
                                                     </li>
 
                                                     <li className="nav-item pl-4 rounded py-1 menu-category">
-                                                        <span className="fas fa-user-graduate mr-2"></span> CASHIER
+                                                        <span className="fas fa-cash-register mr-2"></span> CASHIER
                                                     </li>
 
                                                     <li className={`nav-item ${activeMenu === 'invoices' && 'menu-open'}`}>
@@ -752,52 +744,40 @@ const Menu = ({ setTheme, callbackFunction }) => {
                                             }
                                             
                                             <li className="nav-item pl-4 rounded py-1 menu-category">
-                                                <span className="fas fa-user-graduate mr-2"></span> ACCOUNT SETTINGS
+                                                <span className="fas fa-cog mr-2"></span> ACCOUNT SETTINGS
                                             </li>
 
-                                            <li className={`nav-item ${activeMenu === 'my-account' && 'menu-open'}`}>
-                                                <Link to="#" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/my-account') ? 'active' : ''}`} onClick={() => setActiveMenu(activeMenu === 'my-account' ? '' : 'my-account')}>
-                                                    <span className="nav-icon material-icons-outlined">manage_accounts</span>
-                                                    <p>
-                                                        My Account
-                                                        <i className="fas fa-angle-left right"></i>
-                                                    </p>
+                                            <li className="nav-item">
+                                                <Link to="/welcome/admin/account-settings/view-account" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/account-settings/view-account') ? 'active' : ''}`}>
+                                                    <span className="nav-icon material-icons-outlined">visibility</span>
+                                                    <p>View Account</p>
                                                 </Link>
-                                                
-                                                <ul className="nav nav-treeview bg-light rounded-sm" style={{ display: activeMenu === "my-account" ? 'block' : 'none' }}>
-                                                    <li className="nav-item">
-                                                        <Link to="/welcome/admin/my-account/view-account" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/my-account/view-account') ? 'active' : ''}`}>
-                                                            <span className="nav-icon material-icons-outlined">visibility</span>
-                                                            <p>View Account</p>
-                                                        </Link>
-                                                    </li>
+                                            </li>
 
-                                                    <li className="nav-item">
-                                                        <Link to="/welcome/admin/my-account/change-password" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/my-account/change-password') ? 'active' : ''}`}>
-                                                            <span className="nav-icon material-icons-outlined">password</span>
-                                                            <p>Change Password</p>
-                                                        </Link>
-                                                    </li>
+                                            <li className="nav-item">
+                                                <Link to="/welcome/admin/account-settings/change-password" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/account-settings/change-password') ? 'active' : ''}`}>
+                                                    <span className="nav-icon material-icons-outlined">password</span>
+                                                    <p>Change Password</p>
+                                                </Link>
+                                            </li>
 
-                                                    <li className="nav-item">
-                                                        <Link to="/welcome/admin/my-account/audit-trails" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/my-account/audit-trails') ? 'active' : ''}`}>
-                                                            <span className="nav-icon material-icons-outlined">history</span>
-                                                            <p>Audit Trails</p>
-                                                        </Link>
-                                                    </li>
+                                            <li className="nav-item">
+                                                <Link to="/welcome/admin/account-settings/audit-trails" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/account-settings/audit-trails') ? 'active' : ''}`}>
+                                                    <span className="nav-icon material-icons-outlined">history</span>
+                                                    <p>Audit Trails</p>
+                                                </Link>
+                                            </li>
 
-                                                    <li className="nav-item">
-                                                        <Link to="#" data-toggle="modal" data-target="#logout_user_2" onClick={() => {
-                                                            setIsModalOpen('YES');
-                                                            setModalData(null);
-                                                            setModalOpenId(2);
-                                                            setModalIndex(2);
-                                                        }} className={`text-danger nav-link py-1 d-flex align-items-center`}>
-                                                            <span className="nav-icon material-icons-outlined">logout</span>
-                                                            <p>Logout</p>
-                                                        </Link>
-                                                    </li>
-                                                </ul>
+                                            <li className="nav-item mb-5">
+                                                <Link to="#" data-toggle="modal" data-target="#logout_user_2" onClick={() => {
+                                                    setIsModalOpen('YES');
+                                                    setModalData(null);
+                                                    setModalOpenId(2);
+                                                    setModalIndex(2);
+                                                }} className={`text-danger nav-link py-1 d-flex align-items-center`}>
+                                                    <span className="nav-icon material-icons-outlined">logout</span>
+                                                    <p>Logout</p>
+                                                </Link>
                                             </li>
                                         </>
                                     :   <>

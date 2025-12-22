@@ -103,9 +103,9 @@ const App = () => {
 
                         {/* general routes */}
                         <Route path="/welcome/admin/dashboard" element={<ADashboard />} />
-                        <Route path="/welcome/admin/my-account/view-account" element={<AViewAccount />} />
-                        <Route path="/welcome/admin/my-account/change-password" element={<AChangePassword />} />
-                        <Route path="/welcome/admin/my-account/audit-trails" element={<AAuditTrails />} />
+                        <Route path="/welcome/admin/account-settings/view-account" element={<AViewAccount />} />
+                        <Route path="/welcome/admin/account-settings/change-password" element={<AChangePassword />} />
+                        <Route path="/welcome/admin/account-settings/audit-trails" element={<AAuditTrails />} />
                         {/* enrollment routes */}
                         <Route path="/welcome/admin/enrollment/trainee-application/for-verification" element={<AForVerification />} />
                         <Route path="/welcome/admin/enrollment/trainee-application/others" element={<AOthers />} />
@@ -128,7 +128,7 @@ const App = () => {
                         {/* library routes */}
                         <Route path="/welcome/admin/library/books" element={<ABooks />} />
                         <Route path="/welcome/admin/library/requests/:type" element={<ALR />} />
-                        <Route path="/welcome/admin/library/requests/:trace_number" element={<AVR />} />
+                        <Route path="/welcome/admin/library/requests/:type/:trace_number" element={<AVR />} />
                         <Route path="/welcome/admin/library/create-walk-in-request" element={<ACreateWalkInRequest />} />
                         <Route path="/welcome/admin/library/books/list/:book_id" element={<AViewBook />} />
                         <Route path="/welcome/admin/library/book/new" element={<ANewBook />} />
