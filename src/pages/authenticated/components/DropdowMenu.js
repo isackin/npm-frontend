@@ -60,6 +60,7 @@ const DropdownMenu = ({ id, menuItems, noMarginRight = false }) => {
                             className={`text-${item['textColor']}`}
                             onClick={item['onClick']} 
                             onClickCapture={() => handleClose()}
+                            data-widget={item['data-widget']}
                             data-toggle={item['data-toggle']} 
                             data-target={item['data-target']}
                         >

@@ -7,10 +7,11 @@ import CitizenCharterModal from '../components/CitizenCharterModal';
 import WelcomeGreeting from '../components/WelcomeGreeting';
 import useGetToken from '../../../hooks/useGetToken';
 import axios from 'axios';
-import { Badge, Tooltip } from '@mui/material';
+import { Badge, Tooltip, useMediaQuery } from '@mui/material';
 import useEchoBroadcast from '../../../hooks/useEchoBroadCast';
 import MyQr from '../components/MyQr';
 import LogoutPopup from '../components/LogoutPopup';
+import DropdownMenu from '../components/DropdowMenu';
 
 const Menu = ({ setTheme, callbackFunction }) => {
     const location = useLocation();
@@ -31,6 +32,7 @@ const Menu = ({ setTheme, callbackFunction }) => {
     const [modalIndex, setModalIndex] = useState(null);
     const [isModalOpen, setIsModalOpen] = useState('NO');
     const [modalData, setModalData] = useState(null);
+    const isMobile = useMediaQuery('(max-width: 1224px)');
 
     useEffect(() => {
         setShowLoader(true);
@@ -171,63 +173,134 @@ const Menu = ({ setTheme, callbackFunction }) => {
                 </ul>
 
                 <ul className="navbar-nav ml-auto">
-                    <li className="nav-item">
-                        <a className="nav-link text-white" onClick={() => {
-                            setIsModalOpen('YES');
-                            setModalData(null);
-                            setModalOpenId(0);
-                            setModalIndex(0);
-                        }} data-toggle="modal" data-target="#citizen_charter_0" title="Citizens Charter" href="#" role="button">
-                            <Tooltip title="Citizen's Charter">
-                                <span className='border border-light rounded py-1 px-4 citizens-charter'>
-                                    <i className="fas fa-file-alt"></i> 
-                                    <span className='ml-2'>Citizen's Charter</span>
-                                </span>
-                            </Tooltip>
-                        </a>
-                    </li>
-                    
-                    <li className="nav-item">
-                        <a className="nav-link text-white" href="#" role="button">
-                            <Tooltip title="Notification">
-                                <Badge variant='dot' invisible color='error'>
-                                    <i className="fas fa-bell"></i>
-                                </Badge>
-                            </Tooltip>
-                        </a>
-                    </li>
-                    
                     {
-                        userData !== null &&
-                        <li className="nav-item">
-                            <a className="nav-link text-white" href="#" onClick={() => {
-                                setIsModalOpen('YES');
-                                setModalData(userData.qr);
-                                setModalOpenId(1);
-                                setModalIndex(1);
-                            }} data-toggle="modal" data-target="#my_qr_1" role="button">
-                                <Tooltip title="My QR">
-                                    <i className={`fas fa-qrcode`}></i>
-                                </Tooltip>
-                            </a>
-                        </li>
+                        !isMobile
+                            ? <>
+                                <li className="nav-item">
+                                    <a className="nav-link text-white" onClick={() => {
+                                        setIsModalOpen('YES');
+                                        setModalData(null);
+                                        setModalOpenId(0);
+                                        setModalIndex(0);
+                                    }} data-toggle="modal" data-target="#citizen_charter_0" title="Citizens Charter" href="#" role="button">
+                                        <Tooltip title="Citizen's Charter">
+                                            <span className='border border-light rounded py-1 px-4 citizens-charter'>
+                                                <i className="fas fa-file-alt"></i> 
+                                                <span className='ml-2'>Citizen's Charter</span>
+                                            </span>
+                                        </Tooltip>
+                                    </a>
+                                </li>
+                                
+                                <li className="nav-item">
+                                    <a className="nav-link text-white" href="#" role="button">
+                                        <Tooltip title="Notification">
+                                            <Badge variant='dot' invisible color='error'>
+                                                <i className="fas fa-bell"></i>
+                                            </Badge>
+                                        </Tooltip>
+                                    </a>
+                                </li>
+                                
+                                {
+                                    userData !== null &&
+                                    <li className="nav-item">
+                                        <a className="nav-link text-white" href="#" onClick={() => {
+                                            setIsModalOpen('YES');
+                                            setModalData(userData.qr);
+                                            setModalOpenId(1);
+                                            setModalIndex(1);
+                                        }} data-toggle="modal" data-target="#my_qr_1" role="button">
+                                            <Tooltip title="My QR">
+                                                <i className={`fas fa-qrcode`}></i>
+                                            </Tooltip>
+                                        </a>
+                                    </li>
+                                }
+
+                                <li className="nav-item">
+                                    <a className="nav-link text-white" href="#" onClick={() => changeTheme()} role="button">
+                                        <Tooltip title={`Switch to ${userData?.dark_mode === 'dark' ? 'light' : 'dark'} mode`}>
+                                            <i className={`fas fa-${userData?.dark_mode === 'dark' ? 'moon' : 'sun'}`}></i>
+                                        </Tooltip>
+                                    </a>
+                                </li>
+
+                                <li className="nav-item mr-3">
+                                    <a className="nav-link text-white" data-widget="fullscreen" href="#" role="button">
+                                        <Tooltip title="Fullscreen">
+                                            <i className="fas fa-expand-arrows-alt"></i>
+                                        </Tooltip>
+                                    </a>
+                                </li>
+                            </> : <>
+                                <DropdownMenu id={1} menuItems={[
+                                    {
+                                        'icon' : 'file_present',
+                                        'url' : '#',
+                                        'data-toggle' : 'modal',
+                                        'data-target' : `#citizen_charter_0`,
+                                        'id' : 'f',
+                                        'textColor' : '',
+                                        'label' : 'Citizens Charter',
+                                        'onClick' : () => {
+                                            setIsModalOpen('YES');
+                                            setModalData(null);
+                                            setModalOpenId(0);
+                                            setModalIndex(0);
+                                        },
+                                    },
+                                    {
+                                        'icon' : 'notifications',
+                                        'url' : '#',
+                                        'data-toggle' : '',
+                                        'data-target' : `#`,
+                                        'id' : 'f',
+                                        'textColor' : '',
+                                        'label' : 'Notification',
+                                        'onClick' : () => {},
+                                    },
+                                    {
+                                        'icon' : 'qr_code',
+                                        'url' : '#',
+                                        'data-toggle' : 'modal',
+                                        'data-target' : `#my_qr_1`,
+                                        'id' : 'f',
+                                        'textColor' : '',
+                                        'label' : 'My Qr',
+                                        'onClick' : () => {
+                                            setIsModalOpen('YES');
+                                            setModalData(userData.qr);
+                                            setModalOpenId(1);
+                                            setModalIndex(1);
+                                        },
+                                    },
+                                    {
+                                        'icon' : userData?.dark_mode === 'dark' ? 'dark_mode' : 'light_mode',
+                                        'url' : '#',
+                                        'data-toggle' : '',
+                                        'data-target' : `#`,
+                                        'id' : 'f',
+                                        'textColor' : '',
+                                        'label' : `Switch to ${userData?.dark_mode === 'dark' ? 'light' : 'dark'} mode`,
+                                        'onClick' : () => changeTheme(),
+                                    },
+                                    {
+                                        'icon' : 'fullscreen',
+                                        'url' : '#',
+                                        'data-widget': 'fullscreen',
+                                        'data-toggle' : '',
+                                        'data-target' : `#`,
+                                        'id' : 'f',
+                                        'textColor' : '',
+                                        'label' : `Change View`,
+                                        'onClick' : () => {},
+                                    }
+                                ]} />
+                            </>
                     }
 
-                    <li className="nav-item">
-                        <a className="nav-link text-white" href="#" onClick={() => changeTheme()} role="button">
-                            <Tooltip title={`Switch to ${userData?.dark_mode === 'dark' ? 'light' : 'dark'} mode`}>
-                                <i className={`fas fa-${userData?.dark_mode === 'dark' ? 'moon' : 'sun'}`}></i>
-                            </Tooltip>
-                        </a>
-                    </li>
-
-                    <li className="nav-item mr-3">
-                        <a className="nav-link text-white" data-widget="fullscreen" href="#" role="button">
-                            <Tooltip title="Fullscreen">
-                                <i className="fas fa-expand-arrows-alt"></i>
-                            </Tooltip>
-                        </a>
-                    </li>
+                    
                 </ul>
             </nav>
 

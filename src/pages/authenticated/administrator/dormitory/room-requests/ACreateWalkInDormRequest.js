@@ -5,7 +5,7 @@ import useGetToken from '../../../../../hooks/useGetToken';
 import { useNavigate } from 'react-router-dom';
 import useSystemURLCon from '../../../../../hooks/useSystemURLCon';
 import SkeletonLoader from '../../../components/SkeletonLoader/SkeletonLoader';
-import { Autocomplete, Box, FormControl, IconButton, InputAdornment, InputLabel, MenuItem, OutlinedInput, Select, TextField, Tooltip, Typography } from '@mui/material';
+import { Autocomplete, Box, Chip, FormControl, IconButton, InputAdornment, InputLabel, MenuItem, OutlinedInput, Select, TextField, Tooltip, Typography } from '@mui/material';
 import QRScannerTemplate from "../../../components/QRScannerTemplate/QRScannerTemplate";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DemoContainer } from "@mui/x-date-pickers/internals/demo";
@@ -15,6 +15,9 @@ import dayjs from 'dayjs';
 import usePhotoToBase64 from '../../../../../hooks/usePhotoToBase64';
 import useGetCurrentUser from '../../../../../hooks/useGetCurrentUser';
 import NoDataFound from '../../../components/NoDataFound';
+import DropdownMenu from '../../../components/DropdowMenu';
+import NMPDataTable from '../../../components/NMPDataTable/NMPDataTable';
+import AModalChooseDormitory from './components/AModalChooseDormitory';
 
 const ACreateWalkInDormRequest = () => {
     const { GenerateBase64 } = usePhotoToBase64();
@@ -24,13 +27,11 @@ const ACreateWalkInDormRequest = () => {
     const { url, urlWithoutToken } = useSystemURLCon();
     const [isFetching, setIsFetching] = useState(true);
     const [isFetchingRooms, setIsFetchingRooms] = useState(false);
-    const [availableRooms, setAvailableRooms] = useState([]);
+    const [availableDorms, setAvailableDorms] = useState([]);
     const [boarders, setBoarders] = useState([]);
     const [boarder, setBoarder] = useState(null);
     const [forType, setForType] = useState('');
     const [roomType, setRoomType] = useState('');
-    const [fromDate, setFromDate] = useState(null);
-    const [toDate, setToDate] = useState(null);
     const [supportingDocument, setSupportingDocument] = useState('');
 
     const [modalOpenId, setModalOpenId] = useState(0);
@@ -43,14 +44,215 @@ const ACreateWalkInDormRequest = () => {
             setIsFetching(isInitialLoad);
 
             const token = getToken('csrf-token');
-            const response = await axios.get(`${url}/admin/masterlist/user/get_users`, {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            });
+            // const response = await axios.get(`${url}/admin/masterlist/user/get_users`, {
+            //     headers: {
+            //         Authorization: `Bearer ${token}`
+            //     }
+            // });
 
-            console.log(response.data.users);
-            setBoarders(response.data.users);
+            const users = [
+                {
+                    "id": 20250005,
+                    "fname": "KARYN",
+                    "lname": "LEBLANC",
+                    "mname": "CALLIE CUNNINGHAM",
+                    "suffix": null,
+                    "email": "allenalfred.beato4@gmail.com",
+                    "gender": null,
+                    "email_verified_at": "2025-12-13 13:46:57",
+                    "birthdate": "2025-12-10",
+                    "role": "TRAINER",
+                    "credit_amount": "0.00",
+                    "isSocial": "NO",
+                    "dark_mode": "light",
+                    "status": "ACTIVE",
+                    "profile_picture": "default-avatar.png",
+                    "qr": "202500001.png",
+                    "created_at": "2025-12-13T05:44:58.000000Z",
+                    "updated_at": "2025-12-13T05:46:57.000000Z",
+                    "trainee_enrolled_courses_count": 0,
+                    "has_data_count": 0
+                },
+                {
+                    "id": 202500001,
+                    "fname": "ISAAC",
+                    "lname": "RITA",
+                    "mname": "SQSQS",
+                    "suffix": "Sr.",
+                    "email": "isaacrita47@gmail.com",
+                    "gender": "MALE",
+                    "email_verified_at": "2025-11-22 15:52:40",
+                    "birthdate": "2025-11-12",
+                    "role": "TRAINEE",
+                    "credit_amount": "0.00",
+                    "isSocial": "NO",
+                    "dark_mode": "light",
+                    "status": "ACTIVE",
+                    "profile_picture": "1766125775_6944f0cf17f9e.jpg",
+                    "qr": "202500001.png",
+                    "created_at": "2025-11-22T07:52:40.000000Z",
+                    "updated_at": "2025-12-22T00:18:57.000000Z",
+                    "trainee_enrolled_courses_count": 9,
+                    "has_data_count": 772
+                },
+                {
+                    "id": 202500003,
+                    "fname": "SAMPLE",
+                    "lname": "SAMPLE",
+                    "mname": "SAMPLE",
+                    "suffix": "JR.",
+                    "email": "johnbryanjavellana2@gmail.com",
+                    "gender": "FEMALE",
+                    "email_verified_at": "2025-11-22 15:52:40",
+                    "birthdate": "2002-12-15",
+                    "role": "TRAINER",
+                    "credit_amount": "0.00",
+                    "isSocial": "YES",
+                    "dark_mode": "light",
+                    "status": "ACTIVE",
+                    "profile_picture": "default-avatar.png",
+                    "qr": "202500001.png",
+                    "created_at": "2025-11-24T00:09:07.000000Z",
+                    "updated_at": "2025-12-16T09:40:02.000000Z",
+                    "trainee_enrolled_courses_count": 0,
+                    "has_data_count": 118
+                },
+                {
+                    "id": 202500004,
+                    "fname": "PROJECTS",
+                    "lname": null,
+                    "mname": null,
+                    "suffix": null,
+                    "email": "projects.gdrive.only@gmail.com",
+                    "gender": "MALE",
+                    "email_verified_at": "2025-11-28 18:46:21",
+                    "birthdate": null,
+                    "role": "TRAINEE",
+                    "credit_amount": "0.00",
+                    "isSocial": "YES",
+                    "dark_mode": "light",
+                    "status": "ACTIVE",
+                    "profile_picture": "60e23268-c817-4ecd-9792-39daf4d26eaf.png",
+                    "qr": "202500004.png",
+                    "created_at": "2025-11-28T10:46:21.000000Z",
+                    "updated_at": "2025-11-28T10:54:51.000000Z",
+                    "trainee_enrolled_courses_count": 0,
+                    "has_data_count": 8
+                },
+                {
+                    "id": 202500006,
+                    "fname": "CHRISTEN",
+                    "lname": "ALSTON",
+                    "mname": "BRITANNI LLOYD",
+                    "suffix": null,
+                    "email": "vinytaqywu@mailinator.com",
+                    "gender": null,
+                    "email_verified_at": null,
+                    "birthdate": "2025-12-10",
+                    "role": "ADMIN-DORMITORY",
+                    "credit_amount": "0.00",
+                    "isSocial": "NO",
+                    "dark_mode": "light",
+                    "status": "ACTIVE",
+                    "profile_picture": "default-avatar.png",
+                    "qr": null,
+                    "created_at": "2025-12-13T05:58:32.000000Z",
+                    "updated_at": "2025-12-13T05:58:32.000000Z",
+                    "trainee_enrolled_courses_count": 0,
+                    "has_data_count": 0
+                },
+                {
+                    "id": 202500007,
+                    "fname": "SELMA",
+                    "lname": "WEST",
+                    "mname": "SHANNON BAXTER",
+                    "suffix": null,
+                    "email": "ryhe@mailinator.com",
+                    "gender": null,
+                    "email_verified_at": null,
+                    "birthdate": "2025-12-10",
+                    "role": "ADMIN-DORMITORY",
+                    "credit_amount": "0.00",
+                    "isSocial": "NO",
+                    "dark_mode": "light",
+                    "status": "ACTIVE",
+                    "profile_picture": "default-avatar.png",
+                    "qr": null,
+                    "created_at": "2025-12-13T05:59:32.000000Z",
+                    "updated_at": "2025-12-13T05:59:32.000000Z",
+                    "trainee_enrolled_courses_count": 0,
+                    "has_data_count": 0
+                },
+                {
+                    "id": 202500008,
+                    "fname": "MONTANA",
+                    "lname": "BOWMAN",
+                    "mname": "JADEN PEARSON",
+                    "suffix": null,
+                    "email": "vyjakupefi@mailinator.com",
+                    "gender": null,
+                    "email_verified_at": null,
+                    "birthdate": "2025-12-09",
+                    "role": "ADMIN-DORMITORY",
+                    "credit_amount": "0.00",
+                    "isSocial": "NO",
+                    "dark_mode": "light",
+                    "status": "ACTIVE",
+                    "profile_picture": "default-avatar.png",
+                    "qr": null,
+                    "created_at": "2025-12-13T06:00:08.000000Z",
+                    "updated_at": "2025-12-13T06:00:08.000000Z",
+                    "trainee_enrolled_courses_count": 0,
+                    "has_data_count": 0
+                },
+                {
+                    "id": 202500009,
+                    "fname": "VIELKA",
+                    "lname": "ROTH",
+                    "mname": "SACHA GEORGE",
+                    "suffix": null,
+                    "email": "wuzo@mailinator.com",
+                    "gender": null,
+                    "email_verified_at": null,
+                    "birthdate": "2025-12-03",
+                    "role": "ADMIN-DORMITORY",
+                    "credit_amount": "0.00",
+                    "isSocial": "NO",
+                    "dark_mode": "light",
+                    "status": "ACTIVE",
+                    "profile_picture": "default-avatar.png",
+                    "qr": null,
+                    "created_at": "2025-12-13T06:05:17.000000Z",
+                    "updated_at": "2025-12-13T06:05:17.000000Z",
+                    "trainee_enrolled_courses_count": 0,
+                    "has_data_count": 0
+                },
+                {
+                    "id": 202500010,
+                    "fname": "EVSU",
+                    "lname": "FOMS",
+                    "mname": null,
+                    "suffix": null,
+                    "email": "fomsevsu@gmail.com",
+                    "gender": null,
+                    "email_verified_at": "2025-12-20 14:48:57",
+                    "birthdate": null,
+                    "role": "TRAINEE",
+                    "credit_amount": "0.00",
+                    "isSocial": "YES",
+                    "dark_mode": "light",
+                    "status": "ACTIVE",
+                    "profile_picture": "a0c2a1f2-5af5-4453-9cce-736c8eb6e2fc.png",
+                    "qr": "202500010.png",
+                    "created_at": "2025-12-20T06:48:57.000000Z",
+                    "updated_at": "2025-12-20T06:49:08.000000Z",
+                    "trainee_enrolled_courses_count": 0,
+                    "has_data_count": 20
+                }
+            ];
+
+            // setBoarders(response.data.users);
+            setBoarders(users);
         } catch (error) {
             if(error.response.status === 500) {
                 removeToken('csrf-token');
@@ -61,9 +263,9 @@ const ACreateWalkInDormRequest = () => {
         }
     }
 
-    const GetAvailableRooms = async () => {
+    const GetAvailableDorms = async (isInitialLoad) => {
         try {
-            setIsFetchingRooms(true);
+            setIsFetchingRooms(isInitialLoad);
 
             const token = getToken('csrf-token');
             const formData = new FormData();
@@ -71,16 +273,16 @@ const ACreateWalkInDormRequest = () => {
             formData.append('room_for_type', forType);
             formData.append('room_type', roomType);
 
-            const response = await axios.post(`${url}/admin/dormitory/create-walk-in-request/get_available_rooms`, formData, {
+            const response = await axios.post(`${url}/admin/dormitory/create-walk-in-request/get_available_dorms`, formData, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
             });
             
-            console.log(response.data.rooms);
+            console.log(response.data.dorms);
             
-            const processedData = response.data.rooms.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
-            setAvailableRooms(processedData);
+            const processedData = response.data.dorms.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
+            setAvailableDorms(processedData);
         } catch (error) {
             return console.log(error);
             
@@ -100,9 +302,82 @@ const ACreateWalkInDormRequest = () => {
 
     useEffect(() => {
         if(boarder && roomType && forType) {
-            GetAvailableRooms();
+            GetAvailableDorms(true);
         }
     }, [boarder, roomType, forType]);
+
+    const tableColumns = [
+        {
+            name: "ID#",
+            selector: row => row.id,
+            sortable: true,
+            width: "130px",
+            style: { whiteSpace: "nowrap" },
+        },
+        {
+            name: "Name",
+            selector: row => row.room_name,
+            sortable: true
+        },
+        {
+            name: "Daily Cost",
+            selector: row => `₱${Number(row.room_cost).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+            sortable: true
+        },
+        {
+            name: "Type",
+            selector: row => row.room_fee_type,
+            sortable: true
+        },
+        {
+            name: "Air-conditioned",
+            selector: row => row.is_air_conditioned,
+            cell: (row) => (
+               <div className='text-center'>
+                    <Chip size="small" className="px-2 elevation-1" label={row.is_air_conditioned} color={row.is_air_conditioned === 'YES' ? 'primary' : 'error'} />
+               </div> 
+            ),
+            sortable: true,
+            width: "200px"
+        },
+        {
+            name: "Room Count",
+            selector: row => row.rooms_count,
+            sortable: true
+        },
+        {
+            name: "Actions",
+            cell: (row) => {
+                const menuItems = [
+                    {
+                        'icon' : 'launch',
+                        'url' : '#',
+                        'data-toggle' : 'modal',
+                        'data-target' : `#choose_dormitory_${row.id}`,
+                        'id' : 'f',
+                        'textColor' : '',
+                        'label' : 'Choose Dormitory',
+                        'onClick' : () => {
+                            setIsModalOpen('YES');
+                            setModalData({
+                                ...row,
+                                filename: supportingDocument,
+                                forType: forType,
+                                userId: boarder.id,
+                                isAirConditioned: roomType
+                            });
+                            setModalOpenId(row.id);
+                            setModalIndex(1);
+                        },
+                    }
+                ];
+                
+                return <DropdownMenu id={row.id} menuItems={menuItems} />;
+            },
+            ignoreRowClick: true
+        },
+    ];
+
 
     return (
         <>
@@ -132,14 +407,32 @@ const ACreateWalkInDormRequest = () => {
                                         setModalIndex(null);
 
                                         if(e) {
-                                            setAvailableRooms([]);
+                                            setAvailableDorms([]);
                                             setForType('');
                                             setRoomType('');
-                                            setFromDate(null);
-                                            setToDate(null);
                                             setSupportingDocument('');
                                             setBoarder(boarders.find((b) => b.id === e));
                                         }
+                                    }}
+                                />
+                            }
+
+                            {
+                                modalIndex === 1 &&
+                                <AModalChooseDormitory 
+                                    id={modalOpenId}
+                                    data={modalData}
+                                    httpMethod={'POST'}
+                                    modalTitle="Dormitory Request Details"
+                                    callbackFunction={(e) => {
+                                        if(e) {
+                                            return navigate('/welcome/admin/dormitory/room-requests');
+                                        }
+
+                                        setIsModalOpen('NO');
+                                        GetAvailableDorms(false);
+                                        setModalData(null);
+                                        setModalIndex(null);
                                     }}
                                 />
                             }
@@ -160,11 +453,9 @@ const ACreateWalkInDormRequest = () => {
                                                                 getOptionLabel={(option) => boarder ? `#${option.id}` + ' - ' + option.fname + ' ' + (option.mname ?? '') + ' ' + (option.lname ?? '') + ' ' + (option.suffix ?? '') : ''}
                                                                 onChange={(e, value) => {
                                                                     if(value) {
-                                                                        setAvailableRooms([]);
+                                                                        setAvailableDorms([]);
                                                                         setForType('');
                                                                         setRoomType('');
-                                                                        setFromDate(null);
-                                                                        setToDate(null);
                                                                         setSupportingDocument('');
                                                                         setBoarder(value);
                                                                     }
@@ -212,33 +503,6 @@ const ACreateWalkInDormRequest = () => {
                                                                 }
                                                             />
                                                         </FormControl>
-                                                    </div>
-
-                                                    <div className="col-xl-3">
-                                                        <LocalizationProvider dateAdapter={AdapterDayjs}>
-                                                            <DemoContainer components={['DatePicker']}>
-                                                                <DatePicker 
-                                                                    minDate={dayjs().add(1, 'day')}
-                                                                    value={fromDate} 
-                                                                    onChange={(e) => setFromDate(e)} 
-                                                                    label={<p>From <span className='text-danger'>*</span></p>} sx={{ width: '100%' }} 
-                                                                />
-                                                            </DemoContainer>
-                                                        </LocalizationProvider>
-                                                    </div>
-
-                                                    <div className="col-xl-3">
-                                                        <LocalizationProvider dateAdapter={AdapterDayjs}>
-                                                            <DemoContainer components={['DatePicker']}>
-                                                                <DatePicker 
-                                                                    minDate={fromDate}
-                                                                    maxDate={fromDate && fromDate.add(12, 'day')}
-                                                                    value={toDate} 
-                                                                    onChange={(e) => setToDate(e)} 
-                                                                    label={<p>To <span className='text-danger'>*</span></p>} sx={{ width: '100%' }} 
-                                                                />
-                                                            </DemoContainer>
-                                                        </LocalizationProvider>
                                                     </div>
 
                                                     <div className="col-xl-3">
@@ -290,6 +554,13 @@ const ACreateWalkInDormRequest = () => {
                                                                 label="Attach Supporting Document"
                                                                 variant="outlined"
                                                                 type="file"
+                                                                slotProps={{ 
+                                                                    input: {
+                                                                        inputProps: {
+                                                                            accept: "image/*"
+                                                                        },
+                                                                    },
+                                                                }}
                                                                 onChange={async (e) => await GenerateBase64(e.target.files[0]).then((base64) => setSupportingDocument(base64))}
                                                                 focused
                                                             />
@@ -297,14 +568,21 @@ const ACreateWalkInDormRequest = () => {
                                                     }
                                                     
                                                     <div className="col-xl-12 mt-3">
-                                                        <label htmlFor="">Available Rooms:</label>
+                                                        <label htmlFor="">Available Dorms:</label>
 
                                                         {
                                                             isFetchingRooms
                                                                 ? <SkeletonLoader onViewMode={'update'} />
-                                                                : availableRooms.length > 0 
-                                                                    ? <></>
-                                                                    : <NoDataFound message={'No available rooms found.'} />
+                                                                : availableDorms.length > 0 
+                                                                    ? <NMPDataTable 
+                                                                        withExport
+                                                                        progressPending={isFetching}
+                                                                        columns={tableColumns} 
+                                                                        data={availableDorms}
+                                                                        selectableRows={false}
+                                                                        selectedRows={null}
+                                                                    />
+                                                                    : <NoDataFound message={'No available dorms found.'} />
                                                         }
                                                     </div>
                                                 </div>
