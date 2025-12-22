@@ -20,10 +20,7 @@ const PreviewParent = () => {
                 }
             ]} />
 
-<<<<<<< HEAD
-=======
 
->>>>>>> 4d218f3f29480e6b57c724464a698cdaea1b6678
             <section className="content">
                 <div className="container-fluid">
                     <div className="row fade-up">
