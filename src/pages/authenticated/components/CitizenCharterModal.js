@@ -15,7 +15,7 @@ const CitizenCharterModal = ({ id, callbackFunction }) => {
                 header={<strong className='small text-bold'>Citizen's Charter</strong>}
                 body={
                     <div className='text-center mb-2'>
-                        <img src='/system-images/CC-Registration-NMP-2.jpg' className='img-fluid'/>
+                        <img src='/system-images/CC-Registration-NMP-2.jpg' className='w-100'/>
                     </div>
                 }
                 footer={
