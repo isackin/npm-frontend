@@ -12,7 +12,7 @@ import dayjs from 'dayjs';
 import DropdownMenu from '../../../../components/DropdowMenu';
 import useEchoBroadcast from '../../../../../../hooks/useEchoBroadCast';
 
-const ARContent = ({ type }) => {
+const ARContent = ({ type, rawType }) => {
     const { getToken, removeToken } = useGetToken();
     const navigate = useNavigate();
     const { url, urlWithoutToken } = useSystemURLCon();
@@ -51,8 +51,6 @@ const ARContent = ({ type }) => {
             const processedData = response.data.room_requests.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
             setRoomRequest(processedData);
         } catch (error) {
-            return console.log(error);
-            
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');
@@ -147,7 +145,7 @@ const ARContent = ({ type }) => {
                         'data-target' : `#`,
                         'id' : 'f',
                         'textColor' : '',
-                        'onClick' : () => {},
+                        'onClick' : () => navigate(`/welcome/admin/dormitory/requests/${rawType}/view/${row.trace_number}`),
                         'label' : 'View Request'
                     }
                 ];

@@ -22,6 +22,7 @@ const AModalChooseDormitory = ({ id, data, modalTitle, callbackFunction, httpMet
     const { setOpenToast, Toast, setToastMessage, setToastStatus, setToastId } = useShowToaster();
     const [isFetching, setIsFetching] = useState(true);
     const [isSingleOccupancy, setIsSingleOccupancy] = useState(false);
+    const [isPayingGuest, setIsPayingGuest] = useState(false);
     const [choosenRoom, setChoosenRoom] = useState('');
     const [purpose, setPurpose] = useState("");
     const [otherPurpose, setOtherPurpose] = useState("");
@@ -83,6 +84,7 @@ const AModalChooseDormitory = ({ id, data, modalTitle, callbackFunction, httpMet
             formData.append('isAirConditioned', data.isAirConditioned);
             formData.append('filename', data.filename);
             formData.append('single_occupancy', isSingleOccupancy ? 'YES' : 'NO');
+            formData.append('payingGuest', isPayingGuest ? 'YES' : 'NO');
             formData.append('roomId', choosenRoom);
             formData.append('fromDate', fromDate.format('YYYY-MM-DD'));
             formData.append('toDate', toDate.format('YYYY-MM-DD'));
@@ -237,6 +239,10 @@ const AModalChooseDormitory = ({ id, data, modalTitle, callbackFunction, httpMet
                                             rows={5}
                                         />
                                     }
+
+                                    <FormGroup fullWidth>
+                                        <FormControlLabel sx={{ mb: 0 }} control={<Checkbox onChange={() => setIsPayingGuest(!isPayingGuest)} />} label="Paying Guest" />
+                                    </FormGroup>
 
                                     <FormGroup fullWidth>
                                         <FormControlLabel control={<Checkbox onChange={() => setIsSingleOccupancy(!isSingleOccupancy)} />} label="Single Occupancy" />
