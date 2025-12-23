@@ -5,15 +5,9 @@ import useGetToken from '../../../../../hooks/useGetToken';
 import { useNavigate } from 'react-router-dom';
 import useSystemURLCon from '../../../../../hooks/useSystemURLCon';
 import SkeletonLoader from '../../../components/SkeletonLoader/SkeletonLoader';
-import { Autocomplete, Box, Chip, FormControl, IconButton, InputAdornment, InputLabel, MenuItem, OutlinedInput, Select, TextField, Tooltip, Typography } from '@mui/material';
+import { Autocomplete, Box, Chip, FormControl, IconButton, InputAdornment, InputLabel, MenuItem, Select, TextField, Tooltip, Typography } from '@mui/material';
 import QRScannerTemplate from "../../../components/QRScannerTemplate/QRScannerTemplate";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { DemoContainer } from "@mui/x-date-pickers/internals/demo";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import dayjs from 'dayjs';
 import usePhotoToBase64 from '../../../../../hooks/usePhotoToBase64';
-import useGetCurrentUser from '../../../../../hooks/useGetCurrentUser';
 import NoDataFound from '../../../components/NoDataFound';
 import DropdownMenu from '../../../components/DropdowMenu';
 import NMPDataTable from '../../../components/NMPDataTable/NMPDataTable';
@@ -24,7 +18,7 @@ const ACreateWalkInDormRequest = () => {
     const { getToken, removeToken } = useGetToken();
     const navigate = useNavigate();
 
-    const { url, urlWithoutToken } = useSystemURLCon();
+    const { url } = useSystemURLCon();
     const [isFetching, setIsFetching] = useState(true);
     const [isFetchingRooms, setIsFetchingRooms] = useState(false);
     const [availableDorms, setAvailableDorms] = useState([]);
@@ -44,215 +38,13 @@ const ACreateWalkInDormRequest = () => {
             setIsFetching(isInitialLoad);
 
             const token = getToken('csrf-token');
-            // const response = await axios.get(`${url}/admin/masterlist/user/get_users`, {
-            //     headers: {
-            //         Authorization: `Bearer ${token}`
-            //     }
-            // });
-
-            const users = [
-                {
-                    "id": 20250005,
-                    "fname": "KARYN",
-                    "lname": "LEBLANC",
-                    "mname": "CALLIE CUNNINGHAM",
-                    "suffix": null,
-                    "email": "allenalfred.beato4@gmail.com",
-                    "gender": null,
-                    "email_verified_at": "2025-12-13 13:46:57",
-                    "birthdate": "2025-12-10",
-                    "role": "TRAINER",
-                    "credit_amount": "0.00",
-                    "isSocial": "NO",
-                    "dark_mode": "light",
-                    "status": "ACTIVE",
-                    "profile_picture": "default-avatar.png",
-                    "qr": "202500001.png",
-                    "created_at": "2025-12-13T05:44:58.000000Z",
-                    "updated_at": "2025-12-13T05:46:57.000000Z",
-                    "trainee_enrolled_courses_count": 0,
-                    "has_data_count": 0
-                },
-                {
-                    "id": 202500001,
-                    "fname": "ISAAC",
-                    "lname": "RITA",
-                    "mname": "SQSQS",
-                    "suffix": "Sr.",
-                    "email": "isaacrita47@gmail.com",
-                    "gender": "MALE",
-                    "email_verified_at": "2025-11-22 15:52:40",
-                    "birthdate": "2025-11-12",
-                    "role": "TRAINEE",
-                    "credit_amount": "0.00",
-                    "isSocial": "NO",
-                    "dark_mode": "light",
-                    "status": "ACTIVE",
-                    "profile_picture": "1766125775_6944f0cf17f9e.jpg",
-                    "qr": "202500001.png",
-                    "created_at": "2025-11-22T07:52:40.000000Z",
-                    "updated_at": "2025-12-22T00:18:57.000000Z",
-                    "trainee_enrolled_courses_count": 9,
-                    "has_data_count": 772
-                },
-                {
-                    "id": 202500003,
-                    "fname": "SAMPLE",
-                    "lname": "SAMPLE",
-                    "mname": "SAMPLE",
-                    "suffix": "JR.",
-                    "email": "johnbryanjavellana2@gmail.com",
-                    "gender": "FEMALE",
-                    "email_verified_at": "2025-11-22 15:52:40",
-                    "birthdate": "2002-12-15",
-                    "role": "TRAINER",
-                    "credit_amount": "0.00",
-                    "isSocial": "YES",
-                    "dark_mode": "light",
-                    "status": "ACTIVE",
-                    "profile_picture": "default-avatar.png",
-                    "qr": "202500001.png",
-                    "created_at": "2025-11-24T00:09:07.000000Z",
-                    "updated_at": "2025-12-16T09:40:02.000000Z",
-                    "trainee_enrolled_courses_count": 0,
-                    "has_data_count": 118
-                },
-                {
-                    "id": 202500004,
-                    "fname": "PROJECTS",
-                    "lname": null,
-                    "mname": null,
-                    "suffix": null,
-                    "email": "projects.gdrive.only@gmail.com",
-                    "gender": "MALE",
-                    "email_verified_at": "2025-11-28 18:46:21",
-                    "birthdate": null,
-                    "role": "TRAINEE",
-                    "credit_amount": "0.00",
-                    "isSocial": "YES",
-                    "dark_mode": "light",
-                    "status": "ACTIVE",
-                    "profile_picture": "60e23268-c817-4ecd-9792-39daf4d26eaf.png",
-                    "qr": "202500004.png",
-                    "created_at": "2025-11-28T10:46:21.000000Z",
-                    "updated_at": "2025-11-28T10:54:51.000000Z",
-                    "trainee_enrolled_courses_count": 0,
-                    "has_data_count": 8
-                },
-                {
-                    "id": 202500006,
-                    "fname": "CHRISTEN",
-                    "lname": "ALSTON",
-                    "mname": "BRITANNI LLOYD",
-                    "suffix": null,
-                    "email": "vinytaqywu@mailinator.com",
-                    "gender": null,
-                    "email_verified_at": null,
-                    "birthdate": "2025-12-10",
-                    "role": "ADMIN-DORMITORY",
-                    "credit_amount": "0.00",
-                    "isSocial": "NO",
-                    "dark_mode": "light",
-                    "status": "ACTIVE",
-                    "profile_picture": "default-avatar.png",
-                    "qr": null,
-                    "created_at": "2025-12-13T05:58:32.000000Z",
-                    "updated_at": "2025-12-13T05:58:32.000000Z",
-                    "trainee_enrolled_courses_count": 0,
-                    "has_data_count": 0
-                },
-                {
-                    "id": 202500007,
-                    "fname": "SELMA",
-                    "lname": "WEST",
-                    "mname": "SHANNON BAXTER",
-                    "suffix": null,
-                    "email": "ryhe@mailinator.com",
-                    "gender": null,
-                    "email_verified_at": null,
-                    "birthdate": "2025-12-10",
-                    "role": "ADMIN-DORMITORY",
-                    "credit_amount": "0.00",
-                    "isSocial": "NO",
-                    "dark_mode": "light",
-                    "status": "ACTIVE",
-                    "profile_picture": "default-avatar.png",
-                    "qr": null,
-                    "created_at": "2025-12-13T05:59:32.000000Z",
-                    "updated_at": "2025-12-13T05:59:32.000000Z",
-                    "trainee_enrolled_courses_count": 0,
-                    "has_data_count": 0
-                },
-                {
-                    "id": 202500008,
-                    "fname": "MONTANA",
-                    "lname": "BOWMAN",
-                    "mname": "JADEN PEARSON",
-                    "suffix": null,
-                    "email": "vyjakupefi@mailinator.com",
-                    "gender": null,
-                    "email_verified_at": null,
-                    "birthdate": "2025-12-09",
-                    "role": "ADMIN-DORMITORY",
-                    "credit_amount": "0.00",
-                    "isSocial": "NO",
-                    "dark_mode": "light",
-                    "status": "ACTIVE",
-                    "profile_picture": "default-avatar.png",
-                    "qr": null,
-                    "created_at": "2025-12-13T06:00:08.000000Z",
-                    "updated_at": "2025-12-13T06:00:08.000000Z",
-                    "trainee_enrolled_courses_count": 0,
-                    "has_data_count": 0
-                },
-                {
-                    "id": 202500009,
-                    "fname": "VIELKA",
-                    "lname": "ROTH",
-                    "mname": "SACHA GEORGE",
-                    "suffix": null,
-                    "email": "wuzo@mailinator.com",
-                    "gender": null,
-                    "email_verified_at": null,
-                    "birthdate": "2025-12-03",
-                    "role": "ADMIN-DORMITORY",
-                    "credit_amount": "0.00",
-                    "isSocial": "NO",
-                    "dark_mode": "light",
-                    "status": "ACTIVE",
-                    "profile_picture": "default-avatar.png",
-                    "qr": null,
-                    "created_at": "2025-12-13T06:05:17.000000Z",
-                    "updated_at": "2025-12-13T06:05:17.000000Z",
-                    "trainee_enrolled_courses_count": 0,
-                    "has_data_count": 0
-                },
-                {
-                    "id": 202500010,
-                    "fname": "EVSU",
-                    "lname": "FOMS",
-                    "mname": null,
-                    "suffix": null,
-                    "email": "fomsevsu@gmail.com",
-                    "gender": null,
-                    "email_verified_at": "2025-12-20 14:48:57",
-                    "birthdate": null,
-                    "role": "TRAINEE",
-                    "credit_amount": "0.00",
-                    "isSocial": "YES",
-                    "dark_mode": "light",
-                    "status": "ACTIVE",
-                    "profile_picture": "a0c2a1f2-5af5-4453-9cce-736c8eb6e2fc.png",
-                    "qr": "202500010.png",
-                    "created_at": "2025-12-20T06:48:57.000000Z",
-                    "updated_at": "2025-12-20T06:49:08.000000Z",
-                    "trainee_enrolled_courses_count": 0,
-                    "has_data_count": 20
+            const response = await axios.get(`${url}/admin/masterlist/user/get_users`, {
+                headers: {
+                    Authorization: `Bearer ${token}`
                 }
-            ];
+            });
 
-            // setBoarders(response.data.users);
-            setBoarders(users);
+            setBoarders(response.data.users);
         } catch (error) {
             if(error.response.status === 500) {
                 removeToken('csrf-token');
@@ -284,8 +76,6 @@ const ACreateWalkInDormRequest = () => {
             const processedData = response.data.dorms.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
             setAvailableDorms(processedData);
         } catch (error) {
-            return console.log(error);
-            
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');

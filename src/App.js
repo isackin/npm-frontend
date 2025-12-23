@@ -82,6 +82,7 @@ import TMTEnrolled from "./pages/authenticated/trainee/my-trainings/TMTEnrolled"
 import TMTExpired from "./pages/authenticated/trainee/my-trainings/TMTExpired";
 import TMTFinished from "./pages/authenticated/trainee/my-trainings/TMTFinished";
 import RRI from "./pages/authenticated/administrator/dormitory/room-requests/components/room-request-info/RRI";
+import DInventory from "./pages/authenticated/administrator/dormitory/inventory/DInventory";
 
 const App = () => {
     const [isEnrolled, setIsEnrolled] = useState(true);
@@ -147,6 +148,7 @@ const App = () => {
                         <Route path="/welcome/admin/dormitory/create-walk-in-request" element={<ACreateWalkInDormRequest />} />
                         <Route path="/welcome/admin/dormitory/dormitories/view/:room_id" element={<AViewDormitory />} />
                         <Route path="/welcome/admin/dormitory/new" element={<ACreateRoom />} />
+                        <Route path="/welcome/admin/dormitory/inventory" element={<DInventory />} />
                         
                         {/* masterlist routes */}
                         <Route path="/welcome/admin/masterlist/employers" element={<AEmployers />} />

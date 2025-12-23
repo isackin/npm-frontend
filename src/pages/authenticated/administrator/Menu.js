@@ -717,10 +717,16 @@ const Menu = ({ setTheme, callbackFunction }) => {
                                                             <p>Create New Dorm</p>
                                                         </Link>
                                                     </li>
+
+                                                    <li className="nav-item">
+                                                        <Link to="/welcome/admin/dormitory/inventory" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/dormitory/inventory') ? 'active' : ''}`}>
+                                                            <span className="nav-icon material-icons-outlined">inventory</span>
+                                                            <p>Inventory</p>
+                                                        </Link>
+                                                    </li>
                                                 </>
                                             }
                                             
-
                                             {
                                                 ["SUPERADMIN"].includes(userData?.role) && <>
                                                     <li className="nav-item pl-1 text-muted rounded py-1 menu-category">

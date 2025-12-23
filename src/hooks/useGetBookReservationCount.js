@@ -21,11 +21,8 @@ const useGetBookReservationCount = (useCurrentUser = false, customUrl, prefix = 
                 headers: { Authorization: `Bearer ${token}` }
             });
             
-            console.log(response.data.reservationCount);
             setReservationCount(response.data.reservationCount);
         } catch (error) {
-            return console.log(error);
-            
             removeToken('csrf-token');
             navigate('/access-denied');
         }
