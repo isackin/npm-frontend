@@ -18,6 +18,7 @@ const DIModalCreate = ({ data, httpMethod, id, modalTitle, callbackFunction }) =
     const { SubmitLoadingAnim, setShowLoader, setProgress, setMethod } = useShowSubmitLoader();
     const { setOpenToast, Toast, setToastMessage, setToastStatus, setToastId, toastStatus } = useShowToaster();
     const [name, setName] = useState('');
+    const [description, setDescription] = useState('');
     const [stock, setStock] = useState('');
     const [filename, setFilename] = useState(null);
 
@@ -33,6 +34,7 @@ const DIModalCreate = ({ data, httpMethod, id, modalTitle, callbackFunction }) =
             const token = getToken('csrf-token');
             const formData = new FormData();
             formData.append('name', name);
+            formData.append('description', description);
             formData.append('stock', stock);
             formData.append('filename', filename);
             formData.append('httpMethod', httpMethod);
@@ -53,8 +55,6 @@ const DIModalCreate = ({ data, httpMethod, id, modalTitle, callbackFunction }) =
             setToastStatus('success');
             setToastMessage(response.data.message);
         } catch(error) {
-            return console.log(error);
-            
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');
@@ -130,6 +130,19 @@ const DIModalCreate = ({ data, httpMethod, id, modalTitle, callbackFunction }) =
                             onChange={async (e) => await GenerateBase64(e.target.files[0]).then((base64) => setFilename(base64))}
                             focused
                         />
+
+                        <TextField
+                            fullWidth
+                            margin='dense'
+                            required
+                            rows={5}
+                            label="Description"
+                            variant="outlined"
+                            type="text"
+                            value={description}
+                            multiline
+                            onChange={(e) => setDescription(e)}
+                        />
                     </>
                 }
                 footer={
@@ -138,7 +151,7 @@ const DIModalCreate = ({ data, httpMethod, id, modalTitle, callbackFunction }) =
                             <i className='fas fa-times text-danger mr-2'></i> Close
                         </button>
 
-                        <button type="button" onClick={() => ProcessModalFunc()} disabled={ !name || !filename || !stock } className={`btn btn-primary elevation-1`}>
+                        <button type="button" onClick={() => ProcessModalFunc()} disabled={ !name || !filename || !stock || !description } className={`btn btn-primary elevation-1`}>
                             <i className='fas fa-save mr-2'></i> Save
                         </button>
                     </>

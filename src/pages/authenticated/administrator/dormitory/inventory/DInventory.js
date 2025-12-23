@@ -64,10 +64,10 @@ const DInventory = () => {
 
     const tableColumns = [
         {
-            name: "ID#",
-            selector: row => row.id,
+            name: "Control#",
+            selector: row => row.control_number,
             sortable: true,
-            width: "130px",
+            width: "220px",
             style: { whiteSpace: "nowrap" },
         },
         {
@@ -80,17 +80,26 @@ const DInventory = () => {
         {
             name: "Name",
             selector: row => row.name,
-            sortable: true
+            sortable: true,
+            width: '260px'
+        },
+        {
+            name: "Description",
+            selector: row => row.description,
+            sortable: true,
+            width: '370px'
         },
         {
             name: "Stock",
             selector: row => row.stock_count,
-            sortable: true
+            sortable: true,
+            width: '180px'
         },
         {
             name: "Available Stock",
             selector: row => row.available_stock,
-            sortable: true
+            sortable: true,
+            width: '180px'
         },
         {
             name: "Actions",
@@ -104,7 +113,7 @@ const DInventory = () => {
                         'id' : 'f',
                         'textColor' : '',
                         'label' : 'View Item',
-                        'onClick' : () => navigate(`/welcome/admin/dormitory/inventory/view/${row.trace_number}`),
+                        'onClick' : () => navigate(`/welcome/admin/dormitory/inventory/view/${row.control_number}`),
                     }
                 ];
 

@@ -150,7 +150,7 @@ const App = () => {
                         <Route path="/welcome/admin/dormitory/dormitories/view/:room_id" element={<AViewDormitory />} />
                         <Route path="/welcome/admin/dormitory/new" element={<ACreateRoom />} />
                         <Route path="/welcome/admin/dormitory/inventory" element={<DInventory />} />
-                        <Route path="/welcome/admin/dormitory/inventory/view/:trace_number" element={<DII />} />
+                        <Route path="/welcome/admin/dormitory/inventory/view/:control_number" element={<DII />} />
                         
                         {/* masterlist routes */}
                         <Route path="/welcome/admin/masterlist/employers" element={<AEmployers />} />
