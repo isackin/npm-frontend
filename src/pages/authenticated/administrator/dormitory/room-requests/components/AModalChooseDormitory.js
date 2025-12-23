@@ -152,7 +152,6 @@ const AModalChooseDormitory = ({ id, data, modalTitle, callbackFunction, httpMet
 
             <ModalTemplate 
                 id={`choose_dormitory_${id}`}
-                size={'xl'}
                 header={
                     <span className="modal-title">
                         <strong>{ modalTitle }</strong>

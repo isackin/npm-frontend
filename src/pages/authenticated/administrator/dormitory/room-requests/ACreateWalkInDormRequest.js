@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import PageName from '../../../components/PageName';
 import axios from 'axios';
 import useGetToken from '../../../../../hooks/useGetToken';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import useSystemURLCon from '../../../../../hooks/useSystemURLCon';
 import SkeletonLoader from '../../../components/SkeletonLoader/SkeletonLoader';
 import { Autocomplete, Box, Chip, FormControl, IconButton, InputAdornment, InputLabel, MenuItem, Select, TextField, Tooltip, Typography } from '@mui/material';
@@ -12,6 +12,7 @@ import NoDataFound from '../../../components/NoDataFound';
 import DropdownMenu from '../../../components/DropdowMenu';
 import NMPDataTable from '../../../components/NMPDataTable/NMPDataTable';
 import AModalChooseDormitory from './components/AModalChooseDormitory';
+import AModalChooseSupply from './components/AModalChooseSupply';
 
 const ACreateWalkInDormRequest = () => {
     const { GenerateBase64 } = usePhotoToBase64();
@@ -23,6 +24,7 @@ const ACreateWalkInDormRequest = () => {
     const [isFetchingRooms, setIsFetchingRooms] = useState(false);
     const [availableDorms, setAvailableDorms] = useState([]);
     const [boarders, setBoarders] = useState([]);
+    const [addedSupplies, setAddedSupplies] = useState([]);
     const [boarder, setBoarder] = useState(null);
     const [forType, setForType] = useState('');
     const [roomType, setRoomType] = useState('');
@@ -71,10 +73,10 @@ const ACreateWalkInDormRequest = () => {
                 }
             });
             
-            console.log(response.data.dorms);
+            console.log(response.data);
             
-            const processedData = response.data.dorms.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
-            setAvailableDorms(processedData);
+            const availableDormsData = response.data.dorms.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
+            setAvailableDorms(availableDormsData);
         } catch (error) {
             if(error.response.status === 500) {
                 removeToken('csrf-token');
@@ -195,6 +197,7 @@ const ACreateWalkInDormRequest = () => {
                                         setIsModalOpen('NO');
                                         setModalData(null);
                                         setModalIndex(null);
+                                        setModalOpenId(null);
 
                                         if(e) {
                                             setAvailableDorms([]);
@@ -202,6 +205,27 @@ const ACreateWalkInDormRequest = () => {
                                             setRoomType('');
                                             setSupportingDocument('');
                                             setBoarder(boarders.find((b) => b.id === e));
+                                        }
+                                    }}
+                                />
+                            }
+
+                            {
+                                modalIndex === 2 &&
+                                <AModalChooseSupply 
+                                    id={modalOpenId}
+                                    data={modalData}
+                                    modalTitle={"Add Supply"}
+                                    callbackFunction={(e) => {
+                                        setIsModalOpen('NO');
+                                        setModalData(null);
+                                        setModalIndex(null);
+                                        setModalOpenId(null);
+
+                                        if(e) {
+                                            setAddedSupplies(s => [...s, {
+
+                                            }]);
                                         }
                                     }}
                                 />
@@ -363,16 +387,37 @@ const ACreateWalkInDormRequest = () => {
                                                         {
                                                             isFetchingRooms
                                                                 ? <SkeletonLoader onViewMode={'update'} />
-                                                                : availableDorms.length > 0 
-                                                                    ? <NMPDataTable 
-                                                                        withExport
-                                                                        progressPending={isFetching}
-                                                                        columns={tableColumns} 
-                                                                        data={availableDorms}
-                                                                        selectableRows={false}
-                                                                        selectedRows={null}
-                                                                    />
-                                                                    : <NoDataFound message={'No available dorms found.'} />
+                                                                : <>
+                                                                    {
+                                                                        availableDorms.length > 0 
+                                                                        ? <NMPDataTable 
+                                                                            withExport
+                                                                            progressPending={isFetching}
+                                                                            columns={tableColumns} 
+                                                                            data={availableDorms}
+                                                                            selectableRows={false}
+                                                                            selectedRows={null}
+                                                                        />
+                                                                        : <NoDataFound message={'No available dorms found.'} />
+                                                                    }
+
+                                                                    {
+                                                                        (availableDorms.length > 0) && 
+                                                                            addedSupplies.length <= 0
+                                                                                ? <div className='alert alert-light mt-3 text-center mb-0'>
+                                                                                    <span className='material-icons-outlined' style={{ fontSize: '50px' }}>add_to_photos</span><br/>
+                                                                                    Click <Link to="#" data-toggle="modal" data-target="#choose_supply_2" onClick={() => {
+                                                                                        setIsModalOpen('YES');
+                                                                                        setModalOpenId(2);
+                                                                                        setModalIndex(2);
+                                                                                        setModalData(null);
+                                                                                    }} className="text-bold text-dark">here</Link> to add supplies.
+                                                                                </div> : <>
+
+                                                                                </>
+                                                                    }
+                                                                    
+                                                                </>
                                                         }
                                                     </div>
                                                 </div>
