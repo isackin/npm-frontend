@@ -49,14 +49,10 @@ const DInventory = () => {
                     Authorization: `Bearer ${token}`,
                 }
             });
-
-            console.log(response.data.dormInventory);
             
             const processedData = response.data.dormInventory.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
             setItems(processedData);
         } catch(error) {
-            return console.log(error);
-            
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');
@@ -92,6 +88,11 @@ const DInventory = () => {
             sortable: true
         },
         {
+            name: "Available Stock",
+            selector: row => row.available_stock,
+            sortable: true
+        },
+        {
             name: "Actions",
             cell: (row) => {
                 const menuItems = [
@@ -103,7 +104,7 @@ const DInventory = () => {
                         'id' : 'f',
                         'textColor' : '',
                         'label' : 'View Item',
-                        'onClick' : () => {},
+                        'onClick' : () => navigate(`/welcome/admin/dormitory/inventory/view/${row.trace_number}`),
                     }
                 ];
 

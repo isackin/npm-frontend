@@ -7,7 +7,7 @@ import CitizenCharterModal from '../components/CitizenCharterModal';
 import WelcomeGreeting from '../components/WelcomeGreeting';
 import useGetToken from '../../../hooks/useGetToken';
 import axios from 'axios';
-import { Badge, Tooltip, useMediaQuery } from '@mui/material';
+import { Badge, Divider, Tooltip, useMediaQuery } from '@mui/material';
 import useEchoBroadcast from '../../../hooks/useEchoBroadCast';
 import MyQr from '../components/MyQr';
 import LogoutPopup from '../components/LogoutPopup';
@@ -368,8 +368,8 @@ const Menu = ({ setTheme, callbackFunction }) => {
 
                                             {
                                                 ["SUPERADMIN", "ADMIN-ENROLLMENT"].includes(userData?.role) && <>
-                                                    <li className="nav-item pl-1 text-muted rounded py-1 menu-category">
-                                                        <span className="fas fa-user-graduate mr-2"></span> ENROLLMENT
+                                                    <li className="nav-item">
+                                                        <Divider sx={{ opacity: 0.6, borderStyle: 'dashed' }} className='small text-muted'>ENROLLMENT</Divider>
                                                     </li>
 
                                                     <li className={`nav-item ${activeMenu === 'traineeApplication' && 'menu-open'}`}>
@@ -504,8 +504,8 @@ const Menu = ({ setTheme, callbackFunction }) => {
 
                                             {
                                                 ["SUPERADMIN", "ADMIN-LIBRARY"].includes(userData?.role) && <>
-                                                    <li className="nav-item pl-1 text-muted rounded py-1 menu-category">
-                                                        <span className="fas fa-book mr-2"></span> LIBRARY
+                                                    <li className="nav-item">
+                                                        <Divider sx={{ opacity: 0.6, borderStyle: 'dashed' }} className='small text-muted'>LIBRARY</Divider>
                                                     </li>
 
                                                     <li className="nav-item">
@@ -621,8 +621,8 @@ const Menu = ({ setTheme, callbackFunction }) => {
 
                                             {
                                                 ["SUPERADMIN", "ADMIN-DORMITORY"].includes(userData?.role) && <>
-                                                    <li className="nav-item pl-1 text-muted rounded py-1 menu-category">
-                                                        <span className="fas fa-home mr-1"></span> DORMITORY
+                                                    <li className="nav-item">
+                                                        <Divider sx={{ opacity: 0.6, borderStyle: 'dashed' }} className='small text-muted'>DORMITORY</Divider>
                                                     </li>
 
                                                     <li className="nav-item">
@@ -729,8 +729,8 @@ const Menu = ({ setTheme, callbackFunction }) => {
                                             
                                             {
                                                 ["SUPERADMIN"].includes(userData?.role) && <>
-                                                    <li className="nav-item pl-1 text-muted rounded py-1 menu-category">
-                                                        <span className="fas fa-list mr-2"></span> MASTERLIST
+                                                    <li className="nav-item">
+                                                        <Divider sx={{ opacity: 0.6, borderStyle: 'dashed' }} className='small text-muted'>MASTERLIST</Divider>
                                                     </li>
 
                                                     <li className="nav-item">
@@ -758,8 +758,8 @@ const Menu = ({ setTheme, callbackFunction }) => {
 
                                             {
                                                 ["SUPERADMIN", "ADMIN-CASHIER"].includes(userData?.role) && <>
-                                                    <li className="nav-item pl-1 text-muted rounded py-1 menu-category">
-                                                        <span className="fas fa-cash-register mr-2"></span> CASHIER
+                                                    <li className="nav-item">
+                                                        <Divider sx={{ opacity: 0.6, borderStyle: 'dashed' }} className='small text-muted'>CASHIER</Divider>
                                                     </li>
 
                                                     <li className="nav-item">
@@ -792,8 +792,8 @@ const Menu = ({ setTheme, callbackFunction }) => {
                                                 </>
                                             }
                                             
-                                            <li className="nav-item pl-1 text-muted rounded py-1 menu-category">
-                                                <span className="fas fa-cog mr-2"></span> ACCOUNT SETTINGS
+                                            <li className="nav-item">
+                                                <Divider sx={{ opacity: 0.6, borderStyle: 'dashed' }} className='small text-muted'>ACCOUNT SETTINGS</Divider>
                                             </li>
 
                                             <li className="nav-item">
