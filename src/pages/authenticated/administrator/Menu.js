@@ -19,13 +19,18 @@ const Menu = ({ setTheme, callbackFunction }) => {
     const location = useLocation();
     const { url, urlWithoutToken } = useSystemURLCon();
 
-    const { reservationCount, refreshCount } = useGetBookReservationCount(false, 'books/get_book_reservation/count_book_reservation', 'admin');
-
     const { setShowLoader, SubmitLoadingAnim, setProgress, setMethod } = useShowSubmitLoader();
     const [activeMenu, setActiveMenu] = useState("dashboard");
     const [isShowingMenu, setIsShowingMenu] = useState(true);
     const [isProcessingTheme, setIsProcessingTheme] = useState(false);
     const { userData, refreshUser } = useGetCurrentUser();
+    
+    const { reservationCount, refreshCount } = useGetBookReservationCount(
+        userData && userData?.role === 'TRAINEE' ? true : false, 
+        userData && userData?.role === 'TRAINEE' ? '' : 'books/get_book_reservation/count_book_reservation', 
+        userData && userData?.role === 'TRAINEE' ? '' : 'admin',
+        userData && userData?.role !== 'TRAINEE'
+    );
 
     const navigate = useNavigate();
     const [isProcessingLogout, setIsProcessingLogout] = useState(false);
@@ -53,36 +58,38 @@ const Menu = ({ setTheme, callbackFunction }) => {
     useEffect(() => {
         // trainee
         if(location.pathname.includes('welcome/trainee/dashboard')) {
-            setActiveMenu('dashboard');
+            return setActiveMenu('dashboard');
         } else if(location.pathname.includes('welcome/trainee/enrollment')) {
-            setActiveMenu('enrollment');
+            return setActiveMenu('enrollment');
         } else if(location.pathname.includes('welcome/trainee/dormitory')) {
-            setActiveMenu('dormitory');
+            return setActiveMenu('dormitory');
         } else if(location.pathname.includes('welcome/trainee/my-trainings')) {
-            setActiveMenu('my-trainings');
+            return setActiveMenu('my-trainings');
         } else if(location.pathname.includes('welcome/trainee/library')) {
-            setActiveMenu('library');
+            return setActiveMenu('library');
         } else if(location.pathname.includes('welcome/trainee/my-account')) {
-            setActiveMenu('my-account');
+            return setActiveMenu('my-account');
         }  
         
         // admin
         if(location.pathname.includes('welcome/admin/dashboard')) {
-            setActiveMenu('dashboard');
+            return setActiveMenu('dashboard');
         } else if(location.pathname.includes('welcome/admin/enrollment/trainee-application')) {
-            setActiveMenu('traineeApplication');
+            return setActiveMenu('traineeApplication');
         } else if(location.pathname.includes('welcome/admin/enrollment/training')) {
-            setActiveMenu('training');
+            return setActiveMenu('training');
         } else if(location.pathname.includes('welcome/admin/library/requests/')) {
-            setActiveMenu('library-requests');
+            return setActiveMenu('library-requests');
         } else if(location.pathname.includes('welcome/admin/library')) {
-            setActiveMenu('library');
+            return setActiveMenu('library');
+        } else if(location.pathname.includes('welcome/admin/dormitory/requests/')) {
+            return setActiveMenu('dormitory-requests');
         } else if(location.pathname.includes('welcome/admin/dormitory')) {
-            setActiveMenu('dormitory');
+            return setActiveMenu('dormitory');
         } else if(location.pathname.includes('welcome/admin/masterlist')) {
-            setActiveMenu('masterlist');
+            return setActiveMenu('masterlist');
         } else if(location.pathname.includes('welcome/admin/invoices')) {
-            setActiveMenu('invoices');
+            return setActiveMenu('invoices');
         }
     }, [location.pathname]);
 
@@ -625,11 +632,76 @@ const Menu = ({ setTheme, callbackFunction }) => {
                                                         </Link>
                                                     </li>
 
-                                                    <li className="nav-item">
-                                                        <Link to="/welcome/admin/dormitory/room-requests" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/dormitory/room-requests') ? 'active' : ''}`}>
+                                                    <li className={`nav-item ${activeMenu === 'dormitory-requests' && 'menu-open'}`}>
+                                                        <Link to="#" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/dormitory/requests/') ? 'active' : ''}`} onClick={() => setActiveMenu(activeMenu === 'dormitory-requests' ? '' : 'dormitory-requests') }>
                                                             <span className="nav-icon material-icons-outlined">push_pin</span>
-                                                            <p>Requests</p>
+                                                            <p>
+                                                                Requests
+                                                                <i className="fas fa-angle-left right"></i>
+                                                            </p>
                                                         </Link>
+                                                        
+                                                        <ul className="nav nav-treeview bg-light rounded-sm" style={{ display: activeMenu === "dormitory-requests" ? 'block' : 'none' }}>
+                                                            <li className="nav-item">
+                                                                <Link to="/welcome/admin/dormitory/requests/all" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/dormitory/requests/all') ? 'active' : ''}`}>
+                                                                    <span className="nav-icon material-icons-outlined">push_pin</span>
+                                                                    <div className='d-flex align-items-center w-100 justify-content-between'>   
+                                                                        <p>All</p>
+                                                                        <div>0</div>
+                                                                    </div>
+                                                                </Link>
+                                                            </li>
+
+                                                            <li className="nav-item">
+                                                                <Link to="/welcome/admin/dormitory/requests/pending" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/dormitory/requests/pending') ? 'active' : ''}`}>
+                                                                    <span className="nav-icon material-icons-outlined">pending</span>
+                                                                    <div className='d-flex align-items-center w-100 justify-content-between'>   
+                                                                        <p>Pending</p>
+                                                                        <div>0</div>
+                                                                    </div>
+                                                                </Link>
+                                                            </li>
+
+                                                            <li className="nav-item">
+                                                                <Link to="/welcome/admin/dormitory/requests/active" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/dormitory/requests/active') ? 'active' : ''}`}>
+                                                                    <span className="nav-icon material-icons-outlined">notifications_active</span>
+                                                                    <div className='d-flex align-items-center w-100 justify-content-between'>   
+                                                                        <p>Active</p>
+                                                                        <div>0</div>
+                                                                    </div>
+                                                                </Link>
+                                                            </li>
+                                                            
+                                                            <li className="nav-item">
+                                                                <Link to="/welcome/admin/dormitory/requests/approved" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/dormitory/requests/approved') ? 'active' : ''}`}>
+                                                                    <span className="nav-icon material-icons-outlined">how_to_reg</span>
+                                                                    <div className='d-flex align-items-center w-100 justify-content-between'>   
+                                                                        <p>Approved</p>
+                                                                        <div>0</div>
+                                                                    </div>
+                                                                </Link>
+                                                            </li>
+
+                                                            <li className="nav-item">
+                                                                <Link to="/welcome/admin/dormitory/requests/extending" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/dormitory/requests/extending') ? 'active' : ''}`}>
+                                                                    <span className="nav-icon material-icons-outlined">more_time</span>
+                                                                    <div className='d-flex align-items-center w-100 justify-content-between'>   
+                                                                        <p>Extending</p>
+                                                                        <div>0</div>
+                                                                    </div>
+                                                                </Link>
+                                                            </li>
+
+                                                            <li className="nav-item">
+                                                                <Link to="/welcome/admin/dormitory/requests/settled" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/dormitory/requests/settled') ? 'active' : ''}`}>
+                                                                    <span className="nav-icon material-icons-outlined">done</span>
+                                                                    <div className='d-flex align-items-center w-100 justify-content-between'>   
+                                                                        <p>Settled</p>
+                                                                        <div>0</div>
+                                                                    </div>
+                                                                </Link>
+                                                            </li>
+                                                        </ul>
                                                     </li>
 
                                                     <li className="nav-item">

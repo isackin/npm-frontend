@@ -5,7 +5,7 @@ import axios from 'axios';
 import useGetToken from './useGetToken';
 import { useNavigate } from 'react-router-dom';
 
-const useGetBookReservationCount = (useCurrentUser = false, customUrl, prefix = '') => {
+const useGetBookReservationCount = (useCurrentUser = false, customUrl, prefix = '', useNow = true) => {
     const { getToken, removeToken } = useGetToken();
     const navigate = useNavigate();
     const { userData } = useGetCurrentUser();
@@ -33,9 +33,9 @@ const useGetBookReservationCount = (useCurrentUser = false, customUrl, prefix = 
 
     useEffect(() => {
         if(userData && customUrl) {
-            GetBookReservationCount();   
+            useNow && GetBookReservationCount();   
         }
-    }, [useCurrentUser, customUrl, userData]);
+    }, [useCurrentUser, customUrl, userData, useNow]);
 
     return { reservationCount, refreshCount: GetBookReservationCount };
 }
