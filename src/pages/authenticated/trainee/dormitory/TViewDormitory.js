@@ -4,6 +4,7 @@ import { Alert, Chip } from "@mui/material";
 import axios from 'axios';
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
+import { useMediaQuery } from 'react-responsive';
 import { Link, useNavigate, useParams } from "react-router-dom";
 import useDateFormat from "../../../../hooks/useDateFormat";
 import useEchoBroadcast from "../../../../hooks/useEchoBroadCast";
@@ -90,7 +91,7 @@ const TViewDormitory = () => {
 
     const hasOutstandingBalance = Array.isArray(tenant_invoices) &&
         tenant_invoices?.some((inv) => (inv.invoice_balance ?? 0) > 0);
-
+    const isMobile = useMediaQuery({ maxWidth: 768 });
     return (
         <>
             <PageName pageName={[
@@ -203,7 +204,7 @@ const TViewDormitory = () => {
                                         </div>
                                     </div>
 
-                                    <div className="col-12 col-xl-8 order-2 order-xl-1 mt-2">
+                                    <div className="col-12 col-xl-8 col-md-8 order-2 order-xl-1 mt-2">
                                         <div className="row">
                                             <div className="col-xl-12">
 
@@ -246,7 +247,7 @@ const TViewDormitory = () => {
                                                     </div>
                                                 )}
                                                 {tenant_invoices ?
-                                                    <div className="card border shadow-sm rounded-0">
+                                                    <div className="card border shadow-sm rounded">
                                                         <div className="card-header text-bold py-2">
                                                             <div className="d-flex align-items-center justify-content-between">
                                                                 <div><i className="fas fa-wallet text-muted mr-1"></i> Billings</div>
@@ -287,15 +288,6 @@ const TViewDormitory = () => {
                                                                                             : ['PAID'].includes(invoice.invoice_status)
                                                                                                 ? 'success'
                                                                                                 : 'primary';
-
-                                                                                // Determine icon based on status
-                                                                                const getStatusIcon = (status) => {
-                                                                                    if (['PAID'].includes(status)) return 'check_circle';
-                                                                                    if (['FOR-VERIFICATION'].includes(status)) return 'hourglass_empty';
-                                                                                    if (['PENDING'].includes(status)) return 'pending';
-                                                                                    if (['DECLINED'].includes(status)) return 'cancel';
-                                                                                    return 'receipt';
-                                                                                };
 
                                                                                 return (
                                                                                     <div
@@ -378,7 +370,7 @@ const TViewDormitory = () => {
                                         </div>
                                     </div>
 
-                                    <div className="col-12 col-xl-4 order-1 order-xl-2 pt-2">
+                                    <div className="col-12 col-md-4 col-xl-4 order-sm-1 order-xl-2 pt-2">
                                         <div className="row">
                                             <div className="col-xl-12">
                                                 <div className="card border shadow-sm rounded-0" style={{ marginBottom: '13px' }}>
@@ -465,23 +457,23 @@ const TViewDormitory = () => {
                                                                             </button>
                                                                         )}
                                                                     </div>
-
-                                                                    <div className="mt-2 d-block d-md-none">
-                                                                        <div className="mb-1 text-bold">
-                                                                            Notifications:
+                                                                    {!isMobile &&
+                                                                        <div className="mt-2 d-block d-md-none">
+                                                                            <div className="mb-1 text-bold">
+                                                                                Notifications:
+                                                                            </div>
+                                                                            <button
+                                                                                className="btn btn-outline-secondary btn-sm elevation-1 d-flex align-items-center"
+                                                                                type="button"
+                                                                                onClick={() => setShowMobileNotification(!showMobileNotification)}
+                                                                            >
+                                                                                <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
+                                                                                    {showMobileNotification ? 'visibility_off' : 'notifications'}
+                                                                                </span>
+                                                                                {showMobileNotification ? 'Hide notifications' : 'See notifications'}
+                                                                            </button>
                                                                         </div>
-                                                                        <button
-                                                                            className="btn btn-outline-secondary btn-sm elevation-1 d-flex align-items-center"
-                                                                            type="button"
-                                                                            onClick={() => setShowMobileNotification(!showMobileNotification)}
-                                                                        >
-                                                                            <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
-                                                                                {showMobileNotification ? 'visibility_off' : 'notifications'}
-                                                                            </span>
-                                                                            {showMobileNotification ? 'Hide notifications' : 'See notifications'}
-                                                                        </button>
-                                                                    </div>
-
+                                                                    }
                                                                     <TModalExtention
                                                                         data={dormitory}
                                                                         callbackFunction={(e) => setIsModalOpen(e)}
@@ -514,64 +506,65 @@ const TViewDormitory = () => {
                                                     </div>
                                                 </div>
                                             </div>
+                                            {!isMobile &&
+                                                <div className="col-xl-12 d-none d-md-block">
+                                                    <div className="card border shadow-sm rounded-0">
+                                                        <div className="card-header text-bold py-2">
+                                                            <div className="d-flex justify-content-between align-items-center">
+                                                                <div>
+                                                                    <i className="fas fa-history text-muted mr-1"></i> History
+                                                                </div>
 
-                                            <div className="col-xl-12 d-none d-md-block">
-                                                <div className="card border shadow-sm rounded-0">
-                                                    <div className="card-header text-bold py-2">
-                                                        <div className="d-flex justify-content-between align-items-center">
-                                                            <div>
-                                                                <i className="fas fa-history text-muted mr-1"></i> History
+                                                                {
+                                                                    dormitory?.dormitory_histories?.length === 5 &&
+                                                                    <>
+                                                                        <Link to={""} className="border px-2 rounded d-flex justify-content-between align-items-center" data-toggle="modal" data-target={`#show_more_history_${dormitory_id}`} onClick={() => setIsModalOpen(true)}>
+                                                                            <span className="material-icons-outlined mr-2" style={{ fontSize: '18px' }}>launch</span> Show More
+                                                                        </Link>
+
+                                                                        <TShowMoreHistory
+                                                                            id={dormitory_id}
+                                                                            callbackFunction={(e) => {
+                                                                                GetDormitoryInfo(false);
+                                                                                setIsModalOpen(e);
+                                                                            }}
+                                                                            isModalOpen={isModalOpen}
+                                                                        />
+                                                                    </>
+                                                                }
                                                             </div>
+                                                        </div>
 
-                                                            {
-                                                                dormitory?.dormitory_histories?.length === 5 &&
-                                                                <>
-                                                                    <Link to={""} className="border px-2 rounded d-flex justify-content-between align-items-center" data-toggle="modal" data-target={`#show_more_history_${dormitory_id}`} onClick={() => setIsModalOpen(true)}>
-                                                                        <span className="material-icons-outlined mr-2" style={{ fontSize: '18px' }}>launch</span> Show More
-                                                                    </Link>
+                                                        <div className="card-body pb-0">
+                                                            <Timeline sx={{
+                                                                [`& .${timelineItemClasses.root}:before`]: {
+                                                                    flex: 0,
+                                                                    padding: 0,
+                                                                    fontSize: '12px'
+                                                                }
+                                                            }}>
+                                                                {
+                                                                    dormitory?.dormitory_histories?.map((history, index) => (
+                                                                        <TimelineItem key={index} sx={{ minHeight: 'auto' }}>
+                                                                            <TimelineSeparator>
+                                                                                <TimelineDot color={index === 0 ? 'primary' : 'grey'} sx={{ margin: 0, marginTop: '4px', padding: 0.5 }} />
+                                                                                <TimelineConnector sx={{ margin: 0, backgroundColor: index === 0 ? 'darkblue' : 'rgba(0, 0, 0, 0.3)' }} />
+                                                                            </TimelineSeparator>
 
-                                                                    <TShowMoreHistory
-                                                                        id={dormitory_id}
-                                                                        callbackFunction={(e) => {
-                                                                            GetDormitoryInfo(false);
-                                                                            setIsModalOpen(e);
-                                                                        }}
-                                                                        isModalOpen={isModalOpen}
-                                                                    />
-                                                                </>
-                                                            }
+                                                                            <TimelineContent sx={{ margin: 0, paddingTop: 0 }}>
+                                                                                <div className={`text-${index === 0 ? 'bold' : 'normal text-muted'}`} style={{ fontSize: '13px' }}>
+                                                                                    {formatDateToReadable(history.created_at, true)}
+                                                                                </div>
+                                                                                <div className={index !== 0 && 'text-muted'} style={{ fontSize: '13px' }}>{history.history_reason}</div>
+                                                                            </TimelineContent>
+                                                                        </TimelineItem>
+                                                                    ))
+                                                                }
+                                                            </Timeline>
                                                         </div>
                                                     </div>
-
-                                                    <div className="card-body pb-0">
-                                                        <Timeline sx={{
-                                                            [`& .${timelineItemClasses.root}:before`]: {
-                                                                flex: 0,
-                                                                padding: 0,
-                                                                fontSize: '12px'
-                                                            }
-                                                        }}>
-                                                            {
-                                                                dormitory?.dormitory_histories?.map((history, index) => (
-                                                                    <TimelineItem key={index} sx={{ minHeight: 'auto' }}>
-                                                                        <TimelineSeparator>
-                                                                            <TimelineDot color={index === 0 ? 'primary' : 'grey'} sx={{ margin: 0, marginTop: '4px', padding: 0.5 }} />
-                                                                            <TimelineConnector sx={{ margin: 0, backgroundColor: index === 0 ? 'darkblue' : 'rgba(0, 0, 0, 0.3)' }} />
-                                                                        </TimelineSeparator>
-
-                                                                        <TimelineContent sx={{ margin: 0, paddingTop: 0 }}>
-                                                                            <div className={`text-${index === 0 ? 'bold' : 'normal text-muted'}`} style={{ fontSize: '13px' }}>
-                                                                                {formatDateToReadable(history.created_at, true)}
-                                                                            </div>
-                                                                            <div className={index !== 0 && 'text-muted'} style={{ fontSize: '13px' }}>{history.history_reason}</div>
-                                                                        </TimelineContent>
-                                                                    </TimelineItem>
-                                                                ))
-                                                            }
-                                                        </Timeline>
-                                                    </div>
                                                 </div>
-                                            </div>
+                                            }
                                         </div>
                                     </div>
                                 </>

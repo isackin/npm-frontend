@@ -81,6 +81,7 @@ import TMTDeclined from "./pages/authenticated/trainee/my-trainings/TMTDeclined"
 import TMTEnrolled from "./pages/authenticated/trainee/my-trainings/TMTEnrolled";
 import TMTExpired from "./pages/authenticated/trainee/my-trainings/TMTExpired";
 import TMTFinished from "./pages/authenticated/trainee/my-trainings/TMTFinished";
+import TMyDormitory from "./pages/authenticated/trainee/dormitory/TMyDormitory";
 
 const App = () => {
     const [isEnrolled, setIsEnrolled] = useState(true);
@@ -174,6 +175,7 @@ const App = () => {
                         <Route path="/welcome/trainee/library/requests/view/:id" element={<ViewTab />} />
                         <Route path="/welcome/trainee/invoice" element={<Invoice />} />
                         <Route path="/welcome/trainee/dormitory" element={<TDormitories />} />
+                        <Route path="/welcome/trainee/my-dormitory" element={<TMyDormitory />} />
                         <Route path="/welcome/trainee/dormitory/view/:dormitory_id" element={<TViewDormitory />} />
                         <Route path="/welcome/trainee/my-account/digital-id" element={<TDigitalID />} />
                         <Route path="/welcome/trainee/my-account/view-account" element={<PreviewParent />} />

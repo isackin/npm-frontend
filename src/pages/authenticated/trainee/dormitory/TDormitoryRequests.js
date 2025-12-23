@@ -30,8 +30,6 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
     const { setOpenToast, Toast, setToastMessage, setToastStatus } = useShowToaster();
     const { setShowLoader, SubmitLoadingAnim, setProgress, setMethod } = useShowSubmitLoader();
 
-    console.log(type);
-
 
     const GetDormitories = async (isInitialLoad) => {
         try {
@@ -85,19 +83,15 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
         if (!dormitories) return [];
         if (!type) return dormitories;
 
-        // Check if type is an array
         if (Array.isArray(type)) {
-            // Filter by multiple statuses
             return dormitories.filter((d) => type.includes(d?.app_tenant_status?.toUpperCase()));
         } else if (typeof type === 'string') {
-            // Filter by single status (for backward compatibility)
             return dormitories.filter((d) => (d?.app_tenant_status?.toUpperCase()) === type.toUpperCase());
         }
 
         return dormitories;
     }, [dormitories, type]);
 
-    // console.log("filter", filteredDormitories);
 
     const Cancel_request = async () => {
         try {
@@ -223,15 +217,17 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
                                                         </small>
                                                     </div>
                                                     <div>
-                                                        <IconButton
-                                                            size="small"
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                handleOpenMenu(e, dorm);
-                                                            }}
-                                                        >
-                                                            <MoreVertIcon fontSize="small" />
-                                                        </IconButton>
+                                                        {dorm.app_tenant_status == 'PENDING' &&
+                                                            <IconButton
+                                                                size="small"
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    handleOpenMenu(e, dorm);
+                                                                }}
+                                                            >
+                                                                <MoreVertIcon fontSize="small" />
+                                                            </IconButton>
+                                                        }
                                                     </div>
                                                 </div>
                                             </div>
