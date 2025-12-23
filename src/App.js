@@ -106,6 +106,7 @@ const App = () => {
                         <Route path="/welcome/admin/account-settings/view-account" element={<AViewAccount />} />
                         <Route path="/welcome/admin/account-settings/change-password" element={<AChangePassword />} />
                         <Route path="/welcome/admin/account-settings/audit-trails" element={<AAuditTrails />} />
+                        
                         {/* enrollment routes */}
                         <Route path="/welcome/admin/enrollment/trainee-application/for-verification" element={<AForVerification />} />
                         <Route path="/welcome/admin/enrollment/trainee-application/others" element={<AOthers />} />
@@ -144,17 +145,18 @@ const App = () => {
                         <Route path="/welcome/admin/dormitory/create-walk-in-request" element={<ACreateWalkInDormRequest />} />
                         <Route path="/welcome/admin/dormitory/dormitories/view/:room_id" element={<AViewDormitory />} />
                         <Route path="/welcome/admin/dormitory/new" element={<ACreateRoom />} />
+                        
                         {/* masterlist routes */}
                         <Route path="/welcome/admin/masterlist/employers" element={<AEmployers />} />
                         <Route path="/welcome/admin/masterlist/positions" element={<APositions />} />
                         <Route path="/welcome/admin/masterlist/users" element={<AUsers />} />
                         <Route path="/welcome/admin/masterlist/users/:user_id" element={<AViewUser />} />
                         
-                        {/* invoice */}
-                        <Route path="/welcome/admin/invoices/pending" element={<AInvoicePending />} />
-                        <Route path="/welcome/admin/invoices/for-verification" element={<AInvoiceFV />} />
-                        <Route path="/welcome/admin/invoices/verified" element={<AInvoiceVerified />} />
-                        <Route path="/welcome/admin/invoices/others" element={<AInvoiceOthers />} />
+                        {/* cashier */}
+                        <Route path="/welcome/admin/cashier/pending" element={<AInvoicePending />} />
+                        <Route path="/welcome/admin/cashier/for-verification" element={<AInvoiceFV />} />
+                        <Route path="/welcome/admin/cashier/verified" element={<AInvoiceVerified />} />
+                        <Route path="/welcome/admin/cashier/others" element={<AInvoiceOthers />} />
                         
                         {/* ❗❗❗❗❗❗ ***** TRAINEE MENU ***** ❗❗❗❗❗❗ */}
                         <Route path="/welcome/trainee/dashboard" element={<TDashboard />} />
