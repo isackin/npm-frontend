@@ -21,9 +21,9 @@ const AModalChooseDormitory = ({ id, data, modalTitle, callbackFunction, httpMet
     const { SubmitLoadingAnim, setShowLoader, setProgress, setMethod } = useShowSubmitLoader();
     const { setOpenToast, Toast, setToastMessage, setToastStatus, setToastId } = useShowToaster();
     const [isFetching, setIsFetching] = useState(true);
-    const [isSingleOccupancy, setIsSingleOccupancy] = useState(false);
-    const [isPayingGuest, setIsPayingGuest] = useState(false);
+    const [isSingleAccomodation, setIsSingleAccommodation] = useState(false);
     const [choosenRoom, setChoosenRoom] = useState('');
+    const [occupancyStatus, setOccupancyStatus] = useState("");
     const [purpose, setPurpose] = useState("");
     const [otherPurpose, setOtherPurpose] = useState("");
     const [rooms, setRooms] = useState([]);
@@ -83,8 +83,8 @@ const AModalChooseDormitory = ({ id, data, modalTitle, callbackFunction, httpMet
             formData.append('processType', 'WALK-IN');
             formData.append('isAirConditioned', data.isAirConditioned);
             formData.append('filename', data.filename);
-            formData.append('single_occupancy', isSingleOccupancy ? 'YES' : 'NO');
-            formData.append('payingGuest', isPayingGuest ? 'YES' : 'NO');
+            formData.append('single_accommodation', isSingleAccomodation ? 'YES' : 'NO');
+            formData.append('status_of_occupancy', occupancyStatus);
             formData.append('roomId', choosenRoom);
             formData.append('fromDate', fromDate.format('YYYY-MM-DD'));
             formData.append('toDate', toDate.format('YYYY-MM-DD'));
@@ -111,8 +111,6 @@ const AModalChooseDormitory = ({ id, data, modalTitle, callbackFunction, httpMet
             setToastStatus('success');
             setToastMessage(response.data.message);
         } catch (error) {
-            return console.log(error);
-            
             if(error.response.status === 500) {
                 navigate('/access-denied');
             } else {
@@ -154,6 +152,7 @@ const AModalChooseDormitory = ({ id, data, modalTitle, callbackFunction, httpMet
 
             <ModalTemplate 
                 id={`choose_dormitory_${id}`}
+                size={'xl'}
                 header={
                     <span className="modal-title">
                         <strong>{ modalTitle }</strong>
@@ -166,94 +165,114 @@ const AModalChooseDormitory = ({ id, data, modalTitle, callbackFunction, httpMet
                             isFetching
                                 ? <SkeletonLoader onViewMode={'update'} />
                                 : <>
-                                    <FormControl fullWidth margin='dense' variant="outlined">
-                                        <InputLabel id="demo-simple-choose-room">Choose Room <span className="text-danger">*</span></InputLabel>
-                                        <Select
-                                            required
-                                            labelId="demo-simple-choose-room"
-                                            id="demo-simple-select"
-                                            value={choosenRoom}
-                                            label="Choose Room"
-                                            onChange={(e) => setChoosenRoom(e.target.value)}
-                                        >
+                                    <div className="row">
+                                        <div className="col-xl-7"></div>
+
+                                        <div className="col-xl-5">
+                                            <FormControl fullWidth margin='dense' variant="outlined">
+                                                <InputLabel id="demo-simple-choose-room">Choose Room <span className="text-danger">*</span></InputLabel>
+                                                <Select
+                                                    required
+                                                    labelId="demo-simple-choose-room"
+                                                    id="demo-simple-select"
+                                                    value={choosenRoom}
+                                                    label="Choose Room"
+                                                    onChange={(e) => setChoosenRoom(e.target.value)}
+                                                >
+                                                    {
+                                                        rooms.map((r, i) => (
+                                                            <MenuItem key={i} value={r.id}>
+                                                                Room #{`${r.id}${i === 0 ? ' - Recommended' : ''}`}
+                                                            </MenuItem>
+                                                        ))
+                                                    }
+                                                </Select>
+                                            </FormControl>
+
+                                            <LocalizationProvider dateAdapter={AdapterDayjs}>
+                                                <DemoContainer sx={{ marginBottom: '2px' }} components={['DatePicker']}>
+                                                    <DatePicker 
+                                                        value={fromDate} 
+                                                        minDate={dayjs().add(1, 'day')}
+                                                        onChange={(e) => setFromDate(e)} 
+                                                        label={<p>From <span className='text-danger'>*</span></p>} sx={{ width: '100%' }} 
+                                                    />
+                                                </DemoContainer>
+                                            </LocalizationProvider>
+
+                                            <LocalizationProvider dateAdapter={AdapterDayjs}>
+                                                <DemoContainer sx={{ marginBottom: '2px' }} components={['DatePicker']}>
+                                                    <DatePicker 
+                                                        value={toDate} 
+                                                        minDate={fromDate && fromDate.add(1, 'day')}
+                                                        onChange={(e) => setToDate(e)} 
+                                                        label={<p>To <span className='text-danger'>*</span></p>} sx={{ width: '100%' }} 
+                                                    />
+                                                </DemoContainer>
+                                            </LocalizationProvider>
+
+                                            <FormControl fullWidth margin="dense">
+                                                <InputLabel id="demo-simple-purpose-label">Purpose <span className='text-danger'>*</span></InputLabel>
+                                                <Select
+                                                    required
+                                                    labelId="demo-simple-purpose-label"
+                                                    id="demo-simple-purpose"
+                                                    value={purpose}
+                                                    label="Purpose"
+                                                    onChange={(e) => setPurpose(e.target.value)}
+                                                >
+                                                    {
+                                                        purposeList.map((p, i) => (
+                                                            <MenuItem key={i} value={p.id}>{ p.text }</MenuItem>
+                                                        ))
+                                                    }
+                                                </Select>
+                                            </FormControl>
+
                                             {
-                                                rooms.map((r, i) => (
-                                                    <MenuItem key={i} value={r.id}>
-                                                        Room #{`${r.id}${i === 0 ? ' - Recommended' : ''}`}
-                                                    </MenuItem>
-                                                ))
+                                                purpose === "reason13" &&
+                                                <TextField
+                                                    margin='dense'
+                                                    fullWidth
+                                                    id="outlined-multiline-static-header-1"
+                                                    label={<><span>Other Purpose <span className='text-danger'>*</span></span></>}
+                                                    multiline
+                                                    value={otherPurpose}
+                                                    onChange={(e) => setOtherPurpose(e.target.value)}
+                                                    rows={5}
+                                                />
                                             }
-                                        </Select>
-                                    </FormControl>
 
-                                    <LocalizationProvider dateAdapter={AdapterDayjs}>
-                                        <DemoContainer sx={{ marginBottom: '2px' }} components={['DatePicker']}>
-                                            <DatePicker 
-                                                value={fromDate} 
-                                                minDate={dayjs().add(1, 'day')}
-                                                onChange={(e) => setFromDate(e)} 
-                                                label={<p>From <span className='text-danger'>*</span></p>} sx={{ width: '100%' }} 
-                                            />
-                                        </DemoContainer>
-                                    </LocalizationProvider>
 
-                                    <LocalizationProvider dateAdapter={AdapterDayjs}>
-                                        <DemoContainer sx={{ marginBottom: '2px' }} components={['DatePicker']}>
-                                            <DatePicker 
-                                                value={toDate} 
-                                                minDate={fromDate && fromDate.add(1, 'day')}
-                                                onChange={(e) => setToDate(e)} 
-                                                label={<p>To <span className='text-danger'>*</span></p>} sx={{ width: '100%' }} 
-                                            />
-                                        </DemoContainer>
-                                    </LocalizationProvider>
+                                            <FormControl fullWidth margin="dense">
+                                                <InputLabel id="demo-simple-occupancyStatus-label">Occupant Status <span className='text-danger'>*</span></InputLabel>
+                                                <Select
+                                                    required
+                                                    labelId="demo-simple-occupancyStatus-label"
+                                                    id="demo-simple-occupancyStatus"
+                                                    value={occupancyStatus}
+                                                    label="Occupant Status"
+                                                    onChange={(e) => setOccupancyStatus(e.target.value)}
+                                                >
+                                                    <MenuItem value="TRAINEE">TRAINEE</MenuItem>
+                                                    <MenuItem value="PAYING GUEST/VISITOR">PAYING GUEST/VISITOR</MenuItem>
+                                                    <MenuItem value="NON-PAYING GUEST/VISITOR">NON-PAYING GUEST/VISITOR</MenuItem>
+                                                    <MenuItem value="NMP PERSONNEL (REGULAR/JOW)">NMP PERSONNEL (REGULAR/JOW)</MenuItem>
+                                                </Select>
+                                            </FormControl>
 
-                                    <FormControl fullWidth margin="dense">
-                                        <InputLabel id="demo-simple-purpose-label">Purpose <span className='text-danger'>*</span></InputLabel>
-                                        <Select
-                                            required
-                                            labelId="demo-simple-purpose-label"
-                                            id="demo-simple-purpose"
-                                            value={purpose}
-                                            label="Purpose"
-                                            onChange={(e) => setPurpose(e.target.value)}
-                                        >
+                                            <FormGroup fullWidth>
+                                                <FormControlLabel control={<Checkbox onChange={() => setIsSingleAccommodation(!isSingleAccomodation)} />} label="Single Accommodation" />
+                                            </FormGroup>
+
                                             {
-                                                purposeList.map((p, i) => (
-                                                    <MenuItem key={i} value={p.id}>{ p.text }</MenuItem>
-                                                ))
+                                                (isSingleAccomodation && ['TRAINEE', 'PAYING GUEST/VISITOR'].includes(occupancyStatus)) &&
+                                                <div className='alert alert-light mb-0'>
+                                                    <strong>Note:</strong> Please be advised that the rate for single accomodation is calculated based on a minimum of two full-paying occupants.
+                                                </div>
                                             }
-                                        </Select>
-                                    </FormControl>
-
-                                    {
-                                        purpose === "reason13" &&
-                                        <TextField
-                                            margin='dense'
-                                            fullWidth
-                                            id="outlined-multiline-static-header-1"
-                                            label={<><span>Other Purpose <span className='text-danger'>*</span></span></>}
-                                            multiline
-                                            value={otherPurpose}
-                                            onChange={(e) => setOtherPurpose(e.target.value)}
-                                            rows={5}
-                                        />
-                                    }
-
-                                    <FormGroup fullWidth>
-                                        <FormControlLabel sx={{ mb: 0 }} control={<Checkbox onChange={() => setIsPayingGuest(!isPayingGuest)} />} label="Paying Guest" />
-                                    </FormGroup>
-
-                                    <FormGroup fullWidth>
-                                        <FormControlLabel control={<Checkbox onChange={() => setIsSingleOccupancy(!isSingleOccupancy)} />} label="Single Occupancy" />
-                                    </FormGroup>
-
-                                    {
-                                        isSingleOccupancy &&
-                                        <div className='alert alert-light mb-0'>
-                                            <strong>Note:</strong> Please be advised that the rate for single occupancy is calculated based on a minimum of two full-paying occupants.
                                         </div>
-                                    }
+                                    </div>
                                 </>
                         }
                     </>

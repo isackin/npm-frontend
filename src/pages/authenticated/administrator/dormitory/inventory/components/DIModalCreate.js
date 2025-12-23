@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import useShowSubmitLoader from '../../../../../../hooks/useShowSubmitLoader';
 import useShowToaster from '../../../../../../hooks/useShowToaster';
 import ModalTemplate from '../../../../components/ModalTemplate';
-import { FormControl, InputLabel, OutlinedInput, TextField } from '@mui/material';
+import { FormControl, InputLabel, MenuItem, OutlinedInput, Select, TextField } from '@mui/material';
 import usePhotoToBase64 from '../../../../../../hooks/usePhotoToBase64';
 import axios from 'axios';
 
@@ -21,6 +21,7 @@ const DIModalCreate = ({ data, httpMethod, id, modalTitle, callbackFunction }) =
     const [description, setDescription] = useState('');
     const [stock, setStock] = useState('');
     const [filename, setFilename] = useState(null);
+    const [isConsumable, setIsConsumable] = useState('');
 
     const ProcessModalFunc = async () => {
         try {
@@ -36,6 +37,7 @@ const DIModalCreate = ({ data, httpMethod, id, modalTitle, callbackFunction }) =
             formData.append('name', name);
             formData.append('description', description);
             formData.append('stock', stock);
+            formData.append('isConsumable', isConsumable);
             formData.append('filename', filename);
             formData.append('httpMethod', httpMethod);
 
@@ -141,8 +143,23 @@ const DIModalCreate = ({ data, httpMethod, id, modalTitle, callbackFunction }) =
                             type="text"
                             value={description}
                             multiline
-                            onChange={(e) => setDescription(e)}
+                            onChange={(e) => setDescription(e.target.value)}
                         />
+
+                        <FormControl fullWidth margin="dense">
+                            <InputLabel id="demo-simple-isConsumable-label">Consumable <span className='text-danger'>*</span></InputLabel>
+                            <Select
+                                required
+                                labelId="demo-simple-isConsumable-label"
+                                id="demo-simple-isConsumable"
+                                value={isConsumable}
+                                label="Consumable"
+                                onChange={(e) => setIsConsumable(e.target.value)}
+                            >
+                                <MenuItem value="YES">YES</MenuItem>
+                                <MenuItem value="NO">NO</MenuItem>
+                            </Select>
+                        </FormControl>
                     </>
                 }
                 footer={
@@ -151,7 +168,7 @@ const DIModalCreate = ({ data, httpMethod, id, modalTitle, callbackFunction }) =
                             <i className='fas fa-times text-danger mr-2'></i> Close
                         </button>
 
-                        <button type="button" onClick={() => ProcessModalFunc()} disabled={ !name || !filename || !stock || !description } className={`btn btn-primary elevation-1`}>
+                        <button type="button" onClick={() => ProcessModalFunc()} disabled={ !name || !filename || !stock || !description || !isConsumable } className={`btn btn-primary elevation-1`}>
                             <i className='fas fa-save mr-2'></i> Save
                         </button>
                     </>

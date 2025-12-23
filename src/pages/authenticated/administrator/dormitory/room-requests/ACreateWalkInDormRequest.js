@@ -216,7 +216,7 @@ const ACreateWalkInDormRequest = () => {
                                     modalTitle="Dormitory Request Details"
                                     callbackFunction={(e) => {
                                         if(e) {
-                                            return navigate('/welcome/admin/dormitory/room-requests');
+                                            return navigate('/welcome/admin/dormitory/requests/all');
                                         }
 
                                         setIsModalOpen('NO');

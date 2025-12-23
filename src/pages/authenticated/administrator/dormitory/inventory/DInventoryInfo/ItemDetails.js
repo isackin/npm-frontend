@@ -5,7 +5,7 @@ import useGetToken from '../../../../../../hooks/useGetToken';
 import { Link, useNavigate } from 'react-router-dom';
 import SkeletonLoader from '../../../../components/SkeletonLoader/SkeletonLoader';
 import usePhotoToBase64 from '../../../../../../hooks/usePhotoToBase64';
-import { FormControl, InputLabel, OutlinedInput, TextField } from '@mui/material';
+import { FormControl, InputLabel, MenuItem, OutlinedInput, Select, TextField } from '@mui/material';
 import useShowSubmitLoader from '../../../../../../hooks/useShowSubmitLoader';
 import useShowToaster from '../../../../../../hooks/useShowToaster';
 
@@ -24,6 +24,7 @@ const ItemDetails = ({ control_number, callbackFunction }) => {
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
     const [filename, setFilename] = useState(null);
+    const [isConsumable, setIsConsumable] = useState('');
 
     const GetRequestInfo = async (isInitialLoad) => {
         try {
@@ -44,6 +45,7 @@ const ItemDetails = ({ control_number, callbackFunction }) => {
 
             setName(data.name);
             setDescription(data.description);
+            setIsConsumable(data.is_consumable);
 
             setItemDetails(data);
             callbackFunction(data.id);
@@ -69,6 +71,7 @@ const ItemDetails = ({ control_number, callbackFunction }) => {
             formData.append('name', name);
             formData.append('description', description);
             formData.append('filename', filename);
+            formData.append('isConsumable', isConsumable);
             formData.append('httpMethod', "UPDATE");
             formData.append('documentId', itemDetails.id);
 
@@ -161,6 +164,11 @@ const ItemDetails = ({ control_number, callbackFunction }) => {
                                                             </div>
 
                                                             <div className="row px-3 mb-2 border-bottom border-light pb-1">
+                                                                <div className="col-xl-12 text-bold">Consumable:</div>
+                                                                <div className={`col-xl-12 text-bold text-${itemDetails.is_consumable === 'YES' ? 'primary' : 'danger'}`}>{ itemDetails.is_consumable }</div>
+                                                            </div>
+
+                                                            <div className="row px-3 mb-2 border-bottom border-light pb-1">
                                                                 <div className="col-xl-12 text-bold">Name:</div>
                                                                 <div className="col-xl-12">{ itemDetails.name }</div>
                                                             </div>
@@ -172,7 +180,7 @@ const ItemDetails = ({ control_number, callbackFunction }) => {
                                                         </div>
                                                     </div> : <>
                                                         <div className="row">
-                                                            <div className="col-xl-6">
+                                                            <div className="col-xl-4">
                                                                 <FormControl fullWidth margin='dense' variant="outlined">
                                                                     <InputLabel htmlFor="name">Name <span className='text-danger'>*</span></InputLabel>
                                                                     <OutlinedInput
@@ -186,7 +194,7 @@ const ItemDetails = ({ control_number, callbackFunction }) => {
                                                                 </FormControl>
                                                             </div>
 
-                                                            <div className="col-xl-6">
+                                                            <div className="col-xl-4">
                                                                 <TextField
                                                                     fullWidth
                                                                     margin='dense'
@@ -203,6 +211,23 @@ const ItemDetails = ({ control_number, callbackFunction }) => {
                                                                     onChange={async (e) => await GenerateBase64(e.target.files[0]).then((base64) => setFilename(base64))}
                                                                     focused
                                                                 />
+                                                            </div>
+
+                                                            <div className="col-xl-4">
+                                                                <FormControl fullWidth margin="dense">
+                                                                    <InputLabel id="demo-simple-isConsumable-label">Consumable <span className='text-danger'>*</span></InputLabel>
+                                                                    <Select
+                                                                        required
+                                                                        labelId="demo-simple-isConsumable-label"
+                                                                        id="demo-simple-isConsumable"
+                                                                        value={isConsumable}
+                                                                        label="Consumable"
+                                                                        onChange={(e) => setIsConsumable(e.target.value)}
+                                                                    >
+                                                                        <MenuItem value="YES">YES</MenuItem>
+                                                                        <MenuItem value="NO">NO</MenuItem>
+                                                                    </Select>
+                                                                </FormControl>
                                                             </div>
 
                                                             <div className="col-xl-12">

@@ -12,6 +12,7 @@ import NMPDataTable from "../../../components/NMPDataTable/NMPDataTable";
 import NoDataFound from "../../../components/NoDataFound";
 import ProfilePictureWithOnLoad from "../../components/ProfilePictureWithOnLoad";
 import DIModalCreate from "./components/DIModalCreate";
+import { Chip } from "@mui/material";
 
 const DInventory = () => {
     const { removeToken, getToken } = useGetToken();
@@ -93,13 +94,23 @@ const DInventory = () => {
             name: "Stock",
             selector: row => row.stock_count,
             sortable: true,
-            width: '180px'
+            width: '130px'
         },
         {
             name: "Available Stock",
             selector: row => row.available_stock,
             sortable: true,
-            width: '180px'
+            width: '150px'
+        },
+        {
+            name: "Consumable",
+            selector: row => row.is_consumable,
+            cell: (row) => (
+               <div className='text-center'>
+                    <Chip size="small" className="px-2 elevation-1" label={row.is_consumable} color={row.is_consumable === "YES" ? 'primary' : 'error'} />
+               </div> 
+            ),
+            sortable: true,
         },
         {
             name: "Actions",

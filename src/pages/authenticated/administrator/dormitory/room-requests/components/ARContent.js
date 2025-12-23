@@ -51,6 +51,8 @@ const ARContent = ({ type, rawType }) => {
             const processedData = response.data.room_requests.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
             setRoomRequest(processedData);
         } catch (error) {
+            return console.log(error);
+            
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');
