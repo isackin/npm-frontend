@@ -64,34 +64,6 @@ const Menu = ({ setTheme, callbackFunction }) => {
     }, [userData]);
 
     useEffect(() => {
-<<<<<<< HEAD
-        if (location.pathname.includes('welcome/trainee/dashboard')) {
-            setActiveMenu('dashboard');
-        } else if (location.pathname.includes('welcome/trainee/enrollment')) {
-            setActiveMenu('enrollment');
-        } else if (location.pathname.includes('welcome/trainee/dormitory')) {
-            setActiveMenu('dormitory');
-        } else if (location.pathname.includes('welcome/trainee/my-trainings')) {
-            setActiveMenu('my-trainings');
-        } else if (location.pathname.includes('welcome/trainee/library')) {
-            setActiveMenu('library');
-        } else if (location.pathname.includes('welcome/trainee/my-account')) {
-            setActiveMenu('my-account');
-        } else if (location.pathname.includes('welcome/admin/dashboard')) {
-            setActiveMenu('dashboard');
-        } else if (location.pathname.includes('welcome/admin/trainee-application')) {
-            setActiveMenu('traineeApplication');
-        } else if (location.pathname.includes('welcome/admin/training')) {
-            setActiveMenu('training');
-        } else if (location.pathname.includes('welcome/admin/library')) {
-            setActiveMenu('library');
-        } else if (location.pathname.includes('welcome/admin/dormitory')) {
-            setActiveMenu('dormitory');
-        } else if (location.pathname.includes('welcome/admin/masterlist')) {
-            setActiveMenu('masterlist');
-        } else if (location.pathname.includes('welcome/admin/invoices')) {
-            setActiveMenu('invoices');
-=======
         // trainee
         if(location.pathname.includes('welcome/trainee/dashboard')) {
             return setActiveMenu('dashboard');
@@ -126,7 +98,6 @@ const Menu = ({ setTheme, callbackFunction }) => {
             return setActiveMenu('masterlist');
         } else if(location.pathname.includes('welcome/admin/invoices')) {
             return setActiveMenu('invoices');
->>>>>>> 19bce8c6b71727e9c72f2e30521f3520721a5e59
         }
     }, [location.pathname]);
 
