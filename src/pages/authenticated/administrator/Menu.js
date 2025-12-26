@@ -17,14 +17,11 @@ import useShowSubmitLoader from '../../../hooks/useShowSubmitLoader';
 import useSystemURLCon from '../../../hooks/useSystemURLCon';
 import CitizenCharterModal from '../components/CitizenCharterModal';
 import DropdownMenu from '../components/DropdowMenu';
-<<<<<<< HEAD
 import LogoutPopup from '../components/LogoutPopup';
 import MyQr from '../components/MyQr';
 import WelcomeGreeting from '../components/WelcomeGreeting';
-=======
 import useGetBookReservationCount from '../../../hooks/useGetBookReservationCount';
 import './Menu.css';
->>>>>>> 19bce8c6b71727e9c72f2e30521f3520721a5e59
 
 const Menu = ({ setTheme, callbackFunction }) => {
     const location = useLocation();
