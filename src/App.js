@@ -84,6 +84,8 @@ import TMTFinished from "./pages/authenticated/trainee/my-trainings/TMTFinished"
 import RRI from "./pages/authenticated/administrator/dormitory/room-requests/components/room-request-info/RRI";
 import DInventory from "./pages/authenticated/administrator/dormitory/inventory/DInventory";
 import DII from "./pages/authenticated/administrator/dormitory/inventory/DInventoryInfo/DII";
+import OUMyDormRequest from "./pages/authenticated/administrator/dormitory/other-user/request-dormitory/OUMyDormRequest";
+import OURequestDormitory from "./pages/authenticated/administrator/dormitory/other-user/request-dormitory/OURequestDormitory";
 
 const App = () => {
     const [isEnrolled, setIsEnrolled] = useState(true);
@@ -151,6 +153,10 @@ const App = () => {
                         <Route path="/welcome/admin/dormitory/new" element={<ACreateRoom />} />
                         <Route path="/welcome/admin/dormitory/inventory" element={<DInventory />} />
                         <Route path="/welcome/admin/dormitory/inventory/view/:control_number" element={<DII />} />
+
+                        <Route path="/welcome/admin/dormitory/my-requests" element={<OUMyDormRequest />} />
+                        {/* <Route path="/welcome/admin/dormitory/my-requests/view/:trace_number" element={<LMVR />} /> */}
+                        <Route path="/welcome/admin/dormitory/request-dormitory" element={<OURequestDormitory />} />
                         
                         {/* masterlist routes */}
                         <Route path="/welcome/admin/masterlist/employers" element={<AEmployers />} />

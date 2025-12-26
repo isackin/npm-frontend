@@ -8,7 +8,7 @@ import useEchoBroadcast from "../../../../../../hooks/useEchoBroadCast";
 
 const LibraryOtherUserMyRequests = () => {
     const { echoInstance } = useEchoBroadcast();
-    const { reservationCount, refreshCount } = useGetBookReservationCount(true, 'admin/books/get_book_reservation/count_book_reservation');
+    const { reservationCount, refreshCount } = useGetBookReservationCount(true, 'books/get_book_reservation/count_book_reservation', 'admin');
     
     useEffect(() => {
         if(echoInstance) {

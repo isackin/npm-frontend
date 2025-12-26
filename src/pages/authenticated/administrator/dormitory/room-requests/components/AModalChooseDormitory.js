@@ -14,6 +14,7 @@ import useSystemURLCon from '../../../../../../hooks/useSystemURLCon';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import useGetToken from '../../../../../../hooks/useGetToken';
+import DormitoryRequestPurposeList from '../../../../../../context/DormitoryRequestPurposeList';
 
 const AModalChooseDormitory = ({ id, data, modalTitle, callbackFunction, httpMethod }) => {
     const { url } = useSystemURLCon();
@@ -30,6 +31,7 @@ const AModalChooseDormitory = ({ id, data, modalTitle, callbackFunction, httpMet
     const navigate = useNavigate();
     const [fromDate, setFromDate] = useState(null);
     const [toDate, setToDate] = useState(null);
+    const purposeList = DormitoryRequestPurposeList();
 
     const handleClose = () => {
         callbackFunction(false);
@@ -123,22 +125,6 @@ const AModalChooseDormitory = ({ id, data, modalTitle, callbackFunction, httpMet
             $(`#choose_dormitory_${id}`).modal('hide');
         }
     }
-
-    const purposeList = [
-        { id: "reason1", text : "Access required training materials that aren't online" },
-        { id: "reason2", text : "Dive deeper into topics covered in class" },
-        { id: "reason3", text : "Prepare for exams or certification tests" },
-        { id: "reason4", text : "Read case studies and real-world examples" },
-        { id: "reason5", text : "Build research and critical-thinking skills" },
-        { id: "reason6", text : "Stay current with industry trends and best practices" },
-        { id: "reason7", text : "Explore supplementary subjects that broaden skill sets" },
-        { id: "reason8", text : "Have a quiet, focused environment for reading" },
-        { id: "reason9", text : "Reference specific chapters while working on projects" },
-        { id: "reason10", text : "Develop a habit of continuous, self-directed learning" },
-        { id: "reason11", text : "Improve vocabulary and professional communication" },
-        { id: "reason12", text : "Gain diverse perspectives from authors worldwide" },
-        { id: "reason13", text : "Other" }
-    ];
 
     useEffect(() => {
         GetAvailableRooms(true);
@@ -265,7 +251,7 @@ const AModalChooseDormitory = ({ id, data, modalTitle, callbackFunction, httpMet
                                             </FormGroup>
 
                                             {
-                                                (isSingleAccomodation && ['TRAINEE', 'PAYING GUEST/VISITOR'].includes(occupancyStatus)) &&
+                                                isSingleAccomodation &&
                                                 <div className='alert alert-light mb-0'>
                                                     <strong>Note:</strong> Please be advised that the rate for single accomodation is calculated based on a minimum of two full-paying occupants.
                                                 </div>

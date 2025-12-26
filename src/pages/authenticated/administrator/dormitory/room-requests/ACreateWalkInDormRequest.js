@@ -66,6 +66,7 @@ const ACreateWalkInDormRequest = () => {
             formData.append('userId', boarder.id);
             formData.append('room_for_type', forType);
             formData.append('room_type', roomType);
+            formData.append('processType', "WALK-IN");
 
             const response = await axios.post(`${url}/admin/dormitory/create-walk-in-request/get_available_dorms`, formData, {
                 headers: {
