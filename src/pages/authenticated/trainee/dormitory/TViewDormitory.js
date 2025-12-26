@@ -18,11 +18,7 @@ import TModalExtention from './components/TModalExtention';
 import TModalPay from './components/TModalPay';
 import TShowBillingStatement from './components/TShowBillingStatement';
 import TShowMoreHistory from "./components/TShowMoreHistory";
-import TModalPay from './components/TModalPay';
-import TShowBillingStatement from './components/TShowBillingStatement';
 import NoDataFound from './../../components/NoDataFound';
-
-import NoDataFound from "../../components/NoDataFound";
 
 const TViewDormitory = () => {
     const { dormitory_id } = useParams();
