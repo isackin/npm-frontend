@@ -1,14 +1,9 @@
 /* Slideshow container */
 .slideshow-container {
     max-width: 100%;
-    max-height: auto;
     position: relative;
     margin: auto;
-}
-
-/* In your CSS file - add this */
-.slideshow-container .mySlides:not(:first-child) {
-    display: none;
+    background: #000;
 }
 
 /* Hide the images by default */
@@ -22,59 +17,96 @@
     cursor: pointer;
     position: absolute;
     top: 50%;
-    width: auto;
-    margin-top: -22px;
-    padding: 16px;
+    transform: translateY(-50%);
+    width: 50px;
+    height: 50px;
+    padding: 0;
     color: white;
     font-weight: bold;
-    font-size: 18px;
-    transition: 0.6s ease;
-    border-radius: 0 3px 3px 0;
+    font-size: 24px;
+    transition: all 0.3s ease;
+    border-radius: 50%;
     user-select: none;
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.prev:hover,
+.next:hover {
+    background-color: rgba(0, 123, 255, 0.9);
+    border-color: rgba(255, 255, 255, 0.6);
+    transform: translateY(-50%) scale(1.1);
 }
 
 /* Position the "next button" to the right */
 .next {
-    right: 0;
-    border-radius: 3px 0 0 3px;
+    right: 15px;
 }
 
-/* On hover, add a black background color with a little bit see-through */
-.prev:hover,
-.next:hover {
-    background-color: rgba(0, 0, 0, 0.8);
+.prev {
+    left: 15px;
 }
 
 /* The dots/bullets/indicators */
 .dot {
     cursor: pointer;
-    height: 10px;
-    width: 10px;
-    margin: 0 2px;
+    height: 12px;
+    width: 12px;
+    margin: 0 5px;
     background-color: #bbb;
     border-radius: 50%;
     display: inline-block;
-    transition: background-color 0.6s ease;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
 }
 
-.active,
 .dot:hover {
-    background-color: #717171;
+    background-color: #007bff;
+    transform: scale(1.2);
+}
+
+.dot.active {
+    background-color: #007bff;
+    width: 30px;
+    border-radius: 6px;
+    border-color: #0056b3;
 }
 
 /* Fading animation */
 .fadeses {
     animation-name: fadeses;
-    animation-duration: 5.5s;
+    animation-duration: 1s;
 }
 
 @keyframes fadeses {
     from {
-        opacity: .9
+        opacity: 0.7;
+        transform: scale(1.02);
     }
-
     to {
-        opacity: 1
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .prev,
+    .next {
+        width: 40px;
+        height: 40px;
+        font-size: 20px;
+    }
+    
+    .prev {
+        left: 10px;
+    }
+    
+    .next {
+        right: 10px;
     }
 }

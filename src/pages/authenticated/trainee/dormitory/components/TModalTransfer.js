@@ -12,7 +12,7 @@ import axios from 'axios';
 import { TextField } from '@mui/material';
 import ModalTemplate from './../../../components/ModalTemplate';
 
-const TModalTransfer = ({ callbackFunction, tenantID, id }) => {
+const TModalTransfer = ({ callbackFunction, tenantID, id, onSuccess }) => {
     const [TransferType, setTransferType] = useState('');
     const [reason, setReason] = useState('');
     const [otherReason, setOtherReason] = useState('');
@@ -46,6 +46,10 @@ const TModalTransfer = ({ callbackFunction, tenantID, id }) => {
             setOpenToast(true);
             setToastStatus('success');
             setToastMessage(response.data.message);
+            
+            if (onSuccess && typeof onSuccess === 'function') {
+                onSuccess();
+            }
         } catch(error) {
             if(error.response.status === 500) {
                 // removeToken('csrf-token');

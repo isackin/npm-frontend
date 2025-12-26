@@ -30,7 +30,27 @@ const TDashboard = () => {
     };
 
     const { echoInstance } = useEchoBroadcast();
-    const { reservationCount, refreshCount } = useGetBookReservationCount(true, 'dormitories/count_book_reservation');
+    
+    // HARDCODED DATA FOR FRONTEND DEVELOPMENT
+    const [reservationCount, setReservationCount] = useState({
+        total: 8,
+        in_progress: 4,
+        success: 2,
+        closed: 2
+    });
+
+    const refreshCount = () => {
+        // Mock refresh - keeps same data for development
+        setReservationCount({
+            total: 8,
+            in_progress: 4,
+            success: 2,
+            closed: 2
+        });
+    };
+
+    // Original hook (commented out for development)
+    // const { reservationCount, refreshCount } = useGetBookReservationCount(true, 'dormitories/count_book_reservation');
 
     useEffect(() => {
         if (echoInstance) {

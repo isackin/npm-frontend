@@ -33,6 +33,7 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
         try {
             callbackFunction && callbackFunction(true);
             setLoading(isInitialLoad);
+
             const token = getToken("csrf-token");
             const response = await axios.post(`${url}/dormitories/applied_dormitories`, {
                 'type': type
@@ -40,25 +41,21 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
                 headers: {
                     Authorization: `Bearer ${token}`,
                 }
-            },
-            );
+            });
 
             if (response.status === 200) {
                 setDormitories(response.data.data || []);
-                // console.log(response.data.data);
-
             }
 
         } catch (error) {
-            return console.log(error);
-
+            console.log(error);
             if (error.response?.status === 500) {
                 removeToken("csrf-token");
                 navigate("/access-denied");
             }
         } finally {
             setLoading(false);
-            // callbackFunction && callbackFunction(false);
+            callbackFunction && callbackFunction(false);
         }
     };
 
@@ -98,6 +95,7 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
             setOpenToast(false);
             setMethod('PROCESSING...');
             setToastMessage("");
+
             const token = getToken('csrf-token');
             const formData = new FormData();
             formData.append('dormitory_id', dorm_id);
@@ -110,8 +108,9 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
             setOpenToast(true);
             setToastStatus('success');
             setToastMessage(response.data.message);
+
         } catch (error) {
-            return console.log(error);
+            console.log(error);
             if (error.response?.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');
@@ -122,7 +121,6 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
             }
         } finally {
             setShowLoader(false);
-
         }
     }
     return (
@@ -135,7 +133,6 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
             <section className="content border-0 p-1">
                 <div className="container-fluid border-0">
                     {filteredDormitories.length === 0 &&
-                        // dorm.app_tenant_status == 'PENDING'
                         <div className="d-flex justify-content-between align-items-center mb-3">
                             <Button
                                 data-toggle="modal"
@@ -151,16 +148,14 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
                             />
                         </div>
                     }
-                    {
-                        // loading ? (
-                        //     <SkeletonLoader onViewMode="update" />
-                        // ) : filteredDormitories.length === 0 ? (
-                        //     <NoDataFound message="No dormitory request yet." />
-                        // ) : 
-                        (
+                    {loading ? (
+                            <SkeletonLoader onViewMode="update" />
+                        ) : filteredDormitories.length === 0 ? (
+                            <NoDataFound message="No dormitory request yet." />
+                        ) : 
+                        
                             <div className="row g-3 mt-3">
                                 {filteredDormitories.map((dorm) => {
-                                    // console.log("dorm", dorm);
 
                                     const statusClass =
                                         dorm.app_tenant_status === "ACTIVE"
@@ -241,7 +236,7 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
                                     );
                                 })}
                             </div>
-                        )}
+                        }
 
                     <Menu
                         anchorEl={menuAnchorEl}

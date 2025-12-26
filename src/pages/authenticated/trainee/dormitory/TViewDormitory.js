@@ -13,10 +13,10 @@ import useSystemURLCon from "../../../../hooks/useSystemURLCon";
 import PageName from "../../components/PageName";
 import SkeletonLoader from "../../components/SkeletonLoader/SkeletonLoader";
 import './components/ImageSlider.css';
-import TModalBeddings from './components/TModalBeddings';
-import TModalCleaning from './components/TModalCleaning';
 import TModalExtention from './components/TModalExtention';
+import TModalTransfer from './components/TModalTransfer';
 import TModalPay from './components/TModalPay';
+import TModalServiceRequest from './components/TModalServiceRequest';
 import TShowBillingStatement from './components/TShowBillingStatement';
 import TShowMoreHistory from "./components/TShowMoreHistory";
 
@@ -32,9 +32,9 @@ const TViewDormitory = () => {
     const [showMore, setShowMore] = useState(false);
     const [showMobileNotification, setShowMobileNotification] = useState(false);
     const [requestedExtension, setRequestedExtension] = useState(false);
-    const [requestedBeddings, setRequestedBeddings] = useState(false);
-    const [requestedCleaning, setRequestedCleaning] = useState(false);
-    const [requestOthers, setRequestOthers] = useState(false);
+    const [requestedTransfer, setRequestedTransfer] = useState(false);
+    const [requestedServices, setRequestedServices] = useState({}); // Track requested services by service_id
+    const [selectedService, setSelectedService] = useState(null); // Currently selected service for modal
     const { echoInstance } = useEchoBroadcast();
     const [dormitory_room, setDormitory_room] = useState([]);
     const [room, setRoom] = useState([]);
@@ -54,16 +54,17 @@ const TViewDormitory = () => {
             });
 
             if (response.status === 200) {
-                setDormitory(response?.data?.dormitory_info[0]);
-                setTenant_invoices(response?.data?.dormitory_info[0]?.tenant_invoices);
-                setTransfer_request(response?.data?.dormitory_info[0]);
-                setDormitory_histories(response?.data?.dormitory_info[0]);
-                setDormitory_room(response?.data?.dormitory_info[0]?.dormitory_room);
-                setRoom(response?.data?.dormitory_info[0]?.dormitory_room?.dormitory);
+                const dormitoryData = response?.data?.dormitory_info[0];
+                setDormitory(dormitoryData);
+                setTenant_invoices(dormitoryData?.tenant_invoices || []);
+                setTransfer_request(dormitoryData);
+                setDormitory_histories(dormitoryData?.dormitory_histories || []);
+                setDormitory_room(dormitoryData?.dormitory_room);
+                setRoom(dormitoryData?.dormitory_room?.dormitory);
             }
 
         } catch (error) {
-            return console.log(error);
+            console.log(error);
             if (error.response?.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');
@@ -73,8 +74,30 @@ const TViewDormitory = () => {
         }
     }
 
+    const GetAvailableServices = async () => {
+        try {
+            const token = getToken('csrf-token');
+            const response = await axios.get(`${url}/dormitories/services/available`, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                }
+            });
+
+            if (response.status === 200) {
+                const services = response?.data?.services || response?.data?.data || [];
+                setDormitory(prev => ({
+                    ...prev,
+                    available_services: services
+                }));
+            }
+        } catch (error) {
+            console.log(error);
+        }
+    }
+
     useEffect(() => {
         GetDormitoryInfo(true);
+        GetAvailableServices();
         return () => { };
     }, []);
 
@@ -98,7 +121,6 @@ const TViewDormitory = () => {
         setSlideIndex(n);
     };
 
-    // Auto slide every 5 seconds
     useEffect(() => {
         if (!room?.room_images?.length || room.room_images.length <= 1) return;
 
@@ -134,8 +156,8 @@ const TViewDormitory = () => {
                             type="warning"
                             bgColor="#fff3cd"
                             icon="exclamation-triangle"
-                            title="Important: Overdue Book Penalties"
-                            message="Failure to return books by the specified due date incurs daily late fees. These penalties accumulate until the book is returned. Multiple overdue incidents may lead to suspension of your borrowing privileges."
+                            title="Important: Dormitory Payment Reminder"
+                            message="Please ensure all outstanding balances are paid on time to avoid service restrictions. Late payments may result in additional fees and suspension of dormitory services. Contact the dormitory office for payment assistance."
                         />
                     </div>
                     {
@@ -146,265 +168,484 @@ const TViewDormitory = () => {
                                     <SkeletonLoader onViewMode="update" />
                                 </div>
                             </div> : <>
-                                {/* First Row: Services/Details | History */}
                                 <div className="row">
-                                    {/* Services and Details Column */}
                                     <div className="col-12 col-md-8 col-xl-8 pt-2">
-                                        {/* Services Card */}
                                         <div className="card border shadow-sm rounded-0" style={{ marginBottom: '13px' }}>
-                                            <div className="card-body pt-3 ">
-                                                {
-                                                    dormitory?.tenant_status !== "EXTENDING" && dormitory?.transfer_request === null && !hasOutstandingBalance ?
-                                                        <>
-                                                            <div className="mb-2 text-bold">
-                                                                Services:
-                                                            </div>
-                                                            <div className="d-flex flex-wrap">
-                                                                {requestedExtension ? (
-                                                                    <button
-                                                                        className="btn btn-outline-danger btn-sm elevation-1 mr-2 mb-2 d-flex align-items-center"
-                                                                        type="button"
-                                                                        onClick={() => setRequestedExtension(false)}
-                                                                    >
-                                                                        <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
-                                                                            close
-                                                                        </span>
-                                                                        Cancel extension
-                                                                    </button>
-                                                                ) : (
-                                                                    <button
-                                                                        className="btn btn-primary btn-sm elevation-1 mr-2 mb-2 d-flex align-items-center"
-                                                                        data-toggle="modal"
-                                                                        data-target="#request_extension_modal"
-                                                                        type="button"
-                                                                    >
-                                                                        <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
-                                                                            autorenew
-                                                                        </span>
-                                                                        Extension
-                                                                    </button>
-                                                                )}
-
-                                                                {requestedBeddings ? (
-                                                                    <button
-                                                                        className="btn btn-outline-danger btn-sm elevation-1 mr-2 mb-2 d-flex align-items-center"
-                                                                        type="button"
-                                                                        onClick={() => setRequestedBeddings(false)}
-                                                                    >
-                                                                        <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
-                                                                            close
-                                                                        </span>
-                                                                        Cancel beddings
-                                                                    </button>
-                                                                ) : (
-                                                                    <button
-                                                                        className="btn btn-outline-primary btn-sm elevation-1 mr-2 mb-2 d-flex align-items-center"
-                                                                        data-toggle="modal"
-                                                                        data-target="#request_beddings_modal_0"
-                                                                        type="button"
-                                                                    >
-                                                                        <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
-                                                                            hotel
-                                                                        </span>
-                                                                        Beddings
-                                                                    </button>
-                                                                )}
-
-                                                                {requestedCleaning ? (
-                                                                    <button
-                                                                        className="btn btn-outline-danger btn-sm elevation-1 mr-2 mb-2 d-flex align-items-center"
-                                                                        type="button"
-                                                                        onClick={() => setRequestedCleaning(false)}
-                                                                    >
-                                                                        <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
-                                                                            close
-                                                                        </span>
-                                                                        Cancel cleaning
-                                                                    </button>
-                                                                ) : (
-                                                                    <button
-                                                                        className="btn btn-outline-primary btn-sm elevation-1 mr-2 mb-2 d-flex align-items-center"
-                                                                        data-toggle="modal"
-                                                                        data-target="#request_cleaning_modal_0"
-                                                                        type="button"
-                                                                    >
-                                                                        <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
-                                                                            cleaning_services
-                                                                        </span>
-                                                                        Cleaning
-                                                                    </button>
-                                                                )}
-                                                                {requestOthers ? (
-                                                                    <button
-                                                                        className="btn btn-outline-danger btn-sm elevation-1 mr-2 mb-2 d-flex align-items-center"
-                                                                        type="button"
-                                                                        onClick={() => setRequestOthers(false)}
-                                                                    >
-                                                                        <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
-                                                                            close
-                                                                        </span>
-                                                                        Cancel Request for others
-                                                                    </button>
-                                                                ) : (
-                                                                    <button
-                                                                        className="btn btn-outline-primary btn-sm elevation-1 mr-2 mb-2 d-flex align-items-center"
-                                                                        data-toggle="modal"
-                                                                        data-target="#request_cleaning_modal_0"
-                                                                        type="button"
-                                                                    >
-                                                                        <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
-                                                                            info
-                                                                        </span>
-                                                                        Other Request
-                                                                    </button>
-                                                                )}
-                                                            </div>
-                                                            {!isMobile &&
-                                                                <div className="mt-2 d-block d-md-none">
-                                                                    <div className="mb-1 text-bold">
-                                                                        Notifications:
-                                                                    </div>
-                                                                    <button
-                                                                        className="btn btn-outline-secondary btn-sm elevation-1 d-flex align-items-center"
-                                                                        type="button"
-                                                                        onClick={() => setShowMobileNotification(!showMobileNotification)}
-                                                                    >
-                                                                        <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
-                                                                            {showMobileNotification ? 'visibility_off' : 'notifications'}
-                                                                        </span>
-                                                                        {showMobileNotification ? 'Hide notifications' : 'See notifications'}
-                                                                    </button>
-                                                                </div>
-                                                            }
-                                                            <TModalExtention
-                                                                data={dormitory}
-                                                                callbackFunction={(e) => setIsModalOpen(e)}
-                                                                id={0}
-                                                                tenantID={dormitory_id}
-                                                                onSuccess={() => setRequestedExtension(true)}
-                                                            />
-
-                                                            <TModalBeddings
-                                                                data={dormitory}
-                                                                id={0}
-                                                                tenantID={dormitory_id}
-                                                                onSuccess={() => setRequestedBeddings(true)}
-                                                            />
-
-                                                            <TModalCleaning
-                                                                data={dormitory}
-                                                                id={0}
-                                                                tenantID={dormitory_id}
-                                                                onSuccess={() => setRequestedCleaning(true)}
-                                                            />
-                                                        </>
-                                                        : <Alert severity="warning">
-                                                            <span className="material-icons-outlined mr-1" style={{ verticalAlign: 'middle' }}>
-                                                                warning
-                                                            </span>
-                                                            Unavailable option, please fully pay your balance to enable EXTEND and related requests.
-                                                        </Alert>
-                                                }
-
-
-                                                {/* Details Card */}
-                                                <div className="card border-0 elevation-0 my-0">
-                                                    <div className="card-body pb-2">
-                                                        <div className="row">
-                                                            <div className="col-12 d-flex align-items-center justify-content-between">
-                                                                <span>
-                                                                    <span className='text-bold'>Date Range:</span> {`${formatDateToReadable(dormitory?.tenant_from_date)} - ${formatDateToReadable(dormitory?.tenant_to_date)} 
-                                                        (${dayjs(dormitory?.tenant_to_date).diff(dayjs(dormitory?.tenant_from_date), 'day')} days)`}
-                                                                </span>
-                                                                <span>
-                                                                    <span className='text-bold'>Room Assignment: </span>
-                                                                    {room?.room_name ? room?.room_name : 'Unassigned'}
-                                                                </span>
-                                                                <span><span className='text-bold'>For: </span> {dormitory?.room_for_type}</span>
-                                                                <span><span className='text-bold'>Type: </span> {dormitory?.is_air_conditioned}</span>
-                                                                {dormitory?.room_for_type === "COUPLE" &&
-                                                                    dormitory?.filename
-                                                                    ? <a href={`${urlWithoutToken}/marriage-files/${dormitory?.filename}`} target="_blank">
-                                                                        <i className="fas fa-file-pdf text-danger mr-1"></i> View
-                                                                    </a> : ''
-                                                                }
-                                                                <span
-                                                                    className={`text-${['PENDING', 'DECLINED'].includes(dormitory?.tenant_status)
-                                                                        ? 'danger'
-                                                                        : ['FOR-VERIFICATION'].includes(dormitory?.tenant_status)
-                                                                            ? 'warning'
-                                                                            : ['PAID'].includes(dormitory?.tenant_status)
-                                                                                ? 'success'
-                                                                                : 'primary'
-                                                                        }`}>
-                                                                    <span><span className='text-bold'>Status: </span> {dormitory?.tenant_status}</span>
-                                                                </span>
-
-                                                            </div>
-                                                        </div>
-
-                                                        <div className="row mt-3">
-                                                            <div className="col-12 col-md-10 col-xl-10">
-                                                                {
-                                                                    String(room).length > 200
-                                                                        ? <>
-                                                                            {String(room?.room_description).substring(0, !showMore ? room?.room_description.length : 197)}
-                                                                            <Link to="" onClick={() => setShowMore(!showMore)} className="ml-2">
-                                                                                {showMore ? '... Read more' : 'Read less'}
-                                                                            </Link>
-                                                                        </> : room?.room_description
-                                                                }
-                                                            </div>
-                                                        </div>
+                                            <div className="card-body pt-3">
+                                                <>
+                                                    <div className="mb-2 text-bold">
+                                                        Services:
                                                     </div>
-                                                </div>
-                                                <div className="slideshow-container" style={{ height: '350px', overflow: 'hidden' }}>
-                                                    {room?.room_images?.map((image, index) => {
-                                                        const displayStyle = index + 1 === slideIndex ? { display: 'block' } : { display: 'none' };
-
-                                                        return (
-                                                            <div
-                                                                key={index}
-                                                                className="mySlides fadeses position-relative"
-                                                                style={{ ...displayStyle, maxHeight: '350px' }}
+                                                    <div className="d-flex flex-wrap">
+                                                        {requestedExtension ? (
+                                                            <button
+                                                                className="btn btn-outline-danger btn-sm elevation-1 mr-2 mb-2 d-flex align-items-center"
+                                                                type="button"
+                                                                onClick={() => setRequestedExtension(false)}
                                                             >
-                                                                <img
-                                                                    src={`${urlWithoutToken}/room-images/${image?.filename}`}
-                                                                    alt={`Room image ${index + 1}`}
-                                                                    style={{ width: '100%', height: '350px', objectFit: 'cover' }}
+                                                                <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
+                                                                    close
+                                                                </span>
+                                                                Cancel extension
+                                                            </button>
+                                                        ) : (
+                                                            <button
+                                                                className="btn btn-primary btn-sm elevation-1 mr-2 mb-2 d-flex align-items-center"
+                                                                data-toggle="modal"
+                                                                data-target="#request_extension_modal"
+                                                                type="button"
+                                                            >
+                                                                <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
+                                                                    autorenew
+                                                                </span>
+                                                                Extension
+                                                            </button>
+                                                        )}
 
-                                                                    onError={(e) => {
-                                                                        e.target.onerror = null;
-                                                                        e.target.src = 'https://via.placeholder.com/400x250?text=No+Image';
-                                                                    }}
-                                                                />
-                                                            </div>
-                                                        );
-                                                    })}
+                                                        {requestedTransfer ? (
+                                                            <button
+                                                                className="btn btn-outline-danger btn-sm elevation-1 mr-2 mb-2 d-flex align-items-center"
+                                                                type="button"
+                                                                onClick={() => setRequestedTransfer(false)}
+                                                            >
+                                                                <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
+                                                                    close
+                                                                </span>
+                                                                Cancel transfer
+                                                            </button>
+                                                        ) : (
+                                                            <button
+                                                                className="btn btn-primary btn-sm elevation-1 mr-2 mb-2 d-flex align-items-center"
+                                                                data-toggle="modal"
+                                                                data-target="#request_transfer_modal"
+                                                                type="button"
+                                                            >
+                                                                <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
+                                                                    swap_horiz
+                                                                </span>
+                                                                Transfer
+                                                            </button>
+                                                        )}
 
-                                                    {room?.room_images?.length > 1 && (
-                                                        <>
-                                                            <a className="prev" onClick={() => plusSlides(-1)}>❮</a>
-                                                            <a className="next" onClick={() => plusSlides(1)}>❯</a>
-                                                        </>
-                                                    )}
-                                                </div>
+                                                        {dormitory?.available_services && (() => {
+                                                            const filteredServices = dormitory.available_services.filter(service => {
+                                                                const serviceName = service.name?.toLowerCase() || '';
+                                                                const serviceType = service.service_type?.toLowerCase() || '';
+                                                                const serviceCode = service.service_code?.toLowerCase() || '';
+                                                                return !serviceName.includes('extension') && 
+                                                                       !serviceName.includes('transfer') &&
+                                                                       serviceType !== 'extension' &&
+                                                                       serviceType !== 'transfer' &&
+                                                                       serviceCode !== 'extension' &&
+                                                                       serviceCode !== 'transfer' &&
+                                                                       !service.is_default;
+                                                            });
 
-                                                {room?.room_images?.length > 1 && (
-                                                    <div style={{ textAlign: 'center', padding: '10px 0' }}>
-                                                        {room?.room_images?.map((_, index) => (
-                                                            <span
-                                                                key={index}
-                                                                className={`dot ${index + 1 === slideIndex ? 'active' : ''}`}
-                                                                onClick={() => currentSlide(index + 1)}
-                                                            ></span>
-                                                        ))}
+                                                            return (
+                                                                <>
+                                                                    {filteredServices.map((service) => {
+                                                                        const isRequested = requestedServices[service.id];
+                                                                        return (
+                                                                            <button
+                                                                                key={service.id}
+                                                                                className={`btn ${isRequested ? 'btn-outline-danger' : 'btn-outline-primary'} btn-sm elevation-1 mr-2 mb-2 d-none d-lg-inline-flex align-items-center`}
+                                                                                type="button"
+                                                                                data-toggle={!isRequested ? "modal" : undefined}
+                                                                                data-target={!isRequested ? `#request_service_modal_${service.id}` : undefined}
+                                                                                onClick={() => {
+                                                                                    if (isRequested) {
+                                                                                        setRequestedServices(prev => {
+                                                                                            const updated = { ...prev };
+                                                                                            delete updated[service.id];
+                                                                                            return updated;
+                                                                                        });
+                                                                                    } else {
+                                                                                        setSelectedService(service);
+                                                                                    }
+                                                                                }}
+                                                                            >
+                                                                                <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
+                                                                                    {isRequested ? 'close' : (service.icon || 'info')}
+                                                                                </span>
+                                                                                {isRequested ? `Cancel ${service.name}` : service.name}
+                                                                            </button>
+                                                                        );
+                                                                    })}
+
+                                                                    {filteredServices.length > 0 && (
+                                                                        <div className="dropdown d-inline-block d-lg-none mr-2 mb-2">
+                                                                            <button
+                                                                                className="btn btn-outline-primary btn-sm elevation-1 dropdown-toggle d-flex align-items-center"
+                                                                                type="button"
+                                                                                id="otherServicesDropdown"
+                                                                                data-toggle="dropdown"
+                                                                                aria-haspopup="true"
+                                                                                aria-expanded="false"
+                                                                            >
+                                                                                <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
+                                                                                    more_vert
+                                                                                </span>
+                                                                                Other Services
+                                                                            </button>
+                                                                            <div className="dropdown-menu" aria-labelledby="otherServicesDropdown">
+                                                                                {filteredServices.map((service) => {
+                                                                                    const isRequested = requestedServices[service.id];
+                                                                                    return (
+                                                                                        <div key={service.id}>
+                                                                                            {isRequested ? (
+                                                                                                <button
+                                                                                                    className="dropdown-item d-flex align-items-center text-danger"
+                                                                                                    type="button"
+                                                                                                    onClick={() => {
+                                                                                                        setRequestedServices(prev => {
+                                                                                                            const updated = { ...prev };
+                                                                                                            delete updated[service.id];
+                                                                                                            return updated;
+                                                                                                        });
+                                                                                                    }}
+                                                                                                >
+                                                                                                    <span className="material-icons-outlined mr-2" style={{ fontSize: '18px' }}>
+                                                                                                        close
+                                                                                                    </span>
+                                                                                                    Cancel {service.name}
+                                                                                                </button>
+                                                                                            ) : (
+                                                                                                <button
+                                                                                                    className="dropdown-item d-flex align-items-center"
+                                                                                                    type="button"
+                                                                                                    data-toggle="modal"
+                                                                                                    data-target={`#request_service_modal_${service.id}`}
+                                                                                                    onClick={() => {
+                                                                                                        setSelectedService(service);
+                                                                                                    }}
+                                                                                                >
+                                                                                                    <span className="material-icons-outlined mr-2" style={{ fontSize: '18px' }}>
+                                                                                                        {service.icon || 'info'}
+                                                                                                    </span>
+                                                                                                    {service.name}
+                                                                                                </button>
+                                                                                            )}
+                                                                                        </div>
+                                                                                    );
+                                                                                })}
+                                                                            </div>
+                                                                        </div>
+                                                                    )}
+                                                                </>
+                                                            );
+                                                        })()}
                                                     </div>
-                                                )}
+                                                    {!isMobile &&
+                                                        <div className="mt-2 d-block d-md-none">
+                                                            <div className="mb-1 text-bold">
+                                                                Notifications:
+                                                            </div>
+                                                            <button
+                                                                className="btn btn-outline-secondary btn-sm elevation-1 d-flex align-items-center"
+                                                                type="button"
+                                                                onClick={() => setShowMobileNotification(!showMobileNotification)}
+                                                            >
+                                                                <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
+                                                                    {showMobileNotification ? 'visibility_off' : 'notifications'}
+                                                                </span>
+                                                                {showMobileNotification ? 'Hide notifications' : 'See notifications'}
+                                                            </button>
+                                                        </div>
+                                                    }
+                                                    <TModalExtention
+                                                        data={dormitory}
+                                                        callbackFunction={(e) => setIsModalOpen(e)}
+                                                        id={0}
+                                                        tenantID={dormitory_id}
+                                                        onSuccess={() => setRequestedExtension(true)}
+                                                    />
+
+                                                    <TModalTransfer
+                                                        callbackFunction={(e) => setIsModalOpen(e)}
+                                                        tenantID={dormitory_id}
+                                                        id={0}
+                                                        onSuccess={() => setRequestedTransfer(true)}
+                                                    />
+
+                                                    {dormitory?.available_services && dormitory.available_services
+                                                        .filter(service => {
+                                                            const serviceName = service.name?.toLowerCase() || '';
+                                                            const serviceType = service.service_type?.toLowerCase() || '';
+                                                            const serviceCode = service.service_code?.toLowerCase() || '';
+                                                            return !serviceName.includes('extension') && 
+                                                                   !serviceName.includes('transfer') &&
+                                                                   serviceType !== 'extension' &&
+                                                                   serviceType !== 'transfer' &&
+                                                                   serviceCode !== 'extension' &&
+                                                                   serviceCode !== 'transfer' &&
+                                                                   !service.is_default;
+                                                        })
+                                                        .map((service) => (
+                                                        <TModalServiceRequest
+                                                            key={service.id}
+                                                            id={service.id}
+                                                            service={service}
+                                                            data={dormitory}
+                                                            tenantID={dormitory_id}
+                                                            onSuccess={() => {
+                                                                setRequestedServices(prev => ({
+                                                                    ...prev,
+                                                                    [service.id]: true
+                                                                }));
+                                                            }}
+                                                        />
+                                                    ))}
+                                                </>
+                                            </div>
+                                        </div>
+
+                                        <div className="card border shadow-sm rounded-0">
+                                            <div className="card-header bg-white py-3">
+                                                <h6 className="mb-0 d-flex align-items-center">
+                                                    <span className="material-icons-outlined text-primary mr-2" style={{ fontSize: '24px' }}>
+                                                        hotel
+                                                    </span>
+                                                    <span className="text-bold">Room Information</span>
+                                                    {room?.room_images && room?.room_images.length > 1 && (
+                                                        <span className="badge badge-secondary ml-2" style={{ fontSize: '11px' }}>
+                                                            {slideIndex} / {room?.room_images.length}
+                                                        </span>
+                                                    )}
+                                                </h6>
+                                            </div>
+                                            <div className="card-body p-0">
+                                                <div className="row g-0">
+                                                    <div className="col-12 col-xl-6">
+                                                        {room?.room_images && room?.room_images.length > 0 ? (
+                                                            <>
+                                                                <div className="slideshow-container" style={{ height: '450px', overflow: 'hidden', position: 'relative' }}>
+                                                                    {room?.room_images?.map((image, index) => {
+                                                                        const displayStyle = index + 1 === slideIndex ? { display: 'block' } : { display: 'none' };
+
+                                                                        return (
+                                                                            <div
+                                                                                key={index}
+                                                                                className="mySlides fadeses position-relative"
+                                                                                style={{ ...displayStyle, height: '450px' }}
+                                                                            >
+                                                                                <img
+                                                                                    src={`${urlWithoutToken}/room-images/${image?.filename}`}
+                                                                                    alt={`Room image ${index + 1}`}
+                                                                                    style={{ 
+                                                                                        width: '100%', 
+                                                                                        height: '100%', 
+                                                                                        objectFit: 'cover',
+                                                                                        backgroundColor: '#f5f5f5'
+                                                                                    }}
+                                                                                    onError={(e) => {
+                                                                                        e.target.onerror = null;
+                                                                                        e.target.src = 'https://via.placeholder.com/800x450/cccccc/666666?text=Room+Image+' + (index + 1);
+                                                                                    }}
+                                                                                />
+                                                                            </div>
+                                                                        );
+                                                                    })}
+
+                                                                    {room?.room_images?.length > 1 && (
+                                                                        <>
+                                                                            <a 
+                                                                                className="prev" 
+                                                                                onClick={() => plusSlides(-1)}
+                                                                                style={{
+                                                                                    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+                                                                                    padding: '20px',
+                                                                                    fontSize: '24px',
+                                                                                    borderRadius: '0 8px 8px 0'
+                                                                                }}
+                                                                            >
+                                                                                ❮
+                                                                            </a>
+                                                                            <a 
+                                                                                className="next" 
+                                                                                onClick={() => plusSlides(1)}
+                                                                                style={{
+                                                                                    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+                                                                                    padding: '20px',
+                                                                                    fontSize: '24px',
+                                                                                    borderRadius: '8px 0 0 8px'
+                                                                                }}
+                                                                            >
+                                                                                ❯
+                                                                            </a>
+                                                                        </>
+                                                                    )}
+                                                                </div>
+
+                                                                {room?.room_images?.length > 1 && (
+                                                                    <div style={{ 
+                                                                        textAlign: 'center', 
+                                                                        padding: '15px 0',
+                                                                        backgroundColor: '#f8f9fa'
+                                                                    }}>
+                                                                        {room?.room_images?.map((_, index) => (
+                                                                            <span
+                                                                                key={index}
+                                                                                className={`dot ${index + 1 === slideIndex ? 'active' : ''}`}
+                                                                                onClick={() => currentSlide(index + 1)}
+                                                                                style={{
+                                                                                    height: '12px',
+                                                                                    width: '12px',
+                                                                                    margin: '0 4px',
+                                                                                    backgroundColor: index + 1 === slideIndex ? '#007bff' : '#bbb',
+                                                                                    cursor: 'pointer',
+                                                                                    transition: 'all 0.3s ease'
+                                                                                }}
+                                                                            ></span>
+                                                                        ))}
+                                                                    </div>
+                                                                )}
+                                                            </>
+                                                        ) : (
+                                                            <div style={{ height: '450px', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f5f5f5' }}>
+                                                                <div className="text-muted text-center">
+                                                                    <span className="material-icons-outlined" style={{ fontSize: '48px', display: 'block', marginBottom: '10px' }}>
+                                                                        image_not_supported
+                                                                    </span>
+                                                                    <small>No images available</small>
+                                                                </div>
+                                                            </div>
+                                                        )}
+                                                    </div>
+
+                                                    <div className="col-12 col-xl-6">
+                                                        <div className="p-4">
+                                                            <div className="row g-3">
+                                                                <div className="col-12 col-sm-6">
+                                                                    <div>
+                                                                        <small className="text-muted d-block">Date Range</small>
+                                                                        <div className="d-flex align-items-center text-bold" style={{ fontSize: '14px' }}>
+                                                                            <span className="material-icons-outlined text-muted mr-2" style={{ fontSize: '20px' }}>
+                                                                                calendar_today
+                                                                            </span>
+                                                                            {formatDateToReadable(dormitory?.tenant_from_date)} - {formatDateToReadable(dormitory?.tenant_to_date)}
+                                                                        </div>
+                                                                        <small className="text-muted">
+                                                                            ({dayjs(dormitory?.tenant_to_date).diff(dayjs(dormitory?.tenant_from_date), 'day')} days)
+                                                                        </small>
+                                                                    </div>
+                                                                </div>
+
+                                                                <div className="col-12 col-sm-6">
+                                                                    <div>
+                                                                        <small className="text-muted d-block">Room Assignment</small>
+                                                                        <div className="d-flex align-items-center text-bold" style={{ fontSize: '14px' }}>
+                                                                            <span className="material-icons-outlined text-muted mr-2" style={{ fontSize: '20px' }}>
+                                                                                meeting_room
+                                                                            </span>
+                                                                            {room?.room_name ? room?.room_name : 'Unassigned'}
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+
+                                                                <div className="col-12 col-sm-6">
+                                                                    <div>
+                                                                        <small className="text-muted d-block">For</small>
+                                                                        <div className="d-flex align-items-center text-bold" style={{ fontSize: '14px' }}>
+                                                                            <span className="material-icons-outlined text-muted mr-2" style={{ fontSize: '20px' }}>
+                                                                                people
+                                                                            </span>
+                                                                            {dormitory?.room_for_type}
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+
+                                                                <div className="col-12 col-sm-6">
+                                                                    <div>
+                                                                        <small className="text-muted d-block">Room Type</small>
+                                                                        <div className="d-flex align-items-center text-bold" style={{ fontSize: '14px' }}>
+                                                                            <span className="material-icons-outlined text-muted mr-2" style={{ fontSize: '20px' }}>
+                                                                                ac_unit
+                                                                            </span>
+                                                                            {dormitory?.is_air_conditioned === 'YES' ? 'Air-Conditioned' : 'Non Air-Conditioned'}
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+
+                                                                <div className="col-12 col-sm-6">
+                                                                    <div>
+                                                                        <small className="text-muted d-block">Status</small>
+                                                                        <div className="d-flex align-items-center">
+                                                                            <span className="material-icons-outlined text-muted mr-2" style={{ fontSize: '20px' }}>
+                                                                                info
+                                                                            </span>
+                                                                            <span
+                                                                                className={`badge badge-${['PENDING', 'DECLINED'].includes(dormitory?.tenant_status)
+                                                                                    ? 'danger'
+                                                                                    : ['FOR-VERIFICATION'].includes(dormitory?.tenant_status)
+                                                                                        ? 'warning'
+                                                                                        : ['PAID'].includes(dormitory?.tenant_status)
+                                                                                            ? 'success'
+                                                                                            : 'primary'
+                                                                                    } px-3 py-2`}
+                                                                                style={{ fontSize: '12px' }}
+                                                                            >
+                                                                                {dormitory?.tenant_status}
+                                                                            </span>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+
+                                                                {dormitory?.room_for_type === "COUPLE" && dormitory?.filename && (
+                                                                    <div className="col-12">
+                                                                        <div>
+                                                                            <small className="text-muted d-block">Marriage Certificate</small>
+                                                                            <a 
+                                                                                href={`${urlWithoutToken}/marriage-files/${dormitory?.filename}`} 
+                                                                                target="_blank"
+                                                                                className="text-danger text-decoration-none d-flex align-items-center"
+                                                                                style={{ fontSize: '14px' }}
+                                                                            >
+                                                                                <span className="material-icons-outlined text-muted mr-2" style={{ fontSize: '20px' }}>
+                                                                                    description
+                                                                                </span>
+                                                                                <i className="fas fa-file-pdf mr-1"></i> View Document
+                                                                            </a>
+                                                                        </div>
+                                                                    </div>
+                                                                )}
+                                                            </div>
+
+                                                            {room?.room_description && (
+                                                                <div className="mt-4 pt-3" style={{ borderTop: '1px solid #f0f0f0' }}>
+                                                                    <div className="d-flex align-items-start mb-2">
+                                                                        <span className="material-icons-outlined text-muted mr-2" style={{ fontSize: '20px' }}>
+                                                                            description
+                                                                        </span>
+                                                                        <small className="text-muted text-bold">Description</small>
+                                                                    </div>
+                                                                    <div style={{ fontSize: '14px', lineHeight: '1.6', color: '#555' }}>
+                                                                        {String(room?.room_description).length > 200
+                                                                            ? <>
+                                                                                {String(room?.room_description).substring(0, !showMore ? 197 : room?.room_description.length)}
+                                                                                {!showMore && '...'}
+                                                                                <Link 
+                                                                                    to="" 
+                                                                                    onClick={(e) => {
+                                                                                        e.preventDefault();
+                                                                                        setShowMore(!showMore);
+                                                                                    }} 
+                                                                                    className="ml-2 text-primary text-decoration-none"
+                                                                                    style={{ fontSize: '13px' }}
+                                                                                >
+                                                                                    {showMore ? 'Read less' : 'Read more'}
+                                                                                </Link>
+                                                                            </> 
+                                                                            : room?.room_description
+                                                                        }
+                                                                    </div>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
-                                    {/* History/Notification Column */}
                                     <div className="col-xl-4 col-md-4 col-12 pt-2">
                                         <div className="d-none d-md-block h-100">
                                             <div className="card border shadow-sm rounded-0 h-100">
@@ -464,7 +705,6 @@ const TViewDormitory = () => {
                                             </div>
                                         </div>
 
-                                        {/* Mobile History Card - Shows when button is clicked */}
                                         {showMobileNotification && (
                                             <div className="d-block d-md-none">
                                                 <div className="card border shadow-sm rounded-0">
@@ -506,7 +746,6 @@ const TViewDormitory = () => {
                                     </div>
                                 </div>
 
-                                {/* Second Row: Billing Card */}
                                 <div className="row mt-3">
                                     <div className="col-12">
                                         {tenant_invoices ?
