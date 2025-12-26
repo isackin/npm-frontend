@@ -9,8 +9,6 @@ import useGetToken from "../../../../hooks/useGetToken";
 import useShowSubmitLoader from "../../../../hooks/useShowSubmitLoader";
 import useShowToaster from "../../../../hooks/useShowToaster";
 import useSystemURLCon from "../../../../hooks/useSystemURLCon";
-import NoDataFound from "../../components/NoDataFound";
-import SkeletonLoader from "../../components/SkeletonLoader/SkeletonLoader";
 import ConfirmationModal from "../component/ConfirmationModal";
 import TModalRequestNewDorm from "./components/TModalRequestNewDorm";
 
@@ -136,107 +134,114 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
             <SubmitLoadingAnim cls='loader' />
             <section className="content border-0 p-1">
                 <div className="container-fluid border-0">
+                    {filteredDormitories.length === 0 &&
+                        // dorm.app_tenant_status == 'PENDING'
+                        <div className="d-flex justify-content-between align-items-center mb-3">
+                            <Button
+                                data-toggle="modal"
+                                data-target={"#request_new_dorm"}
+                                onClick={() => { }}
+                                variant="contained"
+                                size="small"
+                            >
+                                Apply for dormitory
+                            </Button>
+                            <TModalRequestNewDorm
+                                callbackFunction={() => GetDormitories(false)}
+                            />
+                        </div>
+                    }
+                    {
+                        // loading ? (
+                        //     <SkeletonLoader onViewMode="update" />
+                        // ) : filteredDormitories.length === 0 ? (
+                        //     <NoDataFound message="No dormitory request yet." />
+                        // ) : 
+                        (
+                            <div className="row g-3 mt-3">
+                                {filteredDormitories.map((dorm) => {
+                                    // console.log("dorm", dorm);
 
-                    <div className="d-flex justify-content-between align-items-center mb-3">
-                        <Button
-                            data-toggle="modal"
-                            data-target={"#request_new_dorm"}
-                            onClick={() => { }}
-                            variant="contained"
-                            size="small"
-                        >
-                            Apply for dormitory
-                        </Button>
-                        <TModalRequestNewDorm
-                            callbackFunction={() => GetDormitories(false)}
-                        />
-                    </div>
-                    {loading ? (
-                        <SkeletonLoader onViewMode="update" />
-                    ) : filteredDormitories.length === 0 ? (
-                        <NoDataFound message="No dormitory request yet." />
-                    ) : (
-                        <div className="row g-3 mt-3">
-                            {filteredDormitories.map((dorm) => {
-                                // console.log("dorm", dorm);
+                                    const statusClass =
+                                        dorm.app_tenant_status === "ACTIVE"
+                                            ? "bg-primary"
+                                            : dorm.app_tenant_status === "EXTENDING"
+                                                ? "bg-warning"
+                                                : dorm.app_tenant_status === "FOR PAYMENT"
+                                                    ? "bg-info"
+                                                    : dorm.app_tenant_status === "CANCELLED"
+                                                        ? "bg-danger"
+                                                        : dorm.app_tenant_status === "PENDING"
+                                                            ? "bg-warning"
+                                                            : "bg-secondary";
 
-                                const statusClass =
-                                    dorm.app_tenant_status === "ACTIVE"
-                                        ? "bg-primary"
-                                        : dorm.app_tenant_status === "EXTENDING"
-                                            ? "bg-warning"
-                                            : dorm.app_tenant_status === "FOR PAYMENT"
-                                                ? "bg-info"
-                                                : dorm.app_tenant_status === "CANCELLED"
-                                                    ? "bg-danger"
-                                                    : dorm.app_tenant_status === "PENDING"
-                                                        ? "bg-warning"
-                                                        : "bg-secondary";
-
-                                return (
-                                    <div
-                                        key={dorm.app_id}
-                                        className="col-xl-6 col-lg-6 col-md-12 col-sm-12 pb-2 p-1"
-                                    >
+                                    return (
                                         <div
-                                            className="border rounded bg-white h-100"
-                                            style={{ cursor: "pointer" }}
-                                            onClick={() => {
-                                                if (dorm.app_tenant_status !== 'PENDING') {
-                                                    navigate(`/welcome/trainee/dormitory/view/${dorm.app_trace_number}`);
-                                                } else {
-                                                    alert('Your Request is Still Pending')
-                                                }
-                                            }}
+                                            key={dorm.app_id}
+                                            className="col-xl-6 col-lg-6 col-md-12 col-sm-12 pb-2 p-1"
                                         >
-                                            <div className="card-body pt-3 pb-3">
-                                                <div className="d-flex align-items-start justify-content-between">
-                                                    <div className="flex-grow-1" style={{ minWidth: 0 }}>
-                                                        <div className="h6 mb-1 fw-semibold text-truncate">
-                                                            <span className="mr-2">{dorm.app_trace_number}</span>
-                                                            <span className='material-icons-outlined text-primary' style={{ fontSize: '14px' }}>
-                                                                {dorm?.app_tenant_process === "ONLINE" ? 'wifi' : 'directions_walk'}</span>
-                                                        </div>
+                                            <div
+                                                className="border rounded bg-white h-100"
+                                                style={{ cursor: "pointer" }}
+                                                onClick={() => {
+                                                    if (dorm.app_tenant_status !== 'PENDING') {
+                                                        navigate(`/welcome/trainee/dormitory/view/${dorm.app_trace_number}`);
+                                                    }
+                                                }}
+                                            >
+                                                <div className="card-body pt-3 pb-3">
+                                                    <div className="d-flex align-items-start justify-content-between">
+                                                        <div className="flex-grow-1" style={{ minWidth: 0 }}>
+                                                            <div className="h6 mb-1 fw-semibold text-truncate">
+                                                                <span className="mr-2">{dorm.app_trace_number}</span>
+                                                                <span className='material-icons-outlined text-primary' style={{ fontSize: '14px' }}>
+                                                                    {dorm?.app_tenant_process === "ONLINE" ? 'wifi' : 'directions_walk'}</span>
+                                                            </div>
 
-                                                        <div className="text-muted small text-truncate">
-                                                            For:<span className="pl-1 pr-1 text-bold"> {dorm.app_room_for_type}</span>
-                                                            <span className="pl-2 pr-2">•</span>
-                                                            Room Type:<span className="pl-1 pr-1 text-bold">{dorm.app_is_air_conditioned === "YES" ? 'AIR-CONDITIONED' : 'NON AIR-CONDITION'}</span>
+                                                            <div className="text-muted small text-truncate">
+                                                                For:<span className="pl-1 pr-1 text-bold"> {dorm.app_room_for_type}</span>
+                                                                <span className="pl-2 pr-2">•</span>
+                                                                Room Type:<span className="pl-1 pr-1 text-bold">
+                                                                    {dorm.app_is_air_conditioned === "YES"
+                                                                        ? 'AIR-CONDITIONED'
+                                                                        : 'NON AIR-CONDITION'
+                                                                    }
+                                                                </span>
+                                                            </div>
+                                                            <small className="text-muted small d-block mt-1">
+                                                                <span className="pr-2">
+                                                                    {formatDateToReadable(dorm.app_tenant_from_date)} -{" "}
+                                                                    {formatDateToReadable(dorm.app_tenant_to_date)}
+                                                                </span>
+                                                                <span
+                                                                    className={`badge pb-1 ms-2 ${statusClass}`}
+                                                                    style={{ fontSize: "10px" }}
+                                                                >
+                                                                    {dorm.app_tenant_status}
+                                                                </span>
+                                                            </small>
                                                         </div>
-                                                        <small className="text-muted small d-block mt-1">
-                                                            <span className="pr-2">
-                                                                {formatDateToReadable(dorm.app_tenant_from_date)} -{" "}
-                                                                {formatDateToReadable(dorm.app_tenant_to_date)}
-                                                            </span>
-                                                            <span
-                                                                className={`badge pb-1 ms-2 ${statusClass}`}
-                                                                style={{ fontSize: "10px" }}
-                                                            >
-                                                                {dorm.app_tenant_status}
-                                                            </span>
-                                                        </small>
-                                                    </div>
-                                                    <div>
-                                                        {dorm.app_tenant_status == 'PENDING' &&
-                                                            <IconButton
-                                                                size="small"
-                                                                onClick={(e) => {
-                                                                    e.stopPropagation();
-                                                                    handleOpenMenu(e, dorm);
-                                                                }}
-                                                            >
-                                                                <MoreVertIcon fontSize="small" />
-                                                            </IconButton>
-                                                        }
+                                                        <div>
+                                                            {dorm.app_tenant_status == 'PENDING' &&
+                                                                <IconButton
+                                                                    size="small"
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        handleOpenMenu(e, dorm);
+                                                                    }}
+                                                                >
+                                                                    <MoreVertIcon fontSize="small" />
+                                                                </IconButton>
+                                                            }
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    )}
+                                    );
+                                })}
+                            </div>
+                        )}
 
                     <Menu
                         anchorEl={menuAnchorEl}
@@ -281,7 +286,7 @@ const TDormitoryRequests = ({ type, callbackFunction }) => {
                         />
                     )}
                 </div>
-            </section>
+            </section >
         </>
     );
 };

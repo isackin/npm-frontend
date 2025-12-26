@@ -19,9 +19,11 @@ export default function ConfirmationModal({ id, title, message, type, callbackFu
             id={`ConfirmationModal_${id}`}
             size={'md'}
             headerClassName={'border-0'}
-            header={<>
+            header={
+            <>
                 <div className="mt-2"><strong>{title}</strong></div>
-            </>}
+            </>
+            }
             bodyClassName={'text-dark text-center pt-0'}
             body={
                 <>

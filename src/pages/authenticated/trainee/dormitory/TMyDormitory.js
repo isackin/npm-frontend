@@ -6,7 +6,13 @@ const TMyDormitory = () => {
     <section className="content border-0">
       <div className="container-fluid border-0">
         <div className="pt-3">
-          <div className="skeleton-box rounded" style={{ height: "80px", backgroundColor: "#c4cfe0ff" }}></div>
+          <AlertBox
+            type="warning"
+            bgColor="#fff3cd"
+            icon="exclamation-triangle"
+            title="Important: Overdue Book Penalties"
+            message="Failure to return books by the specified due date incurs daily late fees. These penalties accumulate until the book is returned. Multiple overdue incidents may lead to suspension of your borrowing privileges."
+          />
         </div>
 
         <div className="row p-1 pt-2">
@@ -37,9 +43,9 @@ const TMyDormitory = () => {
           <div className="col-xl-12 bg-white p-3 rounded">
             <div className="row">
 
-              <div className={`${isMobile ?' col-12' : 'col-8'} h-100`}>
+              <div className={`${isMobile ? ' col-12' : 'col-8'} h-100`}>
                 <strong>Room Details</strong>
-                <div className="skeleton-box rounded d-flex align-items-center" style={{ height: "200px", backgroundColor: "#f4f6f9" }}>
+                <div className="skeleton-box rounded d-flex align-items-center" style={{ height: "70px", backgroundColor: "#f4f6f9" }}>
 
                   <div className="col-12">
                     <div className="card-body">
@@ -77,16 +83,16 @@ const TMyDormitory = () => {
                       <div className="col-12">
                         <div className="card-header p-0 mb-3">
                           <div className="d-flex justify-content-between">
-                          <div className="skeleton-box rounded" style={{
-                            height: "24px",
-                            width: "200px",
-                            backgroundColor: "#e0e0e0"
-                          }}></div>
-                          <div className="skeleton-box rounded" style={{
-                            height: "24px",
-                            width: "50px",
-                            backgroundColor: "#e0e0e0"
-                          }}></div>
+                            <div className="skeleton-box rounded" style={{
+                              height: "24px",
+                              width: "200px",
+                              backgroundColor: "#e0e0e0"
+                            }}></div>
+                            <div className="skeleton-box rounded" style={{
+                              height: "24px",
+                              width: "50px",
+                              backgroundColor: "#e0e0e0"
+                            }}></div>
                           </div>
                         </div>
                       </div>
