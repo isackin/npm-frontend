@@ -11,13 +11,17 @@ const ATF = () => {
         <>
             <PageName pageName={[ 
                 {
+                    'name' : 'Enrollment',
+                    'last' : false
+                },
+                {
                     'name' : 'Training',
                     'last' : false
                 },
                 {
                     'name' : 'Training Fees',
                     'last' : true,
-                    'address' : '/welcome/admin/training/components/training-fees'
+                    'address' : '/welcome/admin/enrollment/training/training-fees'
                 }
             ]} />
 

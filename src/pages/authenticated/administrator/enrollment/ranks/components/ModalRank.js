@@ -1,30 +1,30 @@
 /* global $ */
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react';
+import useSystemURLCon from '../../../../../../hooks/useSystemURLCon';
+import useGetToken from '../../../../../../hooks/useGetToken';
+import { useNavigate } from 'react-router-dom';
 import useShowSubmitLoader from '../../../../../../hooks/useShowSubmitLoader';
 import useShowToaster from '../../../../../../hooks/useShowToaster';
-import { useNavigate } from 'react-router-dom';
-import useGetToken from '../../../../../../hooks/useGetToken';
 import axios from 'axios';
-import useSystemURLCon from '../../../../../../hooks/useSystemURLCon';
-import { FormControl, InputLabel, MenuItem, OutlinedInput, Select } from '@mui/material';
 import ModalTemplate from '../../../../components/ModalTemplate';
+import { FormControl, InputLabel, OutlinedInput } from '@mui/material';
 
-const ModalVoucher = ({ data, httpMethod, id, modalTitle, callbackFunction }) => {
+const ModalRank = ({ data, httpMethod, id, modalTitle, callbackFunction }) => {
     const { url } = useSystemURLCon();
     const { removeToken, getToken } = useGetToken();
     const navigate = useNavigate();
     const { SubmitLoadingAnim, setShowLoader, setProgress, setMethod } = useShowSubmitLoader();
     const { setOpenToast, Toast, setToastMessage, setToastStatus, setToastId } = useShowToaster();
 
+    const [type, setType] = useState('');
     const [name, setName] = useState('');
-    const [code, setCode] = useState('');
-    const [status, setStatus] = useState('');
+    const [shortName, setShortName] = useState('');
 
     useEffect(() => {
         if(data) {
             setName(data.name);
-            setCode(data.code);
-            setStatus(data.status);
+            setType(data.type);
+            setShortName(data.short_name);
         }
         return () => {};
     }, [data]);
@@ -35,21 +35,18 @@ const ModalVoucher = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
             setProgress(0);
             setOpenToast(false);
             setToastMessage("");
-            setToastId(`voucher_toast_${id}`);
+            setToastId(`rank_toast_${id}`);
             setMethod(httpMethod === "POST" ? 'POSTING...' : 'UPDATING...');
 
             const token = getToken('csrf-token');
             const formData = new FormData();
             formData.append('name', name);
-            formData.append('code', code);
+            formData.append('short_name', shortName);
+            formData.append('type', type);
             formData.append('httpMethod', httpMethod);
+            if(data) formData.append('documentId', id);
 
-            if(data) {
-                formData.append('documentId', id);
-                formData.append('status', status);
-            }
-
-            const response = await axios.post(`${url}/admin/masterlist/voucher/create_or_update_voucher`, formData, {
+            const response = await axios.post(`${url}/admin/enrollment/create_or_update_rank`, formData, {
                 onUploadProgress: (progressEvent) => {
                     if (progressEvent.total) {
                         const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
@@ -75,13 +72,13 @@ const ModalVoucher = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
             }
         } finally {
             setShowLoader(false);
-            $(`#voucher_${id}`).modal('hide');
+            $(`#rank_${id}`).modal('hide');
         }
     }
 
     const handleClose = () => {
         callbackFunction(false);
-        $(`#voucher_${id}`).modal('hide');
+        $(`#rank_${id}`).modal('hide');
     }
 
     return (
@@ -90,7 +87,7 @@ const ModalVoucher = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
             <SubmitLoadingAnim cls='loader' />
 
             <ModalTemplate 
-                id={`voucher_${id}`}
+                id={`rank_${id}`}
                 header={
                     <span className="modal-title">
                         <strong>{ modalTitle }</strong>
@@ -112,34 +109,28 @@ const ModalVoucher = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
                         </FormControl>
 
                         <FormControl fullWidth margin='dense' variant="outlined">
-                            <InputLabel htmlFor="code">Code <span className='text-danger'>*</span></InputLabel>
+                            <InputLabel htmlFor="shortName">Short Name <span className='text-danger'>*</span></InputLabel>
                             <OutlinedInput
                                 required
-                                value={code}
-                                onChange={(e) => setCode(e.target.value)}
-                                id="code"
+                                value={shortName}
+                                onChange={(e) => setShortName(e.target.value)}
+                                id="shortName"
                                 type="text"
-                                label="Code"
+                                label="Short Name"
                             />
                         </FormControl>
 
-                        {
-                            httpMethod === 'update' && <>
-                                <FormControl fullWidth margin='dense' variant="outlined">
-                                    <InputLabel id="demo-simple-status">Status</InputLabel>
-                                    <Select
-                                        labelId="demo-simple-status"
-                                        id="demo-simple-select"
-                                        value={status}
-                                        label="Status"
-                                        onChange={(e) => setStatus(e.target.value)}
-                                    >
-                                        <MenuItem value="ACTIVE"><span className='text-primary'>ACTIVE</span></MenuItem>
-                                        <MenuItem value="INACTIVE"><span className='text-danger'>INACTIVE</span></MenuItem>
-                                    </Select>
-                                </FormControl>
-                            </>
-                        }
+                        <FormControl fullWidth margin='dense' variant="outlined">
+                            <InputLabel htmlFor="type">Type <span className='text-danger'>*</span></InputLabel>
+                            <OutlinedInput
+                                required
+                                value={type}
+                                onChange={(e) => setType(e.target.value)}
+                                id="type"
+                                type="text"
+                                label="Type"
+                            />
+                        </FormControl>
                     </>
                 }
                 footer={
@@ -148,14 +139,18 @@ const ModalVoucher = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
                             <i className='fas fa-times text-danger mr-2'></i> Close
                         </button>
 
-                        <button type="button" onClick={() => ProcessModalFunc()} disabled={!name || !code} className={`btn btn-${ httpMethod === 'POST' ? 'primary' : 'warning' } elevation-1`}>
+                        <button type="button" onClick={() => ProcessModalFunc()} disabled={
+                            !name ||
+                            !shortName ||
+                            !type
+                        } className={`btn btn-${ httpMethod === 'POST' ? 'primary' : 'warning' } elevation-1`}>
                             <i className='fas fa-save mr-2'></i> { httpMethod === 'POST' ? 'Submit' : 'Save Changes' }
                         </button>
                     </>
                 }
-            /> 
+            />
         </>
     )
 }
 
-export default ModalVoucher;
+export default ModalRank;

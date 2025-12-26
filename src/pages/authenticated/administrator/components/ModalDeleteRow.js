@@ -42,6 +42,8 @@ const ModalDeleteRow = ({ id, url, message, modalTitle, callbackFunction }) => {
                 setToastMessage(response.data.message);
             }
         } catch (error) {
+            return console.log(error);
+            
             if(error.response.status === 500) {
                 removeToken();
                 navigate('/access-denied');

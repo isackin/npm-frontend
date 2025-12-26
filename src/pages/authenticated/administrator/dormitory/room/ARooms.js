@@ -90,7 +90,7 @@ const ARooms = ({ room_id }) => {
         {
             name: "Actions",
             cell: (row) => {
-                return <>
+                return row.has_data_count <= 0 ? <>
                     <button type="button" data-toggle="modal" onClick={() => {
                         setIsModalOpen('YES');
                         setModalOpenId(row.id);
@@ -98,7 +98,7 @@ const ARooms = ({ room_id }) => {
                     }} disabled={row.has_data_count > 0} data-target={`#data_row_${row.id}`} className={`btn btn-default btn-sm`}>
                         <i className='fas fa-trash text-danger mr-1'></i> Remove
                     </button>
-                </>
+                </> : <></>
             },
             ignoreRowClick: true,
             width: "180px"

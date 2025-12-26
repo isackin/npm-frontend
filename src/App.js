@@ -17,10 +17,10 @@ import AFinished from "./pages/authenticated/administrator/enrollment/trainee/AF
 import ABooks from "./pages/authenticated/administrator/library/book/ABooks";
 import ANewBook from "./pages/authenticated/administrator/library/book/ANewBook";
 import AGenre from "./pages/authenticated/administrator/library/book/components/AGenre";
-import ASchool from "./pages/authenticated/administrator/masterlist/school/ASchool";
-import ACourse from "./pages/authenticated/administrator/masterlist/school/ACourse";
-import ALicenses from "./pages/authenticated/administrator/masterlist/license/ALicenses";
-import ARanks from "./pages/authenticated/administrator/masterlist/ranks/ARanks";
+import ASchool from "./pages/authenticated/administrator/enrollment/school/ASchool";
+import ACourse from "./pages/authenticated/administrator/enrollment/school/ACourse";
+import ALicenses from "./pages/authenticated/administrator/enrollment/license/ALicenses";
+import ARanks from "./pages/authenticated/administrator/enrollment/ranks/ARanks";
 import ADormitories from "./pages/authenticated/administrator/dormitory/room/ADormitories";
 import ACreateRoom from "./pages/authenticated/administrator/dormitory/ACreateRoom";
 import AViewDormitory from "./pages/authenticated/administrator/dormitory/room/AViewDormitory";
@@ -30,8 +30,8 @@ import AViewBook from "./pages/authenticated/administrator/library/book/view/AVi
 import AViewAccount from "./pages/authenticated/administrator/my-account/AViewAccount";
 import AChangePassword from "./pages/authenticated/administrator/my-account/AChangePassword";
 import AAuditTrails from "./pages/authenticated/administrator/my-account/AAuditTrails";
-import AVouchers from "./pages/authenticated/administrator/masterlist/vouchers/AVouchers";
-import ASponsors from "./pages/authenticated/administrator/masterlist/sponsor/ASponsors";
+import AVouchers from "./pages/authenticated/administrator/enrollment/vouchers/AVouchers";
+import ASponsors from "./pages/authenticated/administrator/enrollment/sponsor/ASponsors";
 import AEmployers from "./pages/authenticated/administrator/masterlist/employers/AEmployers";
 import APositions from "./pages/authenticated/administrator/masterlist/positions/APositions";
 import ARoomRequest from "./pages/authenticated/administrator/dormitory/room-requests/ARoomRequest";
@@ -81,7 +81,15 @@ import TMTDeclined from "./pages/authenticated/trainee/my-trainings/TMTDeclined"
 import TMTEnrolled from "./pages/authenticated/trainee/my-trainings/TMTEnrolled";
 import TMTExpired from "./pages/authenticated/trainee/my-trainings/TMTExpired";
 import TMTFinished from "./pages/authenticated/trainee/my-trainings/TMTFinished";
+<<<<<<< HEAD
 import TMyDormitory from "./pages/authenticated/trainee/dormitory/TMyDormitory";
+=======
+import RRI from "./pages/authenticated/administrator/dormitory/room-requests/components/room-request-info/RRI";
+import DInventory from "./pages/authenticated/administrator/dormitory/inventory/DInventory";
+import DII from "./pages/authenticated/administrator/dormitory/inventory/DInventoryInfo/DII";
+import OUMyDormRequest from "./pages/authenticated/administrator/dormitory/other-user/request-dormitory/OUMyDormRequest";
+import OURequestDormitory from "./pages/authenticated/administrator/dormitory/other-user/request-dormitory/OURequestDormitory";
+>>>>>>> 19bce8c6b71727e9c72f2e30521f3520721a5e59
 
 const App = () => {
     const [isEnrolled, setIsEnrolled] = useState(true);
@@ -104,29 +112,37 @@ const App = () => {
 
                         {/* general routes */}
                         <Route path="/welcome/admin/dashboard" element={<ADashboard />} />
-                        <Route path="/welcome/admin/my-account/view-account" element={<AViewAccount />} />
-                        <Route path="/welcome/admin/my-account/change-password" element={<AChangePassword />} />
-                        <Route path="/welcome/admin/my-account/audit-trails" element={<AAuditTrails />} />
+                        <Route path="/welcome/admin/account-settings/view-account" element={<AViewAccount />} />
+                        <Route path="/welcome/admin/account-settings/change-password" element={<AChangePassword />} />
+                        <Route path="/welcome/admin/account-settings/audit-trails" element={<AAuditTrails />} />
+                        
                         {/* enrollment routes */}
-                        <Route path="/welcome/admin/trainee-application/for-verification" element={<AForVerification />} />
-                        <Route path="/welcome/admin/trainee-application/others" element={<AOthers />} />
-                        <Route path="/welcome/admin/trainee-application/enrolled" element={<AEnrolled />} />
-                        <Route path="/welcome/admin/trainee-application/finished" element={<AFinished />} />
+                        <Route path="/welcome/admin/enrollment/trainee-application/for-verification" element={<AForVerification />} />
+                        <Route path="/welcome/admin/enrollment/trainee-application/others" element={<AOthers />} />
+                        <Route path="/welcome/admin/enrollment/trainee-application/enrolled" element={<AEnrolled />} />
+                        <Route path="/welcome/admin/enrollment/trainee-application/finished" element={<AFinished />} />
 
-                        <Route path="/welcome/admin/training/modules" element={<AM />} />
-                        <Route path="/welcome/admin/training/training-fees" element={<ATF />} />
-                        <Route path="/welcome/admin/training/certificates" element={<ACertificate />} />
-                        <Route path="/welcome/admin/training/training-requirements" element={<ATrainingRequirements />} />
-                        <Route path="/welcome/admin/training/schedules" element={<ASchedule />} />
+                        <Route path="/welcome/admin/enrollment/training/modules" element={<AM />} />
+                        <Route path="/welcome/admin/enrollment/training/training-fees" element={<ATF />} />
+                        <Route path="/welcome/admin/enrollment/training/certificates" element={<ACertificate />} />
+                        <Route path="/welcome/admin/enrollment/training/training-requirements" element={<ATrainingRequirements />} />
+                        <Route path="/welcome/admin/enrollment/training/schedules" element={<ASchedule />} />
+
+                        <Route path="/welcome/admin/enrollment/schools" element={<ASchool />} />
+                        <Route path="/welcome/admin/enrollment/courses" element={<ACourse />} />
+                        <Route path="/welcome/admin/enrollment/vouchers" element={<AVouchers />} />
+                        <Route path="/welcome/admin/enrollment/sponsors" element={<ASponsors />} />
+                        <Route path="/welcome/admin/enrollment/licenses" element={<ALicenses />} />
+                        <Route path="/welcome/admin/enrollment/ranks" element={<ARanks />} />
 
                         {/* library routes */}
                         <Route path="/welcome/admin/library/books" element={<ABooks />} />
-                        <Route path="/welcome/admin/library/requests" element={<ALR />} />
-                        <Route path="/welcome/admin/library/requests/:trace_number" element={<AVR />} />
+                        <Route path="/welcome/admin/library/requests/:type" element={<ALR />} />
+                        <Route path="/welcome/admin/library/requests/:type/:trace_number" element={<AVR />} />
                         <Route path="/welcome/admin/library/create-walk-in-request" element={<ACreateWalkInRequest />} />
                         <Route path="/welcome/admin/library/books/list/:book_id" element={<AViewBook />} />
                         <Route path="/welcome/admin/library/book/new" element={<ANewBook />} />
-                        <Route path="/welcome/admin/library/components/genre" element={<AGenre />} />
+                        <Route path="/welcome/admin/library/genre" element={<AGenre />} />
                         
                         <Route path="/welcome/admin/library/my-requests" element={<LibraryOtherUserMyRequests />} />
                         <Route path="/welcome/admin/library/my-requests/view/:trace_number" element={<LMVR />} />
@@ -134,26 +150,29 @@ const App = () => {
 
                         {/* dormitory routes */}
                         <Route path="/welcome/admin/dormitory/dormitories" element={<ADormitories />} />
-                        <Route path="/welcome/admin/dormitory/room-requests" element={<ARoomRequest />} />
+                        <Route path="/welcome/admin/dormitory/requests/:type" element={<ARoomRequest />} />
+                        <Route path="/welcome/admin/dormitory/requests/:type/view/:trace_number" element={<RRI />} />
                         <Route path="/welcome/admin/dormitory/create-walk-in-request" element={<ACreateWalkInDormRequest />} />
                         <Route path="/welcome/admin/dormitory/dormitories/view/:room_id" element={<AViewDormitory />} />
                         <Route path="/welcome/admin/dormitory/new" element={<ACreateRoom />} />
+                        <Route path="/welcome/admin/dormitory/inventory" element={<DInventory />} />
+                        <Route path="/welcome/admin/dormitory/inventory/view/:control_number" element={<DII />} />
+
+                        <Route path="/welcome/admin/dormitory/my-requests" element={<OUMyDormRequest />} />
+                        {/* <Route path="/welcome/admin/dormitory/my-requests/view/:trace_number" element={<LMVR />} /> */}
+                        <Route path="/welcome/admin/dormitory/request-dormitory" element={<OURequestDormitory />} />
+                        
                         {/* masterlist routes */}
-                        <Route path="/welcome/admin/masterlist/schools" element={<ASchool />} />
-                        <Route path="/welcome/admin/masterlist/courses" element={<ACourse />} />
-                        <Route path="/welcome/admin/masterlist/vouchers" element={<AVouchers />} />
-                        <Route path="/welcome/admin/masterlist/sponsors" element={<ASponsors />} />
                         <Route path="/welcome/admin/masterlist/employers" element={<AEmployers />} />
                         <Route path="/welcome/admin/masterlist/positions" element={<APositions />} />
                         <Route path="/welcome/admin/masterlist/users" element={<AUsers />} />
                         <Route path="/welcome/admin/masterlist/users/:user_id" element={<AViewUser />} />
-                        <Route path="/welcome/admin/masterlist/licenses" element={<ALicenses />} />
-                        <Route path="/welcome/admin/masterlist/ranks" element={<ARanks />} />
-                        {/* invoice */}
-                        <Route path="/welcome/admin/invoices/pending" element={<AInvoicePending />} />
-                        <Route path="/welcome/admin/invoices/for-verification" element={<AInvoiceFV />} />
-                        <Route path="/welcome/admin/invoices/verified" element={<AInvoiceVerified />} />
-                        <Route path="/welcome/admin/invoices/others" element={<AInvoiceOthers />} />
+                        
+                        {/* cashier */}
+                        <Route path="/welcome/admin/cashier/pending" element={<AInvoicePending />} />
+                        <Route path="/welcome/admin/cashier/for-verification" element={<AInvoiceFV />} />
+                        <Route path="/welcome/admin/cashier/verified" element={<AInvoiceVerified />} />
+                        <Route path="/welcome/admin/cashier/others" element={<AInvoiceOthers />} />
                         
                         {/* ❗❗❗❗❗❗ ***** TRAINEE MENU ***** ❗❗❗❗❗❗ */}
                         <Route path="/welcome/trainee/dashboard" element={<TDashboard />} />

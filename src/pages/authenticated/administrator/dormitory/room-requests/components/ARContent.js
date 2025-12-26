@@ -10,11 +10,9 @@ import useDateFormat from '../../../../../../hooks/useDateFormat';
 import { Chip } from '@mui/material';
 import dayjs from 'dayjs';
 import DropdownMenu from '../../../../components/DropdowMenu';
-import AModalUpdateRequest from './AModalUpdateRequest';
-import ModalShowTraineeInfo from '../../../enrollment/trainee/components/ModalShowTraineeInfo';
 import useEchoBroadcast from '../../../../../../hooks/useEchoBroadCast';
 
-const ARContent = ({ type }) => {
+const ARContent = ({ type, rawType }) => {
     const { getToken, removeToken } = useGetToken();
     const navigate = useNavigate();
     const { url, urlWithoutToken } = useSystemURLCon();
@@ -27,7 +25,7 @@ const ARContent = ({ type }) => {
     useEffect(() => {
         GetRoomRequests(true);
         return () => {};
-    }, []);
+    }, [type]);
 
     useEffect(() => {
         if(echoInstance) {
@@ -50,9 +48,8 @@ const ARContent = ({ type }) => {
                 }
             });
 
-            if(response.status === 200) {
-                setRoomRequest(response.data.room_requests);
-            }
+            const processedData = response.data.room_requests.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
+            setRoomRequest(processedData);
         } catch (error) {
             return console.log(error);
             
@@ -67,36 +64,16 @@ const ARContent = ({ type }) => {
 
     const tableColumns = [
         {
-            name: "ID#",
-            selector: row => row.id,
+            name: "Trace#",
+            selector: row => row.trace_number,
             sortable: true,
-            width: "120px"
+            width: "200px"
         },
         {
-            name: "Trainee",
-            selector: row => `${row.trainee.fname} ${row.trainee.mname ?? ''} ${row.trainee.lname ?? ''} ${row.trainee.suffix ?? ''}`,
+            name: "Boarder",
+            selector: row => `${row.boarder.fname} ${row.boarder.mname ?? ''} ${row.boarder.lname ?? ''} ${row.boarder.suffix ?? ''}`,
             sortable: true,
-        },
-        {
-            name: "Type",
-            cell: (row) => (
-                <div className='text-center'>
-                        <Chip size="small" className="px-2 elevation-1" label={row.room_type} color={row.room_type === 'AIR-CONDITIONED' ? 'primary' : 'error'} />
-                </div> 
-            ),
-            sortable: true,
-            width: "230px"
-        },
-        {
-            name: "For",
-            selector: row => row.room_for_type,
-            cell: (row) => (
-                <div className='text-center'>
-                    <Chip size="small" className="px-2 elevation-1" label={row.room_for_type} color={row.room_for_type !== 'COUPLE' ? 'primary' : 'error'} />
-                </div> 
-            ),
-            sortable: true,
-            width: "120px"
+            width: "250px"
         },
         {
             name: "File",
@@ -115,77 +92,70 @@ const ARContent = ({ type }) => {
         },
         {
             name: "Room",
-            selector: row => row.dormitory_room ? row.dormitory_room.room_name : '--',
+            selector: row => row.dormitory_room ? `Room#${row.dormitory_room.id} - ${row.dormitory_room.dormitory.room_name}` : '--',
             sortable: true,
         },
         {
-            name: "Date Range",
-            selector: row => row.tenant_from_date ? `${formatDateToReadable(row.tenant_from_date)} -- ${formatDateToReadable(row.tenant_to_date)} (${dayjs(row.tenant_to_date).diff(row.tenant_from_date, 'day')} days)` : '--',
+            name: "Air-conditioned",
+            cell: (row) => (
+                <div className='text-center'>
+                    <Chip size="small" className="px-2 elevation-1" label={row.is_air_conditioned} color={row.is_air_conditioned === 'YES' ? 'primary' : 'error'} />
+                </div> 
+            ),
             sortable: true,
+            width: "150px"
+        },
+        {
+            name: "Process",
+            cell: (row) => (
+                <div className='text-center'>
+                    <Chip size="small" className="px-2 elevation-1" label={row.process_type} color={row.process_type === 'WALK-IN' ? 'primary' : 'warning'} />
+                </div> 
+            ),
+            sortable: true,
+            width: "150px"
+        },
+        {
+            name: "For",
+            selector: row => row.room_for_type,
+            cell: (row) => (
+                <div className='text-center'>
+                    <Chip size="small" className="px-2 elevation-1" label={row.room_for_type} color={row.room_for_type !== 'COUPLE' ? 'primary' : 'error'} />
+                </div> 
+            ),
+            sortable: true,
+            width: "130px"
         },
         {
             name: "Status",
             cell: (row) => (
                <div className='text-center'>
-                    <Chip size="small" className="px-2 elevation-1" label={row.tenant_status} color={row.tenant_status !== 'LOST' ? 'primary' : 'error'} />
+                    <Chip size="small" className="px-2 elevation-1" label={row.tenant_status} color={['ACTIVE', 'APPROVED', 'PAID'].includes(row.tenant_status) ? 'success' : (['CANCELLED', 'TERMINATED', 'REJECTED'].includes(row.tenant_status) ? 'error' : 'warning')} />
                </div> 
             ),
             sortable: true,
-            width: "150px"
+            width: "160px"
         },
         {
             name: "Actions",
             cell: (row) => {
                 const menuItems = [
                     {
-                        'icon' : 'visibility',
+                        'icon' : 'launch',
                         'url' : '#',
                         'data-toggle' : 'modal',
-                        'data-target' : `#trainee_info_${row.id}`,
+                        'data-target' : `#`,
                         'id' : 'f',
                         'textColor' : '',
-                        'onClick' : () => setIsModalOpen(true),
-                        'label' : 'View Requester'
-                    },
-                    {
-                        'icon' : 'edit',
-                        'url' : '#',
-                        'data-toggle' : 'modal',
-                        'data-target' : `#update_request_${row.id}`,
-                        'id' : 'f',
-                        'textColor' : '',
-                        'onClick' : () => setIsModalOpen(true),
-                        'label' : 'Update Request'
+                        'onClick' : () => navigate(`/welcome/admin/dormitory/requests/${rawType}/view/${row.trace_number}`),
+                        'label' : 'View Request'
                     }
                 ];
 
-                return <>
-                    <DropdownMenu id={row.id} menuItems={menuItems} />
-
-                    <ModalShowTraineeInfo 
-                        id={row.id}
-                        data={row}
-                        modalTitle="View Requester"
-                        callbackFunction={(e) => {
-                            GetRoomRequests(false);
-                            setIsModalOpen(e);
-                        }}
-                    />
-
-                    <AModalUpdateRequest
-                        id={row.id}
-                        data={row}
-                        canUpdateRoom={true}
-                        anUpdateRoom={true}
-                        modalTitle="Update Request"
-                        callbackFunction={(e) => {
-                            GetRoomRequests(false);
-                            setIsModalOpen(e);
-                        }}
-                    />
-                </>
+                return <DropdownMenu id={row.id} menuItems={menuItems} />;
             },
-            ignoreRowClick: true
+            ignoreRowClick: true,
+            width: "100px"
         },
     ];
 

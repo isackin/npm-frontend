@@ -1,24 +1,23 @@
-import { useEffect, useState } from 'react'
-import PageName from '../../../components/PageName'
-import useGetToken from '../../../../../hooks/useGetToken';
-import { useNavigate } from 'react-router-dom';
-import useSystemURLCon from '../../../../../hooks/useSystemURLCon';
-import ModalDeleteRow from '../../components/ModalDeleteRow';
-import { Chip } from '@mui/material';
-import SkeletonLoader from '../../../components/SkeletonLoader/SkeletonLoader';
-import NMPDataTable from '../../../components/NMPDataTable/NMPDataTable';
-import NoDataFound from '../../../components/NoDataFound';
-import axios from 'axios';
-import ModalVoucher from './components/ModalVoucher';
-import DropdownMenu from '../../../components/DropdowMenu';
-import useEchoBroadcast from '../../../../../hooks/useEchoBroadCast';
+import { useEffect, useState } from "react";
+import PageName from "../../../components/PageName";
+import SkeletonLoader from "../../../components/SkeletonLoader/SkeletonLoader";
+import NMPDataTable from "../../../components/NMPDataTable/NMPDataTable";
+import NoDataFound from "../../../components/NoDataFound";
+import axios from "axios";
+import useGetToken from "../../../../../hooks/useGetToken";
+import { useNavigate } from "react-router-dom";
+import useSystemURLCon from "../../../../../hooks/useSystemURLCon";
+import ModalDeleteRow from "../../components/ModalDeleteRow";
+import DropdownMenu from "../../../components/DropdowMenu";
+import useEchoBroadcast from "../../../../../hooks/useEchoBroadCast";
+import ModalRank from "./components/ModalRank";
 
-const AVouchers = () => {
-    const { getToken, removeToken } = useGetToken();
+const ARanks = () => {
+    const { removeToken, getToken } = useGetToken();
     const navigate = useNavigate();
     const { url } = useSystemURLCon();
-    const [vouchers, setVouchers] = useState([]);
     const [isFetching, setIsFetching] = useState(true);
+    const [ranks, setRanks] = useState([]);
     const { echoInstance } = useEchoBroadcast();
 
     const [modalOpenId, setModalOpenId] = useState(0);
@@ -27,34 +26,32 @@ const AVouchers = () => {
     const [modalData, setModalData] = useState(null);
 
     useEffect(() => {
-        GetVouchers(true);
+        GetRanks(true);
         return () => {};
     }, []);
 
     useEffect(() => {
         if(echoInstance) {
-            const channelName = "initialize-masterlist-updates"; 
-            echoInstance.private(channelName).listen('BEMasterlist', (_) => isModalOpen === "NO" && GetVouchers(false));
+            const channelName = "initialize-trainings-updates"; 
+            echoInstance.private(channelName).listen('BETraining', (_) => isModalOpen === "NO" && GetRanks(false));
             return () => echoInstance.leave(channelName);
         }
     }, [echoInstance, isModalOpen]);
 
-    const GetVouchers = async (isInitialLoad) => {
+    const GetRanks = async (isInitialLoad) => {
         try {
             setIsFetching(isInitialLoad);
-
+            
             const token = getToken('csrf-token');
-            const response = await axios.get(`${url}/admin/masterlist/voucher/get_vouchers`, {
+            const response = await axios.get(`${url}/admin/enrollment/get_ranks`, {
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
                 }
             });
 
-            if(response.status === 200) {
-                const processedData = response.data.vouchers.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
-                setVouchers(processedData);
-            }
-        } catch (error) {
+            const processedData = response.data.ranks.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
+            setRanks(processedData);
+        } catch(error) {
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');
@@ -69,29 +66,23 @@ const AVouchers = () => {
             name: "ID#",
             selector: row => row.id,
             sortable: true,
-            minWidth: "120px",  
-            maxWidth: "120px",
+            width: "130px",
+            style: { whiteSpace: "nowrap" },
         },
         {
             name: "Name",
             selector: row => row.name,
-            sortable: true,
+            sortable: true
         },
         {
-            name: "Code",
-            selector: row => row.code,
-            sortable: true,
+            name: "Short Name",
+            selector: row => row.short_name,
+            sortable: true
         },
         {
-            name: "Status",
-            cell: (row) => (
-               <div className='text-center'>
-                    <Chip size="small" className="px-2 elevation-1" label={row.status} color={row.status === 'ACTIVE' ? 'primary' : 'error'} />
-               </div> 
-            ),
-            sortable: true,
-            minWidth: "150px",  
-            maxWidth: "150px",
+            name: "Type",
+            selector: row => row.type,
+            sortable: true
         },
         {
             name: "Actions",
@@ -101,7 +92,7 @@ const AVouchers = () => {
                         'icon' : 'create',
                         'url' : '#',
                         'data-toggle' : 'modal',
-                        'data-target' : `#voucher_${row.id}`,
+                        'data-target' : `#rank_${row.id}`,
                         'id' : 'f',
                         'textColor' : '',
                         'onClick' : () => {
@@ -110,9 +101,12 @@ const AVouchers = () => {
                             setModalOpenId(row.id);
                             setModalIndex(0);
                         },
-                        'label' : 'Update Voucher'
-                    },
-                    {
+                        'label' : 'Update Rank'
+                    }
+                ];
+
+                if(row.has_data_count === 0) {
+                    menuItems.push({
                         'icon' : 'delete',
                         'url' : '#',
                         'data-toggle' : 'modal',
@@ -125,28 +119,28 @@ const AVouchers = () => {
                             setModalIndex(1);
                         },
                         'label' : 'Remove'
-                    }
-                ];
+                    });
+                }
 
-                return <DropdownMenu id={row.id} menuItems={menuItems} />;
+                return <>
+                    <DropdownMenu id={row.id} menuItems={menuItems} />
+                </>
             },
-            ignoreRowClick: true,
-            allowOverflow: true,
-            button: true,
+            ignoreRowClick: true
         },
     ];
 
     return (
         <>
-            <PageName pageName={[
+            <PageName pageName={[ 
                 {
-                    'name' : 'Masterlist',
+                    'name' : 'Enrollment',
                     'last' : false
                 },
                 {
-                    'name' : 'Vouchers',
+                    'name' : 'Ranks',
                     'last' : true,
-                    'url'  : '/welcome/admin/masterlist/vouchers'
+                    'address' : '/welcome/admin/enrollment/ranks'
                 }
             ]} />
 
@@ -154,26 +148,26 @@ const AVouchers = () => {
                 <div className="container-fluid">
                     {
                         !isFetching &&
-                        <button data-toggle="modal" data-target="#voucher_0" onClick={() => {
+                        <button data-toggle="modal" data-target="#rank_0" onClick={() => {
                             setIsModalOpen('YES');
                             setModalOpenId(0);
                             setModalIndex(0);
                             setModalData(null);
                         }} className="btn btn-default btn-sm mb-2">
-                            <i className="fas fa-plus mr-1 text-primary"></i> Create New Voucher
+                            <i className="fas fa-plus mr-1 text-primary"></i> Create New Rank
                         </button>
                     }
 
                     {
                         modalIndex === 0 &&
-                        <ModalVoucher 
+                        <ModalRank 
                             data={modalData} 
                             httpMethod={modalData ? 'UPDATE' : "POST"}
                             id={modalOpenId}
-                            modalTitle={`${modalData ? 'Update' : "Create"} Voucher`}
+                            modalTitle={`${modalData ? 'Update' : "Create"} Rank`}
                             callbackFunction={() => {
                                 setIsModalOpen('NO');
-                                GetVouchers(false);
+                                GetRanks(false);
                                 setModalData(null);
                                 setModalIndex(null);
                             }}
@@ -184,12 +178,12 @@ const AVouchers = () => {
                         modalIndex === 1 &&
                         <ModalDeleteRow
                             id={modalOpenId}
-                            modalTitle={`Remove Voucher`}
-                            url={`${url}/admin/masterlist/voucher/remove_voucher`}
-                            message="Are you sure you want to remove this voucher? This cannot be undone."
+                            modalTitle={`Remove Certificate`}
+                            url={`${url}/admin/enrollment/remove_rank`}
+                            message="Are you sure you want to remove this rank? This cannot be undone."
                             callbackFunction={() => {
                                 setIsModalOpen('NO');
-                                GetVouchers(false);
+                                GetRanks(false);
                                 setModalData(null);
                                 setModalIndex(null);
                             }}
@@ -201,17 +195,17 @@ const AVouchers = () => {
                             <div className="card border-0 shadow-0 elevation-0 rounded-0 bg-white">
                                 <div className="card-body">
                                     {
-                                        isFetching 
+                                        isFetching
                                             ? <SkeletonLoader onViewMode="update" />
-                                            : vouchers.length > 0
+                                            : ranks.length > 0
                                                 ? <NMPDataTable 
                                                     withExport
                                                     progressPending={isFetching}
                                                     columns={tableColumns} 
-                                                    data={vouchers}
+                                                    data={ranks}
                                                     selectableRows={false}
                                                     selectedRows={null}
-                                                /> : <NoDataFound message="No vouchers yet." />
+                                                /> : <NoDataFound message="No ranks found." />
                                     }
                                 </div>
                             </div>
@@ -223,4 +217,4 @@ const AVouchers = () => {
     )
 }
 
-export default AVouchers
+export default ARanks;

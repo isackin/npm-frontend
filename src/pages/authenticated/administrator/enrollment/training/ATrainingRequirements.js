@@ -44,7 +44,7 @@ const ATrainingRequirements = () => {
             setIsFetching(isInitialLoad);
             
             const token = getToken('csrf-token');
-            const response = await axios.get(`${url}/admin/trainings/get_requirements`, {
+            const response = await axios.get(`${url}/admin/enrollment/get_requirements`, {
                 headers: {
                     Authorization: `Bearer ${token}`,
                 }
@@ -163,6 +163,10 @@ const ATrainingRequirements = () => {
         <>
             <PageName pageName={[ 
                 {
+                    'name' : 'Enrollment',
+                    'last' : false
+                },
+                {
                     'name' : 'Training',
                     'last' : false
                 },
@@ -210,7 +214,7 @@ const ATrainingRequirements = () => {
                         <ModalDeleteRow
                             id={modalOpenId}
                             modalTitle={`Remove Requirement`}
-                            url={`${url}/admin/trainings/training-requirements/remove_trequirement`}
+                            url={`${url}/admin/enrollment/training-requirements/remove_trequirement`}
                             message="Are you sure you want to remove this requirement? This cannot be undone."
                             callbackFunction={() => {
                                 setIsModalOpen('NO');

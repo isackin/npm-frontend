@@ -43,7 +43,7 @@ const ATrainingFees = () => {
             setIsFetching(isInitialLoad);
             
             const token = getToken('csrf-token');
-            const response = await axios.get(`${url}/admin/trainings/get_training_fees`, {
+            const response = await axios.get(`${url}/admin/enrollment/get_training_fees`, {
                 headers: {
                     Authorization: `Bearer ${token}`,
                 }
@@ -181,7 +181,7 @@ const ATrainingFees = () => {
                 <ModalDeleteRow
                     id={modalOpenId}
                     modalTitle={`Remove Certificate`}
-                    url={`${url}/admin/trainings/remove_training_fee`}
+                    url={`${url}/admin/enrollment/remove_training_fee`}
                     message="Are you sure you want to remove this Training Fee? This cannot be undone."
                     callbackFunction={() => {
                         setIsModalOpen('NO');

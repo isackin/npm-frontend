@@ -5,7 +5,7 @@ import axios from 'axios';
 import useGetToken from './useGetToken';
 import { useNavigate } from 'react-router-dom';
 
-const useGetBookReservationCount = (useCurrentUser = false, customUrl) => {
+const useGetBookReservationCount = (useCurrentUser = false, customUrl, prefix = '', useNow = true) => {
     const { getToken, removeToken } = useGetToken();
     const navigate = useNavigate();
     const { userData } = useGetCurrentUser();
@@ -15,7 +15,7 @@ const useGetBookReservationCount = (useCurrentUser = false, customUrl) => {
     const GetBookReservationCount = async () => {
         try {
             const token = getToken('csrf-token');
-            const response = await axios.post(`${url}/${customUrl}`, {
+            const response = await axios.post(`${url}/${prefix}/${customUrl}`, {
                 userId: useCurrentUser ? userData?.id : null
             }, {
                 headers: { Authorization: `Bearer ${token}` }
@@ -23,18 +23,16 @@ const useGetBookReservationCount = (useCurrentUser = false, customUrl) => {
             
             setReservationCount(response.data.reservationCount);
         } catch (error) {
-            return console.log(error);
-            
             removeToken('csrf-token');
             navigate('/access-denied');
         }
     };
 
     useEffect(() => {
-        if(userData) {
-            GetBookReservationCount();   
+        if(userData && customUrl) {
+            useNow && GetBookReservationCount();   
         }
-    }, [useCurrentUser, customUrl, userData]);
+    }, [useCurrentUser, customUrl, userData, useNow]);
 
     return { reservationCount, refreshCount: GetBookReservationCount };
 }

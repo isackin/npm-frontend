@@ -1,24 +1,24 @@
-import { useEffect, useState } from 'react'
-import PageName from '../../../components/PageName'
-import useGetToken from '../../../../../hooks/useGetToken';
-import { Link, useNavigate } from 'react-router-dom';
-import useSystemURLCon from '../../../../../hooks/useSystemURLCon';
-import ModalDeleteRow from '../../components/ModalDeleteRow';
-import { Chip } from '@mui/material';
-import SkeletonLoader from '../../../components/SkeletonLoader/SkeletonLoader';
-import NMPDataTable from '../../../components/NMPDataTable/NMPDataTable';
-import NoDataFound from '../../../components/NoDataFound';
-import axios from 'axios';
-import ModalSponsor from './components/ModalSponsor';
-import DropdownMenu from '../../../components/DropdowMenu';
-import useEchoBroadcast from '../../../../../hooks/useEchoBroadCast';
+import { useEffect, useState } from "react";
+import axios from "axios";
+import useGetToken from "../../../../../hooks/useGetToken";
+import { Link, useNavigate } from "react-router-dom";
+import useSystemURLCon from "../../../../../hooks/useSystemURLCon";
+import { Chip } from "@mui/material";
+import ModalCourse from "./modals-create-or-update/ModalCourse";
+import PageName from "../../../components/PageName";
+import SkeletonLoader from "../../../components/SkeletonLoader/SkeletonLoader";
+import NMPDataTable from "../../../components/NMPDataTable/NMPDataTable";
+import NoDataFound from "../../../components/NoDataFound";
+import ModalDeleteRow from "../../components/ModalDeleteRow";
+import DropdownMenu from "../../../components/DropdowMenu";
+import useEchoBroadcast from "../../../../../hooks/useEchoBroadCast";
 
-const ASponsors = () => {
-    const { getToken, removeToken } = useGetToken();
+const ACourse = () => {
+    const { removeToken, getToken } = useGetToken();
     const navigate = useNavigate();
     const { url } = useSystemURLCon();
-    const [sponsors, setSponsors] = useState([]);
     const [isFetching, setIsFetching] = useState(true);
+    const [courses, setCourses] = useState([]);
     const { echoInstance } = useEchoBroadcast();
 
     const [modalOpenId, setModalOpenId] = useState(0);
@@ -27,34 +27,32 @@ const ASponsors = () => {
     const [modalData, setModalData] = useState(null);
 
     useEffect(() => {
-        GetSponsors(true);
+        GetCourses(true);
         return () => {};
     }, []);
 
     useEffect(() => {
         if(echoInstance) {
             const channelName = "initialize-masterlist-updates"; 
-            echoInstance.private(channelName).listen('BEMasterlist', (_) => isModalOpen === "NO" && GetSponsors(false));
+            echoInstance.private(channelName).listen('BEMasterlist', (_) => isModalOpen === "NO" && GetCourses(false));
             return () => echoInstance.leave(channelName);
         }
     }, [echoInstance, isModalOpen]);
 
-    const GetSponsors = async (isInitialLoad) => {
+    const GetCourses = async (isInitialLoad) => {
         try {
             setIsFetching(isInitialLoad);
-
+            
             const token = getToken('csrf-token');
-            const response = await axios.get(`${url}/admin/masterlist/sponsor/get_sponsors`, {
+            const response = await axios.get(`${url}/admin/enrollment/get_courses`, {
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
                 }
             });
-
-            if(response.status === 200) {
-                const processedData = response.data.sponsors.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
-                setSponsors(processedData);
-            }
-        } catch (error) {
+            
+            const processedData = response.data.courses.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
+            setCourses(processedData);
+        } catch(error) {
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');
@@ -69,28 +67,25 @@ const ASponsors = () => {
             name: "ID#",
             selector: row => row.id,
             sortable: true,
-            minWidth: "120px",  
-            maxWidth: "120px",
+            minWidth: "130px",
+            maxWidth: "130px",
+            style: { whiteSpace: "nowrap" },
         },
         {
             name: "Name",
-            selector: row => row.name,
-            sortable: true,
-        },
-        {
-            name: "Short Name",
-            selector: row => row.short_name,
+            selector: row => row.course_name,
             sortable: true,
         },
         {
             name: "Status",
+            selector: row => row.course_status,
             cell: (row) => (
                <div className='text-center'>
-                    <Chip size="small" className="px-2 elevation-1" label={row.status} color={row.status === 'ACTIVE' ? 'primary' : 'error'} />
+                    <Chip size="small" className="px-2 elevation-1" label={row.course_status} color={row.course_status === 'ACTIVE' ? 'primary' : 'error'} />
                </div> 
             ),
             sortable: true,
-            minWidth: "150px",  
+            minWidth: "150px",
             maxWidth: "150px",
         },
         {
@@ -101,7 +96,7 @@ const ASponsors = () => {
                         'icon' : 'create',
                         'url' : '#',
                         'data-toggle' : 'modal',
-                        'data-target' : `#sponsor_${row.id}`,
+                        'data-target' : `#course_${row.id}`,
                         'id' : 'f',
                         'textColor' : '',
                         'onClick' : () => {
@@ -110,9 +105,12 @@ const ASponsors = () => {
                             setModalOpenId(row.id);
                             setModalIndex(0);
                         },
-                        'label' : 'Update Sponsor'
-                    },
-                    {
+                        'label' : 'Update Course'
+                    }
+                ];
+
+                if(row.has_data_count === 0) {
+                    menuItems.push({
                         'icon' : 'delete',
                         'url' : '#',
                         'data-toggle' : 'modal',
@@ -125,8 +123,8 @@ const ASponsors = () => {
                             setModalIndex(1);
                         },
                         'label' : 'Remove'
-                    }
-                ];
+                    });
+                }
 
                 return <DropdownMenu id={row.id} menuItems={menuItems} />;
             },
@@ -138,15 +136,15 @@ const ASponsors = () => {
 
     return (
         <>
-            <PageName pageName={[
+            <PageName pageName={[ 
                 {
-                    'name' : 'Masterlist',
+                    'name' : 'Enrollment',
                     'last' : false
                 },
                 {
-                    'name' : 'Sponsors',
+                    'name' : 'Courses',
                     'last' : true,
-                    'url'  : '/welcome/admin/masterlist/sponsors'
+                    'address' : '/welcome/admin/enrollment/courses'
                 }
             ]} />
 
@@ -154,26 +152,26 @@ const ASponsors = () => {
                 <div className="container-fluid">
                     {
                         !isFetching &&
-                        <button data-toggle="modal" data-target="#sponsor_0" onClick={() => {
+                        <button data-toggle="modal" data-target="#course_0" onClick={() => {
                             setIsModalOpen('YES');
                             setModalOpenId(0);
                             setModalIndex(0);
                             setModalData(null);
                         }} className="btn btn-default btn-sm mb-2">
-                            <i className="fas fa-plus mr-1 text-primary"></i> Create New Sponsor
+                            <i className="fas fa-plus mr-1 text-primary"></i> Create New Course
                         </button>
                     }
 
                     {
                         modalIndex === 0 &&
-                        <ModalSponsor 
+                        <ModalCourse 
                             data={modalData} 
                             httpMethod={modalData ? 'UPDATE' : "POST"}
                             id={modalOpenId}
-                            modalTitle={`${modalData ? 'Update' : "Create"} Sponsor`}
+                            modalTitle={`${modalData ? 'Update' : "Create"} Course`}
                             callbackFunction={() => {
                                 setIsModalOpen('NO');
-                                GetSponsors(false);
+                                GetCourses(false);
                                 setModalData(null);
                                 setModalIndex(null);
                             }}
@@ -184,12 +182,12 @@ const ASponsors = () => {
                         modalIndex === 1 &&
                         <ModalDeleteRow
                             id={modalOpenId}
-                            modalTitle={`Remove Sponsor`}
-                            url={`${url}/admin/masterlist/sponsor/remove_sponsor`}
-                            message="Are you sure you want to remove this sponsor? This cannot be undone."
+                            modalTitle={`Remove Course`}
+                            url={`${url}/admin/enrollment/remove_course`}
+                            message="Are you sure you want to remove this course? This cannot be undone."
                             callbackFunction={() => {
                                 setIsModalOpen('NO');
-                                GetSponsors(false);
+                                GetCourses(false);
                                 setModalData(null);
                                 setModalIndex(null);
                             }}
@@ -201,17 +199,17 @@ const ASponsors = () => {
                             <div className="card border-0 shadow-0 elevation-0 rounded-0 bg-white">
                                 <div className="card-body">
                                     {
-                                        isFetching 
+                                        isFetching
                                             ? <SkeletonLoader onViewMode="update" />
-                                            : sponsors.length > 0
+                                            : courses.length > 0
                                                 ? <NMPDataTable 
                                                     withExport
                                                     progressPending={isFetching}
                                                     columns={tableColumns} 
-                                                    data={sponsors}
+                                                    data={courses}
                                                     selectableRows={false}
                                                     selectedRows={null}
-                                                /> : <NoDataFound message="No sponsors yet." />
+                                                /> : <NoDataFound message="No courses found." />
                                     }
                                 </div>
                             </div>
@@ -223,4 +221,4 @@ const ASponsors = () => {
     )
 }
 
-export default ASponsors
+export default ACourse;

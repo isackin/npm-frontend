@@ -28,13 +28,13 @@ const ModalCertificate = ({ data, httpMethod, modalOpenId, id, modalTitle, callb
     useEffect(() => {
         GetModules();
 
-        if(data && modalOpenId === id) {
+        if(data) {
             setName(data.name);
             setHeader(data.header);
             setHeader1(data.header_1);
             setHeader2(data.header_2);
             setBody(data.body);
-            setModule(data.course_module_id);
+            alert(data.course_module_id);
         }
         return () => {};
     }, [data]);
@@ -59,7 +59,7 @@ const ModalCertificate = ({ data, httpMethod, modalOpenId, id, modalTitle, callb
             formData.append('httpMethod', httpMethod);
             if(data) formData.append('documentId', id);
 
-            const response = await axios.post(`${url}/admin/trainings/create_or_update_certificate`, formData, {
+            const response = await axios.post(`${url}/admin/enrollment/create_or_update_certificate`, formData, {
                 onUploadProgress: (progressEvent) => {
                     if (progressEvent.total) {
                         const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
@@ -94,7 +94,7 @@ const ModalCertificate = ({ data, httpMethod, modalOpenId, id, modalTitle, callb
             setIsFetching(true);
             
             const token = getToken('csrf-token');
-            const response = await axios.get(`${url}/admin/trainings/get_modules`, {
+            const response = await axios.get(`${url}/admin/enrollment/get_modules`, {
                 headers: {
                     Authorization: `Bearer ${token}`,
                 }
@@ -148,6 +148,7 @@ const ModalCertificate = ({ data, httpMethod, modalOpenId, id, modalTitle, callb
                                             disablePortal
                                             options={modules}
                                             getOptionLabel={(option) => option.name}
+                                            value={module ? modules.find(e => e.id === module) : null}
                                             onChange={(e, value) => setModule(value ? value.id : '')}
                                             fullWidth
                                             renderInput={(params) => <TextField {...params} label="Module" />}

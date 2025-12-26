@@ -208,7 +208,7 @@ const ACreateWalkInRequest = ({ callbackFunction }) => {
 
     return (
         <>
-            <Toast callbackFunction={() => toastStatus === 'success' ? navigate('/welcome/admin/library/requests') : {}} />
+            <Toast callbackFunction={() => toastStatus === 'success' ? navigate('/welcome/admin/library/requests/all') : {}} />
             <SubmitLoadingAnim cls='loader' isLoading={true} />
 
             <PageName pageName={[ 

@@ -38,7 +38,7 @@ const AModalNewSchedule = ({ data, httpMethod, modalOpenId, id, modalTitle, call
     useEffect(() => { 
         GetData();
 
-        if(modalOpenId === id && data) {
+        if(data) {
             setModule(data.main.course_module_id);
             setStatus(data.main.status);
             setDailyHour(data.main.daily_hours);
@@ -59,7 +59,7 @@ const AModalNewSchedule = ({ data, httpMethod, modalOpenId, id, modalTitle, call
             setIsFetching(isFetching);
             
             const token = getToken('csrf-token');
-            const response = await axios.get(`${url}/admin/trainings/get_modules`, {
+            const response = await axios.get(`${url}/admin/enrollment/get_modules`, {
                 headers: {
                     Authorization: `Bearer ${token}`,
                 }
@@ -103,7 +103,7 @@ const AModalNewSchedule = ({ data, httpMethod, modalOpenId, id, modalTitle, call
                 formData.append('status', status);
             }
 
-            const response = await axios.post(`${url}/admin/trainings/create_or_update_schedule`, formData, {
+            const response = await axios.post(`${url}/admin/enrollment/create_or_update_schedule`, formData, {
                 onUploadProgress: (progressEvent) => {
                     if (progressEvent.total) {
                         const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);

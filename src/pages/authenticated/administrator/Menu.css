@@ -2,3 +2,7 @@
     background: url('/public/system-images/bg-image.png') no-repeat;
     background-size: cover;
 }
+
+.sidebar:hover {
+    scrollbar-width: none !important;
+}

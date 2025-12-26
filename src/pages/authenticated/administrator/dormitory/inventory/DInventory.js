@@ -1,23 +1,25 @@
 import { useEffect, useState } from "react";
-import useGetToken from "../../../../../hooks/useGetToken";
+import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import useGetToken from "../../../../../hooks/useGetToken";
 import useSystemURLCon from "../../../../../hooks/useSystemURLCon";
 import useEchoBroadcast from "../../../../../hooks/useEchoBroadCast";
-import axios from "axios";
 import DropdownMenu from "../../../components/DropdowMenu";
-import ModalDeleteRow from "../../components/ModalDeleteRow";
-import ModalLicense from "./components/ModalLicense";
 import PageName from "../../../components/PageName";
+import ModalDeleteRow from "../../components/ModalDeleteRow";
 import SkeletonLoader from "../../../components/SkeletonLoader/SkeletonLoader";
 import NMPDataTable from "../../../components/NMPDataTable/NMPDataTable";
 import NoDataFound from "../../../components/NoDataFound";
+import ProfilePictureWithOnLoad from "../../components/ProfilePictureWithOnLoad";
+import DIModalCreate from "./components/DIModalCreate";
+import { Chip } from "@mui/material";
 
-const ALicenses = () => {
+const DInventory = () => {
     const { removeToken, getToken } = useGetToken();
     const navigate = useNavigate();
-    const { url } = useSystemURLCon();
+    const { url, urlWithoutToken } = useSystemURLCon();
     const [isFetching, setIsFetching] = useState(true);
-    const [licenses, setLicense] = useState([]);
+    const [items, setItems] = useState([]);
     const { echoInstance } = useEchoBroadcast();
 
     const [modalOpenId, setModalOpenId] = useState(0);
@@ -26,31 +28,31 @@ const ALicenses = () => {
     const [modalData, setModalData] = useState(null);
 
     useEffect(() => {
-        GetLicenses(true);
+        GetDormitoryInventory(true);
         return () => {};
     }, []);
 
     useEffect(() => {
         if(echoInstance) {
-            const channelName = "initialize-masterlist-updates"; 
-            echoInstance.private(channelName).listen('BEMasterlist', (_) => isModalOpen === "NO" && GetLicenses(false));
+            const channelName = "initialize-dormitory-updates"; 
+            echoInstance.private(channelName).listen('BEDormitory', (_) => isModalOpen === "NO" && GetDormitoryInventory(false));
             return () => echoInstance.leave(channelName);
         }
     }, [echoInstance, isModalOpen]);
 
-    const GetLicenses = async (isInitialLoad) => {
+    const GetDormitoryInventory = async (isInitialLoad) => {
         try {
             setIsFetching(isInitialLoad);
             
             const token = getToken('csrf-token');
-            const response = await axios.get(`${url}/admin/masterlist/license/get_licenses`, {
+            const response = await axios.get(`${url}/admin/dormitory/get_inventories`, {
                 headers: {
                     Authorization: `Bearer ${token}`,
                 }
             });
-
-            const processedData = response.data.licenses.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
-            setLicense(processedData);
+            
+            const processedData = response.data.dormInventory.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
+            setItems(processedData);
         } catch(error) {
             if(error.response.status === 500) {
                 removeToken('csrf-token');
@@ -63,44 +65,70 @@ const ALicenses = () => {
 
     const tableColumns = [
         {
-            name: "ID#",
-            selector: row => row.id,
+            name: "Control#",
+            selector: row => row.control_number,
             sortable: true,
-            width: "130px",
+            width: "220px",
             style: { whiteSpace: "nowrap" },
         },
         {
-            name: "License",
-            selector: row => row.license,
-            sortable: true
+            name: "Photo",
+            cell: (row) => <ProfilePictureWithOnLoad src={`${urlWithoutToken}/dormitory/inventory/${row.filename}`} alt={row.id} />,
+            ignoreRowClick: true,
+            width: "100px",
+            style: { whiteSpace: "nowrap" },
         },
         {
             name: "Name",
-            selector: row => row.short_name,
-            sortable: true
+            selector: row => row.name,
+            sortable: true,
+            width: '260px'
+        },
+        {
+            name: "Description",
+            selector: row => row.description,
+            sortable: true,
+            width: '370px'
+        },
+        {
+            name: "Stock",
+            selector: row => row.stock_count,
+            sortable: true,
+            width: '130px'
+        },
+        {
+            name: "Available Stock",
+            selector: row => row.available_stock,
+            sortable: true,
+            width: '150px'
+        },
+        {
+            name: "Consumable",
+            selector: row => row.is_consumable,
+            cell: (row) => (
+               <div className='text-center'>
+                    <Chip size="small" className="px-2 elevation-1" label={row.is_consumable} color={row.is_consumable === "YES" ? 'primary' : 'error'} />
+               </div> 
+            ),
+            sortable: true,
         },
         {
             name: "Actions",
             cell: (row) => {
                 const menuItems = [
                     {
-                        'icon' : 'create',
+                        'icon' : 'launch',
                         'url' : '#',
                         'data-toggle' : 'modal',
-                        'data-target' : `#license_${row.id}`,
+                        'data-target' : `#`,
                         'id' : 'f',
                         'textColor' : '',
-                        'onClick' : () => {
-                            setIsModalOpen('NO');
-                            setModalData(row);
-                            setModalOpenId(row.id);
-                            setModalIndex(0);
-                        },
-                        'label' : 'Update License'
+                        'label' : 'View Item',
+                        'onClick' : () => navigate(`/welcome/admin/dormitory/inventory/view/${row.control_number}`),
                     }
                 ];
 
-                if(row.has_data_count === 0) {
+                if(row.borrowings_count <= 0) {
                     menuItems.push({
                         'icon' : 'delete',
                         'url' : '#',
@@ -108,18 +136,16 @@ const ALicenses = () => {
                         'data-target' : `#data_row_${row.id}`,
                         'id' : 'e',
                         'textColor' : 'danger',
+                        'label' : 'Remove',
                         'onClick' : () => {
                             setModalOpenId(row.id);
-                            setIsModalOpen('NO');
+                            setIsModalOpen('YES');
                             setModalIndex(1);
                         },
-                        'label' : 'Remove'
                     });
                 }
-
-                return <>
-                    <DropdownMenu id={row.id} menuItems={menuItems} />
-                </>
+                
+                return <DropdownMenu id={row.id} menuItems={menuItems} />;
             },
             ignoreRowClick: true
         },
@@ -129,13 +155,13 @@ const ALicenses = () => {
         <>
             <PageName pageName={[ 
                 {
-                    'name' : 'Masterlist',
+                    'name' : 'Dormitory',
                     'last' : false
                 },
                 {
-                    'name' : 'Licenses',
+                    'name' : 'Inventory',
                     'last' : true,
-                    'address' : '/welcome/admin/masterlist/licenses'
+                    'address' : '/welcome/admin/dormitory/inventory'
                 }
             ]} />
 
@@ -143,28 +169,29 @@ const ALicenses = () => {
                 <div className="container-fluid">
                     {
                         !isFetching &&
-                        <button data-toggle="modal" data-target="#license_0" onClick={() => {
-                            setIsModalOpen('NO');
+                        <button data-toggle="modal" onClick={() => {
+                            setIsModalOpen('YES');
                             setModalOpenId(0);
                             setModalIndex(0);
                             setModalData(null);
-                        }} className="btn btn-default btn-sm mb-2">
-                            <i className="fas fa-plus mr-1 text-primary"></i> Create New License
+                        }} data-target="#dormitory_item_0" className="btn btn-default btn-sm mb-2">
+                            <i className="fas fa-plus mr-1 text-primary"></i> Create New Item
                         </button>
                     }
 
                     {
                         modalIndex === 0 &&
-                        <ModalLicense 
-                            data={modalData} 
-                            httpMethod={modalData ? 'UPDATE' : "POST"}
+                        <DIModalCreate 
+                            data={modalData}
                             id={modalOpenId}
-                            modalTitle={`${modalData ? 'Update' : "Create"} License`}
+                            httpMethod={modalData ? 'UPDATE' : 'POST'}
+                            modalTitle={`${!modalData ? "Create" : "Update"} Item`}
                             callbackFunction={() => {
-                                setIsModalOpen('YES');
-                                GetLicenses(false);
-                                setModalData(null);
+                                GetDormitoryInventory(false);
+                                setIsModalOpen('NO');
+                                setModalOpenId(null);
                                 setModalIndex(null);
+                                setModalData(null);
                             }}
                         />
                     }
@@ -173,12 +200,12 @@ const ALicenses = () => {
                         modalIndex === 1 &&
                         <ModalDeleteRow
                             id={modalOpenId}
-                            modalTitle={`Remove license`}
-                            url={`${url}/admin/masterlist/license/remove_license`}
-                            message="Are you sure you want to remove this license? This cannot be undone."
+                            modalTitle={`Remove genre`}
+                            url={`${url}/admin/dormitory/remove_dorm_inventory`}
+                            message="Are you sure you want to remove this item? This cannot be undone."
                             callbackFunction={() => {
-                                setIsModalOpen('YES');
-                                GetLicenses(false);
+                                setIsModalOpen('NO');
+                                GetDormitoryInventory(false);
                                 setModalData(null);
                                 setModalIndex(null);
                             }}
@@ -192,15 +219,15 @@ const ALicenses = () => {
                                     {
                                         isFetching
                                             ? <SkeletonLoader onViewMode="update" />
-                                            : licenses.length > 0
+                                            : items.length > 0
                                                 ? <NMPDataTable 
                                                     withExport
                                                     progressPending={isFetching}
                                                     columns={tableColumns} 
-                                                    data={licenses}
+                                                    data={items}
                                                     selectableRows={false}
                                                     selectedRows={null}
-                                                /> : <NoDataFound message="No licenses found." />
+                                                /> : <NoDataFound message="No items found." />
                                     }
                                 </div>
                             </div>
@@ -212,4 +239,4 @@ const ALicenses = () => {
     )
 }
 
-export default ALicenses;
+export default DInventory;

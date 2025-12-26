@@ -24,7 +24,7 @@ const ABookRequests = ({ type }) => {
     useEffect(() => {
         GetBookReservations(true);
         return () => {};
-    }, []);
+    }, [type]);
 
     useEffect(() => {
         if(echoInstance) {
@@ -40,7 +40,7 @@ const ABookRequests = ({ type }) => {
 
             const token = getToken('csrf-token');
             const response = await axios.post(`${url}/admin/books/get_book_reservation`, {
-                'type' : type
+                'type' : type === 'ALL' ? null : type
             }, {
                 headers: {
                     Authorization: `Bearer ${token}`
@@ -48,7 +48,6 @@ const ABookRequests = ({ type }) => {
             });
             
             const processedData = response.data.reservations.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
-            console.log(processedData);
             setBookReservation(processedData);
         } catch (error) {
             if(error.response.status === 500) {
@@ -112,7 +111,7 @@ const ABookRequests = ({ type }) => {
                         'icon' : 'launch',
                         'textColor' : '',
                         'label' : 'View Request',
-                        'onClick' : () => navigate(`/welcome/admin/library/requests/${row.trace_number}`),
+                        'onClick' : () => navigate(`/welcome/admin/library/requests/${String(type).toLowerCase().replace(/\s+/g, '-')}/${row.trace_number}`),
                     }
                 ];
 

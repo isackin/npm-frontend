@@ -14,6 +14,10 @@ const AViewBook = () => {
         <>
             <PageName pageName={[
                 {
+                    'name' : 'Library',
+                    'last' : false
+                },
+                {
                     'name' : 'Book',
                     'last' : false,
                     'address' : '/welcome/admin/library/books'

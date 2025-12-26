@@ -30,9 +30,7 @@ const ModalSponsor = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
         return () => {};
     }, [data]);
 
-    const ProcessModalFunc = async (e) => {
-        e.preventDefault();
-
+    const ProcessModalFunc = async () => {
         try {
             setShowLoader(true);
             setProgress(0);
@@ -49,7 +47,7 @@ const ModalSponsor = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
             if(id > 0) formData.append('documentId', id);
             if(id > 0) formData.append('status', status);
 
-            const response = await axios.post(`${url}/admin/masterlist/sponsor/create_or_update_sponsor`, formData, {
+            const response = await axios.post(`${url}/admin/enrollment/create_or_update_sponsor`, formData, {
                 onUploadProgress: (progressEvent) => {
                     if (progressEvent.total) {
                         const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
@@ -65,6 +63,8 @@ const ModalSponsor = ({ data, httpMethod, id, modalTitle, callbackFunction }) =>
             setToastStatus('success');
             setToastMessage(response.data.message);
         } catch(error) {
+            return console.log(error);
+            
             if(error.response.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');

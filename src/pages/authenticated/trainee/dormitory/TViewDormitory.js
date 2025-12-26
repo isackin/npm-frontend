@@ -128,7 +128,7 @@ const TViewDormitory = () => {
                                 </div>
                             </div> : <>
                                 <div className="row">
-                                    {/* service */}
+                                    {/* services */}
                                     <div className="col-12 col-md-8 col-xl-8 pt-2">
                                         <div className="card border shadow-sm rounded-0" style={{ marginBottom: '13px' }}>
                                             <div className="card-body pt-3 ">

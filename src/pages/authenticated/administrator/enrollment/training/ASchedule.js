@@ -47,7 +47,7 @@ const ASchedule = () => {
             setIsFetching(isInitialLoad);
 
             const token = getToken('csrf-token');
-            const response = await axios.get(`${url}/admin/trainings/get`, {
+            const response = await axios.get(`${url}/admin/enrollment/get_schedules`, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
@@ -166,13 +166,17 @@ const ASchedule = () => {
         <>
             <PageName pageName={[ 
                 {
+                    'name' : 'Enrollment',
+                    'last' : false
+                },
+                {
                     'name' : 'Training',
                     'last' : false
                 },
                 {
                     'name' : 'Schedule',
                     'last' : true,
-                    'address' : '/enrollment-admin/training/schedule'
+                    'address' : '/welcome/admin/enrollment/training/schedules'
                 }
             ]} />
 
@@ -201,7 +205,7 @@ const ASchedule = () => {
                         <ModalDeleteRow
                             id={modalOpenId}
                             modalTitle={`Remove Schedule`}
-                            url={`${url}/admin/trainings/remove_schedule`}
+                            url={`${url}/admin/enrollment/remove_schedule`}
                             message="Are you sure you want to remove this training schedule? This cannot be undone."
                             callbackFunction={(e) => {
                                 setIsModalOpen('NO');

@@ -9,15 +9,15 @@ import SkeletonLoader from '../../../components/SkeletonLoader/SkeletonLoader';
 import NMPDataTable from '../../../components/NMPDataTable/NMPDataTable';
 import NoDataFound from '../../../components/NoDataFound';
 import axios from 'axios';
-import ModalSchool from './modals-create-or-update/ModalSchool';
+import ModalVoucher from './components/ModalVoucher';
 import DropdownMenu from '../../../components/DropdowMenu';
 import useEchoBroadcast from '../../../../../hooks/useEchoBroadCast';
 
-const ASchool = () => {
+const AVouchers = () => {
     const { getToken, removeToken } = useGetToken();
     const navigate = useNavigate();
     const { url } = useSystemURLCon();
-    const [schools, setSchools] = useState([]);
+    const [vouchers, setVouchers] = useState([]);
     const [isFetching, setIsFetching] = useState(true);
     const { echoInstance } = useEchoBroadcast();
 
@@ -27,32 +27,32 @@ const ASchool = () => {
     const [modalData, setModalData] = useState(null);
 
     useEffect(() => {
-        GetSchools(true);
+        GetVouchers(true);
         return () => {};
     }, []);
 
     useEffect(() => {
         if(echoInstance) {
             const channelName = "initialize-masterlist-updates"; 
-            echoInstance.private(channelName).listen('BEMasterlist', (_) => isModalOpen === "NO" && GetSchools(false));
+            echoInstance.private(channelName).listen('BEMasterlist', (_) => isModalOpen === "NO" && GetVouchers(false));
             return () => echoInstance.leave(channelName);
         }
     }, [echoInstance, isModalOpen]);
 
-    const GetSchools = async (isInitialLoad) => {
+    const GetVouchers = async (isInitialLoad) => {
         try {
             setIsFetching(isInitialLoad);
 
             const token = getToken('csrf-token');
-            const response = await axios.get(`${url}/admin/masterlist/school/get_schools`, {
+            const response = await axios.get(`${url}/admin/enrollment/get_vouchers`, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
             });
 
             if(response.status === 200) {
-                const processedData = response.data.schools.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
-                setSchools(processedData);
+                const processedData = response.data.vouchers.map((item, index) => item.id ? { ...item, 'index': index % 10 } : item);
+                setVouchers(processedData);
             }
         } catch (error) {
             if(error.response.status === 500) {
@@ -74,19 +74,19 @@ const ASchool = () => {
         },
         {
             name: "Name",
-            selector: row => row.school_name,
+            selector: row => row.name,
             sortable: true,
         },
         {
-            name: "Address",
-            selector: row => row.school_address,
+            name: "Code",
+            selector: row => row.code,
             sortable: true,
         },
         {
             name: "Status",
             cell: (row) => (
                <div className='text-center'>
-                    <Chip size="small" className="px-2 elevation-1" label={row.school_status} color={row.school_status === 'ACTIVE' ? 'primary' : 'error'} />
+                    <Chip size="small" className="px-2 elevation-1" label={row.status} color={row.status === 'ACTIVE' ? 'primary' : 'error'} />
                </div> 
             ),
             sortable: true,
@@ -101,7 +101,7 @@ const ASchool = () => {
                         'icon' : 'create',
                         'url' : '#',
                         'data-toggle' : 'modal',
-                        'data-target' : `#school_${row.id}`,
+                        'data-target' : `#voucher_${row.id}`,
                         'id' : 'f',
                         'textColor' : '',
                         'onClick' : () => {
@@ -110,12 +110,9 @@ const ASchool = () => {
                             setModalOpenId(row.id);
                             setModalIndex(0);
                         },
-                        'label' : 'Update School'
-                    }
-                ];
-
-                if(row.has_data_count === 0) {
-                    menuItems.push({
+                        'label' : 'Update Voucher'
+                    },
+                    {
                         'icon' : 'delete',
                         'url' : '#',
                         'data-toggle' : 'modal',
@@ -128,8 +125,8 @@ const ASchool = () => {
                             setModalIndex(1);
                         },
                         'label' : 'Remove'
-                    });
-                }
+                    }
+                ];
 
                 return <DropdownMenu id={row.id} menuItems={menuItems} />;
             },
@@ -143,13 +140,13 @@ const ASchool = () => {
         <>
             <PageName pageName={[
                 {
-                    'name' : 'Masterlist',
+                    'name' : 'Enrollment',
                     'last' : false
                 },
                 {
-                    'name' : 'Schools',
+                    'name' : 'Vouchers',
                     'last' : true,
-                    'url'  : '/welcome/admin/masterlist/school'
+                    'url'  : '/welcome/admin/enrollment/vouchers'
                 }
             ]} />
 
@@ -157,26 +154,26 @@ const ASchool = () => {
                 <div className="container-fluid">
                     {
                         !isFetching &&
-                        <button data-toggle="modal" data-target="#school_0" onClick={() => {
+                        <button data-toggle="modal" data-target="#voucher_0" onClick={() => {
                             setIsModalOpen('YES');
                             setModalOpenId(0);
                             setModalIndex(0);
                             setModalData(null);
                         }} className="btn btn-default btn-sm mb-2">
-                            <i className="fas fa-plus mr-1 text-primary"></i> Create New School
+                            <i className="fas fa-plus mr-1 text-primary"></i> Create New Voucher
                         </button>
                     }
 
                     {
                         modalIndex === 0 &&
-                        <ModalSchool 
+                        <ModalVoucher 
                             data={modalData} 
                             httpMethod={modalData ? 'UPDATE' : "POST"}
                             id={modalOpenId}
-                            modalTitle={`${modalData ? 'Update' : "Create"} School`}
+                            modalTitle={`${modalData ? 'Update' : "Create"} Voucher`}
                             callbackFunction={() => {
                                 setIsModalOpen('NO');
-                                GetSchools(false);
+                                GetVouchers(false);
                                 setModalData(null);
                                 setModalIndex(null);
                             }}
@@ -187,12 +184,12 @@ const ASchool = () => {
                         modalIndex === 1 &&
                         <ModalDeleteRow
                             id={modalOpenId}
-                            modalTitle={`Remove School`}
-                            url={`${url}/admin/masterlist/school/remove_school`}
-                            message="Are you sure you want to remove this school? This cannot be undone."
+                            modalTitle={`Remove Voucher`}
+                            url={`${url}/admin/enrollment/remove_voucher`}
+                            message="Are you sure you want to remove this voucher? This cannot be undone."
                             callbackFunction={() => {
                                 setIsModalOpen('NO');
-                                GetSchools(false);
+                                GetVouchers(false);
                                 setModalData(null);
                                 setModalIndex(null);
                             }}
@@ -206,15 +203,15 @@ const ASchool = () => {
                                     {
                                         isFetching 
                                             ? <SkeletonLoader onViewMode="update" />
-                                            : schools.length > 0
+                                            : vouchers.length > 0
                                                 ? <NMPDataTable 
                                                     withExport
                                                     progressPending={isFetching}
                                                     columns={tableColumns} 
-                                                    data={schools}
+                                                    data={vouchers}
                                                     selectableRows={false}
                                                     selectedRows={null}
-                                                /> : <NoDataFound message="No schools yet." />
+                                                /> : <NoDataFound message="No vouchers yet." />
                                     }
                                 </div>
                             </div>
@@ -226,4 +223,4 @@ const ASchool = () => {
     )
 }
 
-export default ASchool
+export default AVouchers

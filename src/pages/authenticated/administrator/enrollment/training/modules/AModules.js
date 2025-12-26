@@ -43,7 +43,7 @@ const AModules = () => {
             setIsFetching(isInitialLoad);
             
             const token = getToken('csrf-token');
-            const response = await axios.get(`${url}/admin/trainings/get_modules`, {
+            const response = await axios.get(`${url}/admin/enrollment/get_modules`, {
                 headers: {
                     Authorization: `Bearer ${token}`,
                 }
@@ -185,7 +185,7 @@ const AModules = () => {
                 <ModalDeleteRow
                     id={modalOpenId}
                     modalTitle={`Remove module`}
-                    url={`${url}/admin/trainings/remove_module`}
+                    url={`${url}/admin/enrollment/remove_module`}
                     message="Are you sure you want to remove this module? This cannot be undone."
                     callbackFunction={() => {
                         setModalData(null);

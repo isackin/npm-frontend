@@ -28,7 +28,7 @@ const ModalModule = ({ data, httpMethod, modalOpenId, id, modalTitle, callbackFu
     useEffect(() => {
         FetchPreData();
 
-        if(modalOpenId === id && data) {
+        if(data) {
             setName(data.name ?? '');
             setAcronym(data.acronym ?? '');
             setCompendium(data.compendium ?? '');
@@ -61,7 +61,7 @@ const ModalModule = ({ data, httpMethod, modalOpenId, id, modalTitle, callbackFu
                 formData.append('status', status);
             }
 
-            const response = await axios.post(`${url}/admin/trainings/create_or_update_module`, formData, {
+            const response = await axios.post(`${url}/admin/enrollment/create_or_update_module`, formData, {
                 onUploadProgress: (progressEvent) => {
                     if (progressEvent.total) {
                         const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
@@ -96,7 +96,7 @@ const ModalModule = ({ data, httpMethod, modalOpenId, id, modalTitle, callbackFu
             setIsFetching(true);
             
             const token = getToken('csrf-token');
-            const response = await axios.get(`${url}/admin/trainings/get_module_types`, {
+            const response = await axios.get(`${url}/admin/enrollment/get_module_types`, {
                 headers: {
                     Authorization: `Bearer ${token}`,
                 }

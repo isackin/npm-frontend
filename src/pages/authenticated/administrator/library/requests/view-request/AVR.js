@@ -8,11 +8,13 @@ import ARequestExtension from './ARequestExtension';
 import useEchoBroadcast from '../../../../../../hooks/useEchoBroadCast';
 import useBookReservationCheck from '../../../../../../hooks/useBookReservationCheck';
 import ARequestFines from './ARequestFines';
+import useCapitalizeEveryWord from '../../../../../../hooks/useCapitalizeEveryWord';
 
 const AVR = () => {
-    const { trace_number } = useParams();
+    const { trace_number, type } = useParams();
     const [tabId, setTabId] = useState(0);
     const [mainData, setMainData] = useState(null);
+    const { CapitalizeEveryWord } = useCapitalizeEveryWord();
 
     const { echoInstance } = useEchoBroadcast();
     const { bookReservationCheck, refreshCheck } = useBookReservationCheck('admin/books/get_book_reservation/check_for_book_reservation', mainData);
@@ -34,8 +36,12 @@ const AVR = () => {
                 },
                 {
                     'name' : 'Requests',
+                    'last' : false
+                },
+                {
+                    'name' : CapitalizeEveryWord(type),
                     'last' : false,
-                    'address' : '/welcome/admin/library/requests'
+                    'address' : `/welcome/admin/library/requests/${type}`
                 },
                 {
                     'name' : `Trace#: ${trace_number}`,

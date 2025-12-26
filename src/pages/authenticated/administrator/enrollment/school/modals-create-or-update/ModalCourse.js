@@ -6,52 +6,45 @@ import { useNavigate } from 'react-router-dom';
 import useGetToken from '../../../../../../hooks/useGetToken';
 import axios from 'axios';
 import useSystemURLCon from '../../../../../../hooks/useSystemURLCon';
-import { FormControl, InputLabel, MenuItem, OutlinedInput, Select, TextField } from '@mui/material';
+import { FormControl, InputLabel, MenuItem, OutlinedInput, Select } from '@mui/material';
 import ModalTemplate from '../../../../components/ModalTemplate';
 
-const ModalSchool = ({ data, httpMethod, id, modalTitle, callbackFunction }) => {
+const ModalCourse = ({ data, httpMethod, id, modalTitle, callbackFunction }) => {
     const { url } = useSystemURLCon();
     const { removeToken, getToken } = useGetToken();
     const navigate = useNavigate();
     const { SubmitLoadingAnim, setShowLoader, setProgress, setMethod } = useShowSubmitLoader();
     const { setOpenToast, Toast, setToastMessage, setToastStatus, setToastId } = useShowToaster();
-    const [name, setName] = useState('');
-    const [address, setAddress] = useState('');
+
+    const [title, setTitle] = useState('');
     const [status, setStatus] = useState('');
 
     useEffect(() => {
         if(data) {
-            setName(data.school_name);
-            setAddress(data.school_address);
-            setStatus(data.school_status);
+            setTitle(data.course_name);
+            setStatus(data.course_status);
         }
 
         return () => {};
     }, [data]);
 
-    const ProcessModalFunc = async (e) => {
-        e.preventDefault();
-
+    const ProcessModalFunc = async () => {
         try {
             setShowLoader(true);
             setProgress(0);
             setOpenToast(false);
             setToastMessage("");
-            setToastId(`school_toast_${id}`);
+            setToastId(`course_toast_${id}`);
             setMethod(httpMethod === "POST" ? 'POSTING...' : 'UPDATING...');
 
             const token = getToken('csrf-token');
             const formData = new FormData();
-            formData.append('name', name);
-            formData.append('address', address);
+            formData.append('name', title);
             formData.append('httpMethod', httpMethod);
-            
-            if(data) {
-                formData.append('documentId', id);
-                formData.append('status', status);
-            }
+            if(id > 0) formData.append('documentId', id);
+            if(id > 0) formData.append('status', status);
 
-            const response = await axios.post(`${url}/admin/masterlist/school/create_or_update_school`, formData, {
+            const response = await axios.post(`${url}/admin/enrollment/create_or_update_course`, formData, {
                 onUploadProgress: (progressEvent) => {
                     if (progressEvent.total) {
                         const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
@@ -77,16 +70,13 @@ const ModalSchool = ({ data, httpMethod, id, modalTitle, callbackFunction }) => 
             }
         } finally {
             setShowLoader(false);
-            setName('');
-            setAddress('');
-            setStatus('');
-            $(`#school_${id}`).modal('hide');
+            $(`#course_${id}`).modal('hide');
         }
     }
 
     const handleClose = () => {
         callbackFunction(false);
-        $(`#school_${id}`).modal('hide');
+        $(`#course_${id}`).modal('hide');
     }
 
     return (
@@ -95,7 +85,7 @@ const ModalSchool = ({ data, httpMethod, id, modalTitle, callbackFunction }) => 
             <SubmitLoadingAnim cls='loader' />
 
             <ModalTemplate 
-                id={`school_${id}`}
+                id={`course_${id}`}
                 header={
                     <span className="modal-title">
                         <strong>{ modalTitle }</strong>
@@ -105,27 +95,16 @@ const ModalSchool = ({ data, httpMethod, id, modalTitle, callbackFunction }) => 
                 body={
                     <>
                         <FormControl fullWidth margin='dense' variant="outlined">
-                            <InputLabel htmlFor="name">Name <span className='text-danger'>*</span></InputLabel>
+                            <InputLabel htmlFor="title">Title <span className='text-danger'>*</span></InputLabel>
                             <OutlinedInput
                                 required
-                                value={name}
-                                onChange={(e) => setName(e.target.value)}
-                                id="name"
+                                value={title}
+                                onChange={(e) => setTitle(e.target.value)}
+                                id="title"
                                 type="text"
-                                label="Name"
+                                label="Title"
                             />
                         </FormControl>
-
-                        <TextField
-                            margin='dense'
-                            fullWidth
-                            id="outlined-multiline-static-header-1"
-                            label={<><span>Address <span className='text-danger'>*</span></span></>}
-                            multiline
-                            value={address}
-                            onChange={(e) => setAddress(e.target.value)}
-                            rows={5}
-                        />
 
                         {
                             httpMethod === 'update' && <>
@@ -152,7 +131,7 @@ const ModalSchool = ({ data, httpMethod, id, modalTitle, callbackFunction }) => 
                             <i className='fas fa-times text-danger mr-2'></i> Close
                         </button>
 
-                        <button type="button" onClick={() => ProcessModalFunc()} disabled={!name || !address} className={`btn btn-${ httpMethod === 'POST' ? 'primary' : 'warning' } elevation-1`}>
+                        <button type="button" onClick={() => ProcessModalFunc()} disabled={!title} className={`btn btn-${ httpMethod === 'POST' ? 'primary' : 'warning' } elevation-1`}>
                             <i className='fas fa-save mr-2'></i> { httpMethod === 'POST' ? 'Submit' : 'Save Changes' }
                         </button>
                     </>
@@ -162,4 +141,4 @@ const ModalSchool = ({ data, httpMethod, id, modalTitle, callbackFunction }) => 
     )
 }
 
-export default ModalSchool;
+export default ModalCourse;
