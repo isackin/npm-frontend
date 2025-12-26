@@ -2,7 +2,9 @@ import { Badge, Tooltip, useMediaQuery } from '@mui/material';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import useSystemURLCon from '../../../hooks/git useSystemURLCon';
+<<<<<<< HEAD
+=======
+import useSystemURLCon from '../../../hooks/useSystemURLCon';
 import useShowSubmitLoader from '../../../hooks/useShowSubmitLoader';
 import useGetCurrentUser from '../../../hooks/useGetCurrentUser';
 import CitizenCharterModal from '../components/CitizenCharterModal';
@@ -10,6 +12,7 @@ import WelcomeGreeting from '../components/WelcomeGreeting';
 import useGetToken from '../../../hooks/useGetToken';
 import axios from 'axios';
 import { Badge, Divider, Tooltip, useMediaQuery } from '@mui/material';
+>>>>>>> 19bce8c6b71727e9c72f2e30521f3520721a5e59
 import useEchoBroadcast from '../../../hooks/useEchoBroadCast';
 import useGetCurrentUser from '../../../hooks/useGetCurrentUser';
 import useGetToken from '../../../hooks/useGetToken';
@@ -17,11 +20,14 @@ import useShowSubmitLoader from '../../../hooks/useShowSubmitLoader';
 import useSystemURLCon from '../../../hooks/useSystemURLCon';
 import CitizenCharterModal from '../components/CitizenCharterModal';
 import DropdownMenu from '../components/DropdowMenu';
+<<<<<<< HEAD
 import LogoutPopup from '../components/LogoutPopup';
 import MyQr from '../components/MyQr';
 import WelcomeGreeting from '../components/WelcomeGreeting';
+=======
 import useGetBookReservationCount from '../../../hooks/useGetBookReservationCount';
 import './Menu.css';
+>>>>>>> 19bce8c6b71727e9c72f2e30521f3520721a5e59
 
 const Menu = ({ setTheme, callbackFunction }) => {
     const location = useLocation();
@@ -64,6 +70,34 @@ const Menu = ({ setTheme, callbackFunction }) => {
     }, [userData]);
 
     useEffect(() => {
+<<<<<<< HEAD
+        if (location.pathname.includes('welcome/trainee/dashboard')) {
+            setActiveMenu('dashboard');
+        } else if (location.pathname.includes('welcome/trainee/enrollment')) {
+            setActiveMenu('enrollment');
+        } else if (location.pathname.includes('welcome/trainee/dormitory')) {
+            setActiveMenu('dormitory');
+        } else if (location.pathname.includes('welcome/trainee/my-trainings')) {
+            setActiveMenu('my-trainings');
+        } else if (location.pathname.includes('welcome/trainee/library')) {
+            setActiveMenu('library');
+        } else if (location.pathname.includes('welcome/trainee/my-account')) {
+            setActiveMenu('my-account');
+        } else if (location.pathname.includes('welcome/admin/dashboard')) {
+            setActiveMenu('dashboard');
+        } else if (location.pathname.includes('welcome/admin/trainee-application')) {
+            setActiveMenu('traineeApplication');
+        } else if (location.pathname.includes('welcome/admin/training')) {
+            setActiveMenu('training');
+        } else if (location.pathname.includes('welcome/admin/library')) {
+            setActiveMenu('library');
+        } else if (location.pathname.includes('welcome/admin/dormitory')) {
+            setActiveMenu('dormitory');
+        } else if (location.pathname.includes('welcome/admin/masterlist')) {
+            setActiveMenu('masterlist');
+        } else if (location.pathname.includes('welcome/admin/invoices')) {
+            setActiveMenu('invoices');
+=======
         // trainee
         if(location.pathname.includes('welcome/trainee/dashboard')) {
             return setActiveMenu('dashboard');
@@ -98,6 +132,7 @@ const Menu = ({ setTheme, callbackFunction }) => {
             return setActiveMenu('masterlist');
         } else if(location.pathname.includes('welcome/admin/invoices')) {
             return setActiveMenu('invoices');
+>>>>>>> 19bce8c6b71727e9c72f2e30521f3520721a5e59
         }
     }, [location.pathname]);
 
@@ -689,6 +724,7 @@ const Menu = ({ setTheme, callbackFunction }) => {
                                                         </p>
                                                     </Link>
 
+<<<<<<< HEAD
                                                     <ul className="nav nav-treeview bg-light rounded-sm" style={{ display: activeMenu === "library" ? 'block' : 'none' }}>
                                                         <li className="nav-item">
                                                             <Link to="/welcome/admin/library/books" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library/books') ? 'active' : ''}`}>
@@ -722,6 +758,7 @@ const Menu = ({ setTheme, callbackFunction }) => {
                                                                 Components
                                                             </div>
                                                         </li>
+=======
                                                             <li className="nav-item">
                                                                 <Link to="/welcome/admin/library/book/new" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library/book/new') ? 'active' : ''}`}>
                                                                     <span className="nav-icon material-icons-outlined">add</span>
@@ -846,6 +883,7 @@ const Menu = ({ setTheme, callbackFunction }) => {
                                                                     </li>
                                                                 </ul>
                                                             </li>
+>>>>>>> 19bce8c6b71727e9c72f2e30521f3520721a5e59
 
                                                         <li className="nav-item">
                                                             <Link to="/welcome/admin/library/components/genre" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library/components/genre') ? 'active' : ''}`}>
