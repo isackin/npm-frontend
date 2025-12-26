@@ -2,9 +2,7 @@ import { Badge, Tooltip, useMediaQuery } from '@mui/material';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-<<<<<<< HEAD
-=======
-import useSystemURLCon from '../../../hooks/useSystemURLCon';
+import useSystemURLCon from '../../../hooks/git useSystemURLCon';
 import useShowSubmitLoader from '../../../hooks/useShowSubmitLoader';
 import useGetCurrentUser from '../../../hooks/useGetCurrentUser';
 import CitizenCharterModal from '../components/CitizenCharterModal';
@@ -12,7 +10,6 @@ import WelcomeGreeting from '../components/WelcomeGreeting';
 import useGetToken from '../../../hooks/useGetToken';
 import axios from 'axios';
 import { Badge, Divider, Tooltip, useMediaQuery } from '@mui/material';
->>>>>>> 19bce8c6b71727e9c72f2e30521f3520721a5e59
 import useEchoBroadcast from '../../../hooks/useEchoBroadCast';
 import useGetCurrentUser from '../../../hooks/useGetCurrentUser';
 import useGetToken from '../../../hooks/useGetToken';
