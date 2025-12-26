@@ -12,13 +12,13 @@ import useGetToken from "../../../../hooks/useGetToken";
 import useSystemURLCon from "../../../../hooks/useSystemURLCon";
 import PageName from "../../components/PageName";
 import SkeletonLoader from "../../components/SkeletonLoader/SkeletonLoader";
+import './components/ImageSlider.css';
 import TModalBeddings from './components/TModalBeddings';
 import TModalCleaning from './components/TModalCleaning';
 import TModalExtention from './components/TModalExtention';
 import TModalPay from './components/TModalPay';
 import TShowBillingStatement from './components/TShowBillingStatement';
 import TShowMoreHistory from "./components/TShowMoreHistory";
-import NoDataFound from './../../components/NoDataFound';
 
 const TViewDormitory = () => {
     const { dormitory_id } = useParams();
@@ -34,6 +34,7 @@ const TViewDormitory = () => {
     const [requestedExtension, setRequestedExtension] = useState(false);
     const [requestedBeddings, setRequestedBeddings] = useState(false);
     const [requestedCleaning, setRequestedCleaning] = useState(false);
+    const [requestOthers, setRequestOthers] = useState(false);
     const { echoInstance } = useEchoBroadcast();
     const [dormitory_room, setDormitory_room] = useState([]);
     const [room, setRoom] = useState([]);
@@ -62,7 +63,7 @@ const TViewDormitory = () => {
             }
 
         } catch (error) {
-            console.log(error);
+            return console.log(error);
             if (error.response?.status === 500) {
                 removeToken('csrf-token');
                 navigate('/access-denied');
@@ -81,6 +82,32 @@ const TViewDormitory = () => {
         tenant_invoices?.some((inv) => (inv.invoice_balance ?? 0) > 0);
     const isMobile = useMediaQuery({ maxWidth: 768 });
 
+
+    const [slideIndex, setSlideIndex] = useState(1);
+
+    const plusSlides = (n) => {
+        if (!room?.room_images?.length) return;
+
+        let newIndex = slideIndex + n;
+        if (newIndex > room.room_images.length) newIndex = 1;
+        if (newIndex < 1) newIndex = room.room_images.length;
+        setSlideIndex(newIndex);
+    };
+
+    const currentSlide = (n) => {
+        setSlideIndex(n);
+    };
+
+    // Auto slide every 5 seconds
+    useEffect(() => {
+        if (!room?.room_images?.length || room.room_images.length <= 1) return;
+
+        const interval = setInterval(() => {
+            plusSlides(1);
+        }, 5000);
+
+        return () => clearInterval(interval);
+    }, [room?.room_images, slideIndex]);
     return (
         <>
             <PageName pageName={[
@@ -207,6 +234,30 @@ const TViewDormitory = () => {
                                                                         Cleaning
                                                                     </button>
                                                                 )}
+                                                                {requestOthers ? (
+                                                                    <button
+                                                                        className="btn btn-outline-danger btn-sm elevation-1 mr-2 mb-2 d-flex align-items-center"
+                                                                        type="button"
+                                                                        onClick={() => setRequestOthers(false)}
+                                                                    >
+                                                                        <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
+                                                                            close
+                                                                        </span>
+                                                                        Cancel Request for others
+                                                                    </button>
+                                                                ) : (
+                                                                    <button
+                                                                        className="btn btn-outline-primary btn-sm elevation-1 mr-2 mb-2 d-flex align-items-center"
+                                                                        data-toggle="modal"
+                                                                        data-target="#request_cleaning_modal_0"
+                                                                        type="button"
+                                                                    >
+                                                                        <span className="material-icons-outlined mr-1" style={{ fontSize: '16px' }}>
+                                                                            info
+                                                                        </span>
+                                                                        Other Request
+                                                                    </button>
+                                                                )}
                                                             </div>
                                                             {!isMobile &&
                                                                 <div className="mt-2 d-block d-md-none">
@@ -254,95 +305,109 @@ const TViewDormitory = () => {
                                                             Unavailable option, please fully pay your balance to enable EXTEND and related requests.
                                                         </Alert>
                                                 }
-                                            </div>
-                                        </div>
 
-                                        {/* Details Card */}
-                                        <div className="card border-0 elevation-0 my-0">
-                                            <div className="card-body pb-2">
-                                                <div className="row">
-                                                    <div className="col-6 col-md-4 col-xl-2 text-bold d-flex align-items-center justify-content-between">
-                                                        For
-                                                        <span>:</span>
-                                                    </div>
-                                                    <div className="col-6 col-md-8 col-xl-10">{dormitory?.room_for_type}</div>
-                                                </div>
 
-                                                <div className="row">
-                                                    <div className="col-6 col-md-4 col-xl-2 text-bold d-flex align-items-center justify-content-between">
-                                                        Type
-                                                        <span>:</span>
-                                                    </div>
-                                                    <div className="col-6 col-md-8 col-xl-10">{dormitory?.is_air_conditioned}</div>
-                                                </div>
+                                                {/* Details Card */}
+                                                <div className="card border-0 elevation-0 my-0">
+                                                    <div className="card-body pb-2">
+                                                        <div className="row">
+                                                            <div className="col-12 d-flex align-items-center justify-content-between">
+                                                                <span>
+                                                                    <span className='text-bold'>Date Range:</span> {`${formatDateToReadable(dormitory?.tenant_from_date)} - ${formatDateToReadable(dormitory?.tenant_to_date)} 
+                                                        (${dayjs(dormitory?.tenant_to_date).diff(dayjs(dormitory?.tenant_from_date), 'day')} days)`}
+                                                                </span>
+                                                                <span>
+                                                                    <span className='text-bold'>Room Assignment: </span>
+                                                                    {room?.room_name ? room?.room_name : 'Unassigned'}
+                                                                </span>
+                                                                <span><span className='text-bold'>For: </span> {dormitory?.room_for_type}</span>
+                                                                <span><span className='text-bold'>Type: </span> {dormitory?.is_air_conditioned}</span>
+                                                                {dormitory?.room_for_type === "COUPLE" &&
+                                                                    dormitory?.filename
+                                                                    ? <a href={`${urlWithoutToken}/marriage-files/${dormitory?.filename}`} target="_blank">
+                                                                        <i className="fas fa-file-pdf text-danger mr-1"></i> View
+                                                                    </a> : ''
+                                                                }
+                                                                <span
+                                                                    className={`text-${['PENDING', 'DECLINED'].includes(dormitory?.tenant_status)
+                                                                        ? 'danger'
+                                                                        : ['FOR-VERIFICATION'].includes(dormitory?.tenant_status)
+                                                                            ? 'warning'
+                                                                            : ['PAID'].includes(dormitory?.tenant_status)
+                                                                                ? 'success'
+                                                                                : 'primary'
+                                                                        }`}>
+                                                                    <span><span className='text-bold'>Status: </span> {dormitory?.tenant_status}</span>
+                                                                </span>
 
-                                                {dormitory?.room_for_type === "COUPLE" &&
-                                                    <div className="row">
-                                                        <div className="col-6 col-md-4 col-xl-2 text-bold d-flex align-items-center justify-content-between">
-                                                            Uploaded Marriage Contract
-                                                            <span>:</span>
+                                                            </div>
                                                         </div>
-                                                        <div className="col-6 col-md-8 col-xl-10">{
-                                                            dormitory?.filename
-                                                                ? <a href={`${urlWithoutToken}/marriage-files/${dormitory?.filename}`} target="_blank">
-                                                                    <i className="fas fa-file-pdf text-danger mr-1"></i> View
-                                                                </a> : '-- None --'
-                                                        }</div>
-                                                    </div>
-                                                }
 
-                                                <div className="row">
-                                                    <div className="col-6 col-md-4 col-xl-2 text-bold d-flex align-items-center justify-content-between">
-                                                        Date Range
-                                                        <span>:</span>
-                                                    </div>
-
-                                                    <div className="col-6 col-md-8 col-xl-10">
-                                                        {`${formatDateToReadable(dormitory?.tenant_from_date)} - ${formatDateToReadable(dormitory?.tenant_to_date)} (${dayjs(dormitory?.tenant_to_date).diff(dayjs(dormitory?.tenant_from_date), 'day')} days)`}
+                                                        <div className="row mt-3">
+                                                            <div className="col-12 col-md-10 col-xl-10">
+                                                                {
+                                                                    String(room).length > 200
+                                                                        ? <>
+                                                                            {String(room?.room_description).substring(0, !showMore ? room?.room_description.length : 197)}
+                                                                            <Link to="" onClick={() => setShowMore(!showMore)} className="ml-2">
+                                                                                {showMore ? '... Read more' : 'Read less'}
+                                                                            </Link>
+                                                                        </> : room?.room_description
+                                                                }
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </div>
+                                                <div className="slideshow-container" style={{ height: '350px', overflow: 'hidden' }}>
+                                                    {room?.room_images?.map((image, index) => {
+                                                        const displayStyle = index + 1 === slideIndex ? { display: 'block' } : { display: 'none' };
 
-                                                <div className="row">
-                                                    <div className="col-6 col-md-4 col-xl-2 text-bold d-flex align-items-center justify-content-between">
-                                                        Status
-                                                        <span>:</span>
-                                                    </div>
-                                                    <div className={`col-6 col-md-8 col-xl-10 text-bold text-${['PENDING', 'DECLINED'].includes(dormitory?.tenant_status) ? 'danger' : ['FOR-VERIFICATION'].includes(dormitory?.tenant_status) ? 'warning' : ['PAID'].includes(dormitory?.tenant_status) ? 'success' : 'primary'
-                                                        }`}>{dormitory?.tenant_status}</div>
+                                                        return (
+                                                            <div
+                                                                key={index}
+                                                                className="mySlides fadeses position-relative"
+                                                                style={{ ...displayStyle, maxHeight: '350px' }}
+                                                            >
+                                                                <img
+                                                                    src={`${urlWithoutToken}/room-images/${image?.filename}`}
+                                                                    alt={`Room image ${index + 1}`}
+                                                                    style={{ width: '100%', height: '350px', objectFit: 'cover' }}
+
+                                                                    onError={(e) => {
+                                                                        e.target.onerror = null;
+                                                                        e.target.src = 'https://via.placeholder.com/400x250?text=No+Image';
+                                                                    }}
+                                                                />
+                                                            </div>
+                                                        );
+                                                    })}
+
+                                                    {room?.room_images?.length > 1 && (
+                                                        <>
+                                                            <a className="prev" onClick={() => plusSlides(-1)}>❮</a>
+                                                            <a className="next" onClick={() => plusSlides(1)}>❯</a>
+                                                        </>
+                                                    )}
                                                 </div>
 
-                                                <div className="row mb-3">
-                                                    <div className="col-6 col-md-4 col-xl-2 text-bold d-flex align-items-center justify-content-between">
-                                                        Room Assigned
-                                                        <span>:</span>
+                                                {room?.room_images?.length > 1 && (
+                                                    <div style={{ textAlign: 'center', padding: '10px 0' }}>
+                                                        {room?.room_images?.map((_, index) => (
+                                                            <span
+                                                                key={index}
+                                                                className={`dot ${index + 1 === slideIndex ? 'active' : ''}`}
+                                                                onClick={() => currentSlide(index + 1)}
+                                                            ></span>
+                                                        ))}
                                                     </div>
-
-                                                    <div className="col-6 col-md-8 col-xl-10">
-                                                        {room?.room_name ? room?.room_name : 'Unassigned'}
-                                                    </div>
-
-                                                    <div className="col-12 col-md-2 col-xl-2"></div>
-                                                    <div className="col-12 col-md-10 col-xl-10">
-                                                        {
-                                                            String(dormitory?.dormitory_room?.room_description).length > 200
-                                                                ? <>
-                                                                    {String(dormitory?.dormitory_room?.room_description).substring(0, !showMore ? dormitory?.dormitory_room?.room_description.length : 197)}
-                                                                    <Link to="" onClick={() => setShowMore(!showMore)} className="ml-2">
-                                                                        {showMore ? '... Read more' : 'Read less'}
-                                                                    </Link>
-                                                                </> : dormitory?.dormitory_room?.room_description
-                                                        }
-                                                    </div>
-                                                </div>
+                                                )}
                                             </div>
                                         </div>
                                     </div>
-
                                     {/* History/Notification Column */}
                                     <div className="col-xl-4 col-md-4 col-12 pt-2">
-                                        {/* Desktop History Card - Hidden on mobile */}
-                                        <div className="d-none d-md-block">
-                                            <div className="card border shadow-sm rounded-0">
+                                        <div className="d-none d-md-block h-100">
+                                            <div className="card border shadow-sm rounded-0 h-100">
                                                 <div className="card-header text-bold py-2">
                                                     <div className="d-flex justify-content-between align-items-center">
                                                         <div>
@@ -568,8 +633,8 @@ const TViewDormitory = () => {
                                 </div>
                             </>
                     }
-                </div>
-            </section>
+                </div >
+            </section >
         </>
     )
 }

@@ -13,6 +13,8 @@ import useGetToken from "../../../../../hooks/useGetToken";
 import useShowSubmitLoader from "../../../../../hooks/useShowSubmitLoader";
 import useShowToaster from "../../../../../hooks/useShowToaster";
 import useSystemURLCon from "../../../../../hooks/useSystemURLCon";
+import LibraryRequestPurposeList from '../../../../../context/LibraryRequestPurposeList';
+
 
 const TRequestBook = ({ id, data, ids, flag, copies, callbackFunction }) => {
     const { setShowLoader, setProgress, SubmitLoadingAnim } = useShowSubmitLoader();
@@ -27,26 +29,9 @@ const TRequestBook = ({ id, data, ids, flag, copies, callbackFunction }) => {
     const [fromDate, setFromDate] = useState(dayjs().add(1, 'day'));
     const [purpose, setPurpose] = useState('');
     const [otherPurpose, setOtherPurpose] = useState('');
+    const LibrarypurposeList = LibraryRequestPurposeList();
 
     // console.log("poiopiopio", ids);
-
-
-    const purposeList = [
-        { id: "reason1", text: "Access required training materials that aren't online" },
-        { id: "reason2", text: "Dive deeper into topics covered in class" },
-        { id: "reason3", text: "Prepare for exams or certification tests" },
-        { id: "reason4", text: "Read case studies and real-world examples" },
-        { id: "reason5", text: "Build research and critical-thinking skills" },
-        { id: "reason6", text: "Stay current with industry trends and best practices" },
-        { id: "reason7", text: "Explore supplementary subjects that broaden skill sets" },
-        { id: "reason8", text: "Have a quiet, focused environment for reading" },
-        { id: "reason9", text: "Reference specific chapters while working on projects" },
-        { id: "reason10", text: "Develop a habit of continuous, self-directed learning" },
-        { id: "reason11", text: "Improve vocabulary and professional communication" },
-        { id: "reason12", text: "Gain diverse perspectives from authors worldwide" },
-        { id: "reason13", text: "Other" }
-    ];
-
     const handleClose = () => {
         setShowMore([]);
         callbackFunction(false);
@@ -79,7 +64,7 @@ const TRequestBook = ({ id, data, ids, flag, copies, callbackFunction }) => {
             ids.forEach((i) => formData.append('book_id[]', i));
             formData.append('from', fromDate);
             formData.append('to', toDate);
-            formData.append('purpose', purpose === "reason13" ? otherPurpose : purposeList.find((p) => p.id === purpose)?.text);
+            formData.append('purpose', purpose === "reason13" ? otherPurpose : LibrarypurposeList.find((p) => p.id === purpose)?.text);
             const response = await axios.post(`${url}/libraries/request_books`, formData, {
                 headers: {
                     Authorization: `Bearer ${token}`
@@ -162,7 +147,7 @@ const TRequestBook = ({ id, data, ids, flag, copies, callbackFunction }) => {
                                                 onChange={(e) => setPurpose(e.target.value)}
                                             >
                                                 {
-                                                    purposeList.map((purpose, index) => (
+                                                    LibrarypurposeList.map((purpose, index) => (
                                                         <MenuItem key={index} value={purpose.id}>{purpose.text}</MenuItem>
                                                     ))
                                                 }

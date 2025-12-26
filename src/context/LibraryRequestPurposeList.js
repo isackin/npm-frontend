@@ -1,7 +1,7 @@
 import React from 'react'
 
 const LibraryRequestPurposeList = () => {
-    const purposeList = [
+    const LibrarypurposeList = [
         { id: "reason1", text: "Access required training materials that aren't online" },
         { id: "reason2", text: "Dive deeper into topics covered in class" },
         { id: "reason3", text: "Prepare for exams or certification tests" },
@@ -17,7 +17,7 @@ const LibraryRequestPurposeList = () => {
         { id: "reason13", text: "Other" }
     ];
 
-    return purposeList;
+        return LibrarypurposeList;
 }
 
 export default LibraryRequestPurposeList;

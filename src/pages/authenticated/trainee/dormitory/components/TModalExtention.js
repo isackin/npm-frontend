@@ -1,19 +1,17 @@
 /* global $ */
-import { useEffect, useState } from 'react';
-import DragDropFileInput from '../../../components/DragDropFileInput';
-import { FormControl, InputLabel, MenuItem, Select, TextareaAutosize, Box } from '@mui/material';
-import useGetCurrentUser from '../../../../../hooks/useGetCurrentUser';
+import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { DemoContainer } from '@mui/x-date-pickers/internals/demo';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import axios from 'axios';
+import dayjs from 'dayjs';
+import { useState } from 'react';
+import useGetToken from '../../../../../hooks/useGetToken';
+import useShowSubmitLoader from '../../../../../hooks/useShowSubmitLoader';
 import useShowToaster from '../../../../../hooks/useShowToaster';
 import useSystemURLCon from '../../../../../hooks/useSystemURLCon';
-import useGetToken from '../../../../../hooks/useGetToken';
-import { useNavigate } from 'react-router-dom';
-import useShowSubmitLoader from '../../../../../hooks/useShowSubmitLoader';
-import axios from 'axios';
-import { DemoContainer } from '@mui/x-date-pickers/internals/demo';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import  dayjs  from 'dayjs';
+import DormitoryRequestPurposeList from './../../../../../context/DormitoryRequestPurposeList';
 import ModalTemplate from './../../../components/ModalTemplate';
 
 const TModalExtention = ({ callbackFunction, tenantID, id, data, onSuccess }) => {
@@ -22,6 +20,11 @@ const TModalExtention = ({ callbackFunction, tenantID, id, data, onSuccess }) =>
     const { setOpenToast, Toast, setToastMessage, setToastStatus } = useShowToaster();
     const { setShowLoader, setProgress, SubmitLoadingAnim } = useShowSubmitLoader();
     const [days, setDays] = useState(null);
+    const LibrarypurposeList = DormitoryRequestPurposeList();
+    const [purpose, setPurpose] = useState("");
+    const [otherPurpose, setOtherPurpose] = useState("");
+
+
 
     const SendDormitoryRequest = async () => {
         try {
@@ -39,7 +42,7 @@ const TModalExtention = ({ callbackFunction, tenantID, id, data, onSuccess }) =>
                     Authorization: `Bearer ${token}`
                 }
             });
-            
+
             setOpenToast(true);
             setToastStatus('success');
             setToastMessage(response.data.message);
@@ -47,8 +50,8 @@ const TModalExtention = ({ callbackFunction, tenantID, id, data, onSuccess }) =>
             if (onSuccess && typeof onSuccess === 'function') {
                 onSuccess();
             }
-        } catch(error) {
-            if(error.response.status === 500) {
+        } catch (error) {
+            if (error.response.status === 500) {
                 // removeToken('csrf-token');
                 // navigate('/access-denied');
             } else {
@@ -56,7 +59,7 @@ const TModalExtention = ({ callbackFunction, tenantID, id, data, onSuccess }) =>
                 setToastStatus('danger');
                 setToastMessage(error.response.data.message);
             }
-        } finally{
+        } finally {
             $(`#request_extension_modal`).modal('hide');
             setShowLoader(false);
         }
@@ -71,8 +74,8 @@ const TModalExtention = ({ callbackFunction, tenantID, id, data, onSuccess }) =>
 
     return (
         <>
-            <Toast callbackFunction={() => handleClose()}/>
-            <SubmitLoadingAnim cls='loader'/>
+            <Toast callbackFunction={() => handleClose()} />
+            <SubmitLoadingAnim cls='loader' />
             <ModalTemplate
                 id={`request_extension_modal`}
                 size={'md'}
@@ -82,39 +85,77 @@ const TModalExtention = ({ callbackFunction, tenantID, id, data, onSuccess }) =>
                 }
                 body={
                     <>
-                    <span className='text-bold' style={{fontSize:'14px'}}>You are About to Extend Your Dormitory Stay in {data.dormitory_room?.room_name}. Please Pick your extension date.</span>
-                            <LocalizationProvider dateAdapter={AdapterDayjs}>
-                                <DemoContainer components={['DatePicker']}>
-                                    <DatePicker    
-                                        minDate={dayjs(data?.tenant_to_date).add(1, 'day')}
-                                        label="Pick your extension date"
-                                        value={days}
-                                        onChange={(newValue) => {
-                                            setDays(newValue);
-                                        }}
-                                        slotProps={{
-                                            textField: {
+                        <span className='text-bold' style={{ fontSize: '14px' }}>You are About to Extend Your Dormitory Stay in {data.dormitory_room?.room_name}. Please Pick your extension date.</span>
+                        <LocalizationProvider dateAdapter={AdapterDayjs}>
+                            <DemoContainer components={['DatePicker']}>
+                                <DatePicker
+                                    minDate={dayjs(data?.tenant_to_date).add(1, 'day')}
+                                    label="Pick your extension date"
+                                    value={days}
+                                    onChange={(newValue) => {
+                                        setDays(newValue);
+                                    }}
+                                    slotProps={{
+                                        textField: {
                                             fullWidth: true,
                                             size: 'small',
-                                            },
+                                        },
+                                    }}
+                                />
+                            </DemoContainer>
+                        </LocalizationProvider>
+                        <span className='text-bold' style={{ fontSize: '14px' }}></span>
+                        <div className="p-1"></div>
+                        <FormControl fullWidth variant="outlined">
+                            <InputLabel size='small' id="purpose-label">Purpose</InputLabel>
+
+                            <Select
+                                size='small'
+                                labelId="purpose-label"
+                                id="purpose-select"
+                                value={purpose}
+                                label="Purpose"
+                                onChange={(e) => setPurpose(e.target.value)}
+                            >
+                                {LibrarypurposeList.map((purposeItem, index) => (
+                                    <MenuItem
+                                        key={index}
+                                        value={purposeItem.id}
+                                        sx={{
+                                            whiteSpace: 'normal',
+                                            wordBreak: 'break-word',
+                                            py: 1.5,
                                         }}
-                                    />
-                                </DemoContainer>
-                            </LocalizationProvider>
-                            <span className='text-bold' style={{fontSize:'14px'}}></span>
+                                    >
+                                        {purposeItem.text}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
+                        {purpose === "reason13" && (
+                            <div className="mt-3">
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    placeholder="Please specify your purpose"
+                                    value={otherPurpose}
+                                    onChange={(e) => setOtherPurpose(e.target.value)}
+                                />
+                            </div>
+                        )}
                     </>
                 }
                 footer={
                     <>
                         <button type='button' className='btn btn-default elevation-1 mr-1' onClick={() => handleClose()}>
-                                <i className='fas fa-times text-danger mr-2'></i> Close
-                            </button>
-                                    
-                            <button type="button" 
-                                disabled={days === null}
-                                onClick={() => SendDormitoryRequest()} className="btn btn-primary elevation-1">
-                                <i className='fas fa-save mr-2'></i> Confirm Request
-                            </button>
+                            <i className='fas fa-times text-danger mr-2'></i> Close
+                        </button>
+
+                        <button type="button"
+                            disabled={days === null}
+                            onClick={() => SendDormitoryRequest()} className="btn btn-primary elevation-1">
+                            <i className='fas fa-save mr-2'></i> Confirm Request
+                        </button>
                     </>
                 }
             />
