@@ -33,7 +33,6 @@ const Menu = ({ setTheme, callbackFunction }) => {
     );
 
     const navigate = useNavigate();
-    const [isProcessingLogout, setIsProcessingLogout] = useState(false);
     const { getToken, removeToken } = useGetToken();
     const { echoInstance } = useEchoBroadcast();
 
