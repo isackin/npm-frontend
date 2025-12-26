@@ -81,15 +81,12 @@ import TMTDeclined from "./pages/authenticated/trainee/my-trainings/TMTDeclined"
 import TMTEnrolled from "./pages/authenticated/trainee/my-trainings/TMTEnrolled";
 import TMTExpired from "./pages/authenticated/trainee/my-trainings/TMTExpired";
 import TMTFinished from "./pages/authenticated/trainee/my-trainings/TMTFinished";
-<<<<<<< HEAD
 import TMyDormitory from "./pages/authenticated/trainee/dormitory/TMyDormitory";
-=======
 import RRI from "./pages/authenticated/administrator/dormitory/room-requests/components/room-request-info/RRI";
 import DInventory from "./pages/authenticated/administrator/dormitory/inventory/DInventory";
 import DII from "./pages/authenticated/administrator/dormitory/inventory/DInventoryInfo/DII";
 import OUMyDormRequest from "./pages/authenticated/administrator/dormitory/other-user/request-dormitory/OUMyDormRequest";
 import OURequestDormitory from "./pages/authenticated/administrator/dormitory/other-user/request-dormitory/OURequestDormitory";
->>>>>>> 19bce8c6b71727e9c72f2e30521f3520721a5e59
 
 const App = () => {
     const [isEnrolled, setIsEnrolled] = useState(true);

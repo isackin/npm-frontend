@@ -724,7 +724,6 @@ const Menu = ({ setTheme, callbackFunction }) => {
                                                         </p>
                                                     </Link>
 
-<<<<<<< HEAD
                                                     <ul className="nav nav-treeview bg-light rounded-sm" style={{ display: activeMenu === "library" ? 'block' : 'none' }}>
                                                         <li className="nav-item">
                                                             <Link to="/welcome/admin/library/books" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library/books') ? 'active' : ''}`}>
@@ -758,7 +757,6 @@ const Menu = ({ setTheme, callbackFunction }) => {
                                                                 Components
                                                             </div>
                                                         </li>
-=======
                                                             <li className="nav-item">
                                                                 <Link to="/welcome/admin/library/book/new" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library/book/new') ? 'active' : ''}`}>
                                                                     <span className="nav-icon material-icons-outlined">add</span>
@@ -883,7 +881,6 @@ const Menu = ({ setTheme, callbackFunction }) => {
                                                                     </li>
                                                                 </ul>
                                                             </li>
->>>>>>> 19bce8c6b71727e9c72f2e30521f3520721a5e59
 
                                                         <li className="nav-item">
                                                             <Link to="/welcome/admin/library/components/genre" className={`nav-link py-1 d-flex align-items-center ${location.pathname.includes('welcome/admin/library/components/genre') ? 'active' : ''}`}>
